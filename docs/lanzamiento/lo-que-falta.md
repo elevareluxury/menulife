@@ -275,7 +275,7 @@ Palabras que aparecen mucho:
   - Opcional: sumá uno a `/sitemap.xml` y otro a un perfil real (los sugiere `incidentes.md`).
   - Detalle: [`salida-web.md`](salida-web.md) bloque 7 · [`incidentes.md`](incidentes.md) "Cómo detectarlo"
 
-- [ ] **Copia diaria de fotos y PDF (Cloudflare R2)**
+- [ ] **Copia diaria de fotos y PDF (Cloudflare R2)** — postergado por el dueño (30/11/2026); costo estimado en la conversación: ~USD 7,50/mes con 100.000 personas
   - Qué es: las copias de Supabase no incluyen las fotos ni los PDF; esto los copia todos los días a otro lugar.
   - Pasos: Cloudflare → **R2** → **Create bucket** `mycen-backup` (privado) → **Manage R2 API tokens** → token *Object
     Read & Write* sólo para ese bucket. Supabase → Storage → Settings → **S3 Connection** → Endpoint, Region y **New
