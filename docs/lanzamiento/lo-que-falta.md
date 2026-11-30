@@ -238,7 +238,7 @@ Palabras que aparecen mucho:
   - Opcional: para usar huella o llave en vez de códigos, Supabase → Auth → **MFA** → prender WebAuthn.
   - Detalle: [`salida-web.md`](salida-web.md) bloque 9 · [`../seguridad/sgsi/06-operacion.md`](../seguridad/sgsi/06-operacion.md)
 
-- [ ] **GitHub: escaneo de secretos y protección de `main`**
+- [x] **GitHub: escaneo de secretos y protección de `main`** — hecho (28/11/2026, ruleset `main`)
   - Qué es: GitHub avisa (y frena) si alguien sube una clave por error, y nadie puede romper la rama principal.
   - Pasos: GitHub → el repo → Settings → **Code security** → prender "Secret scanning" y "Push protection". Settings →
     **Branches** → regla para `main`: exigir PR y el check `checks` en verde, bloquear force-push y borrado.
