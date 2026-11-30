@@ -122,7 +122,7 @@ Palabras que aparecen mucho:
   - Cómo sé que anduvo: las tres reglas aparecen activas; en Firewall → **Traffic** se ven pedidos contados.
   - Detalle: [`firewall-api.md`](firewall-api.md) (pasos en el panel y por línea de comandos)
 
-- [ ] **HSTS preload** — decidido: se hace (27/11/2026)
+- [x] **HSTS preload** — enviado el 30/11/2026: "pending inclusion" (revisar el estado en hstspreload.org en unas semanas)
   - Qué es: anotar `mycen.id` en la lista que traen adentro Chrome, Firefox, Safari y Edge, para que **nunca** lo abran
     sin candado, ni siquiera la primera vez. La web ya manda la cabecera que pide la lista en todas las respuestas
     (páginas, `/api`, calendario y sitemap): `max-age=63072000; includeSubDomains; preload` (`vercel.json`, lo verifica
