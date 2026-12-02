@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { Huella } from '@/design/components/Huella'
 import { ClaimName } from '@/components/claim/ClaimName'
 import '@/design/motion.css'
 import { useLandingT } from '@/i18n/app/landing'
@@ -14,12 +13,9 @@ export function CinematicHero() {
   return (
     <section className="ch-section">
 
-      {/* Fondo: el cielo de Universo con una huella grande (V1 · etapa 13). Sólo cubre la primera pantalla. La huella
-          gira lento con transform (sin "reducir movimiento"); nada de canvas. */}
+      {/* Fondo: el cielo de Universo (V1 · etapa 13), sólo la primera pantalla. Sin la huella grande que giraba detrás
+          del título (pedido del dueño, 02/12/2026): el texto queda quieto y se lee mejor. */}
       <div aria-hidden="true" data-mycen-theme="universo" className="my-sky ch-sky">
-        <div className="ch-huella">
-          <Huella seed="mycen" variant="orbitas" spin draw />
-        </div>
         <div className="ch-sky-fade" />
       </div>
 

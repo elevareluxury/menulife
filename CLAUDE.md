@@ -544,7 +544,7 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   primer día de la semana (`week_start`) y el 1 del mes (una vez por fecha), "Este mes…" en Hábitos (sólo se compara con
   uno mismo y sólo si fue mejor). Logros = avisos de progreso real ("Tu progreso"). Al completar: `celebrate()`
   (vibración de 15 ms) + `.life-pop` (sin "reducir movimiento"). Anillos: `MiniProgressRing` (hoy y semana).
-- Marca (etapa 13): hero de la landing con el cielo de Universo y la huella de la marca (semilla "mycen", sin canvas);
+- Marca (etapa 13): hero de la landing con el cielo de Universo (la huella grande que giraba detrás se sacó el 02/12/2026);
   `StructuresSection` (las 5 estructuras × 2 temas) y "Mi día" en `LifeOSSection` son imágenes WebP de ejemplo en
   `public/landing/`, generadas con `npx playwright test --config scripts/landing-shots/playwright.config.ts` (la app
   servida como mycen.id; no corre en CI). `brand.spec.ts` (mismo config) genera el SVG maestro del ícono
@@ -678,6 +678,10 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   Auditoría de diseño permanente: `layout-audit.spec.ts` (detector en `support/layoutAudit.ts`) recorre a 320 px todas
   las pantallas (español y ruso), el perfil con todos los módulos (5 estructuras × 2 temas) y cada editor de módulo:
   nada se sale de la pantalla ni de su recuadro, nada queda cortado y los controles no se pisan.
+- Cuenta sin confirmar (02/12/2026): el registro con email lleva a `/login?message=check_email` (el email en
+  sessionStorage, `src/lib/pendingConfirm.ts`, nunca en la URL) y `LoginForm` muestra "Confirmá tu cuenta" fijo
+  (`ConfirmNotice`, `role="status"`, no un error) con "Reenviar el mail" (`auth.resend` tipo signup, con CAPTCHA si está
+  prendido). Entrar antes de confirmar (`isNotConfirmed`) muestra el mismo aviso en vez del error. E2E en `auth.spec.ts`.
 - Pantallas de acceso (login, registro, recuperar, cambiar contraseña, aceptar términos): `AuthBrand` (huella de la
   marca de `src/lib/brandMark.ts`, la misma de la pantalla de carga, y "mycen.id" debajo); sin link al panel del equipo.
 - Panel del equipo (auditoría del panel): menú en dos grupos — Mycen (Resumen, Personas, Denuncias, Verificaciones,

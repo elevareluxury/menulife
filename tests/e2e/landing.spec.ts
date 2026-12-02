@@ -107,9 +107,11 @@ test.describe('animaciones', () => {
 })
 
 test.describe('marca (V1 · etapa 13)', () => {
-  test('el hero muestra la huella, y las cinco estructuras cambian de tema', async ({ page }) => {
+  test('el hero muestra el cielo sin la huella que giraba, y las cinco estructuras cambian de tema', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('.ch-sky[data-mycen-theme="universo"] svg')).toBeAttached()
+    // Cielo de Universo quieto detrás del título: la huella grande se sacó (02/12/2026)
+    await expect(page.locator('.ch-sky[data-mycen-theme="universo"]')).toBeAttached()
+    await expect(page.locator('.ch-sky svg')).toHaveCount(0)
     const section = page.getByRole('region', { name: /Cinco formas de/ })
     await section.scrollIntoViewIfNeeded()
     const imgs = section.getByRole('img')

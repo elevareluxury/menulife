@@ -920,18 +920,11 @@ h3 { font-weight: 700; letter-spacing: -0.02em;  line-height: 1.2; }
 /* Esqueleto del hero en index.html (scripts/heroShell.ts): misma posición que el hero, encima, hasta que monta React */
 .boot-hero { position: absolute !important; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none; background: var(--ml-dark); }
 
-/* Hero (V1 · etapa 13): cielo de Universo + huella grande. Sólo la primera pantalla; la huella se anima con transform. */
+/* Hero (V1 · etapa 13): cielo de Universo, sólo la primera pantalla (sin la huella grande desde el 02/12/2026). */
 .ch-sky {
   position: absolute; top: 0; left: 0; right: 0; height: 100vh;
   z-index: 0; overflow: hidden; pointer-events: none;
 }
-.ch-huella {
-  position: absolute; left: 50%; top: 50%;
-  width: min(118vw, 860px); aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  opacity: 0.38;
-}
-.ch-huella svg { width: 100%; height: 100%; display: block; will-change: transform; }
 .ch-sky-fade {
   position: absolute; bottom: 0; left: 0; right: 0; height: 35%;
   background: linear-gradient(to bottom, transparent, var(--ml-dark));
