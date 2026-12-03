@@ -22,6 +22,7 @@ import { withCaptcha } from '@/lib/turnstile'
 import { signupsPausedNow, useSiteFlags } from '@/lib/siteFlags'
 import { crossBorderConsent, crossBorderRegion, deviceTimeZone, withCountry } from '@/lib/crossBorder'
 import { CrossBorderField } from '@/modules/auth/components/CrossBorderField'
+import { rememberPendingConfirm } from '@/lib/pendingConfirm'
 
 const CORAL = '#F4705A'
 
@@ -130,8 +131,9 @@ export function RegisterPage() {
 
       // Email confirmation required — no session yet
       if (!authData.session) {
-        toast.success(r.checkEmail)
-        navigate('/login')
+        // /login muestra "Confirmá tu cuenta" fijo (con "Reenviar el mail"), no un aviso que se va
+        rememberPendingConfirm(email)
+        navigate('/login?message=check_email')
         return
       }
 
@@ -146,8 +148,8 @@ export function RegisterPage() {
       }
       // Error del servidor: la cuenta suele crearse y el mail sale igual (si no, volver a registrarse lo reenvía)
       if (signupMaybeCreated(err)) {
-        toast.success(r.checkEmailSlow, { duration: 10000 })
-        navigate('/login')
+        rememberPendingConfirm(email)
+        navigate('/login?message=check_email')
         return
       }
       const message = authErrorMessage(err, t.errors, r.failed)

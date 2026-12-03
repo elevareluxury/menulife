@@ -9,6 +9,13 @@ export function isCaptchaError(err: unknown): boolean {
   return code === 'captcha_failed' || raw.includes('captcha')
 }
 
+/** La cuenta existe pero todavía no confirmó el email: no es un error, es un paso pendiente (aviso con "Reenviar") */
+export function isNotConfirmed(err: unknown): boolean {
+  if (!err) return false
+  const raw = ((err as { message?: string })?.message ?? '').toLowerCase()
+  return (err as { code?: string })?.code === 'email_not_confirmed' || raw.includes('email not confirmed')
+}
+
 /**
  * Traduce errores de Supabase Auth a mensajes claros (en el idioma de la persona), sin detalles internos.
  */

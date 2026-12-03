@@ -4,6 +4,7 @@ import { LanguageSelect } from '@/components/ui/LanguageSelect'
 import { useAuthT } from '@/i18n/app/auth'
 import { useLangDir } from '@/i18n/app/useLangDir'
 import { AuthBrand } from '@/components/ui/AuthBrand'
+import { pendingConfirmEmail } from '@/lib/pendingConfirm'
 
 // Avisos que llegan por la URL desde otros pasos (códigos, no texto: así se muestran en el idioma de la persona)
 const MESSAGES = { password_updated: 'passwordUpdated' } as const
@@ -13,6 +14,8 @@ export function LoginPage() {
   useLangDir()
   const [params] = useSearchParams()
   const code = params.get('message')
+  // Recién registrada: "Confirmá tu cuenta" va dentro del formulario (con "Reenviar el mail" y el email cargado)
+  const checkEmail = code === 'check_email'
   const message = code && code in MESSAGES ? t.login[MESSAGES[code as keyof typeof MESSAGES]]
     // Una cuenta nueva de Google o Apple con los registros en pausa (interruptor de emergencia)
     : params.get('error') === 'paused' ? t.register.signupsPaused
@@ -65,7 +68,7 @@ export function LoginPage() {
           </div>
         )}
 
-        <LoginForm />
+        <LoginForm checkEmail={checkEmail} pendingEmail={checkEmail ? pendingConfirmEmail() : ''} />
 
         <p style={{ marginTop: '24px', textAlign: 'center', fontFamily: 'var(--font-jakarta)', fontSize: '13px', color: 'rgba(255,255,255,0.65)' }}>
           {t.login.newHere}{' '}

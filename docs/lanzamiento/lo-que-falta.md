@@ -122,7 +122,7 @@ Palabras que aparecen mucho:
   - Cómo sé que anduvo: las tres reglas aparecen activas; en Firewall → **Traffic** se ven pedidos contados.
   - Detalle: [`firewall-api.md`](firewall-api.md) (pasos en el panel y por línea de comandos)
 
-- [ ] **HSTS preload** — decidido: se hace (27/11/2026)
+- [x] **HSTS preload** — enviado el 30/11/2026: "pending inclusion" (revisar el estado en hstspreload.org en unas semanas)
   - Qué es: anotar `mycen.id` en la lista que traen adentro Chrome, Firefox, Safari y Edge, para que **nunca** lo abran
     sin candado, ni siquiera la primera vez. La web ya manda la cabecera que pide la lista en todas las respuestas
     (páginas, `/api`, calendario y sitemap): `max-age=63072000; includeSubDomains; preload` (`vercel.json`, lo verifica
@@ -238,7 +238,7 @@ Palabras que aparecen mucho:
   - Opcional: para usar huella o llave en vez de códigos, Supabase → Auth → **MFA** → prender WebAuthn.
   - Detalle: [`salida-web.md`](salida-web.md) bloque 9 · [`../seguridad/sgsi/06-operacion.md`](../seguridad/sgsi/06-operacion.md)
 
-- [ ] **GitHub: escaneo de secretos y protección de `main`**
+- [x] **GitHub: escaneo de secretos y protección de `main`** — hecho (28/11/2026, ruleset `main`)
   - Qué es: GitHub avisa (y frena) si alguien sube una clave por error, y nadie puede romper la rama principal.
   - Pasos: GitHub → el repo → Settings → **Code security** → prender "Secret scanning" y "Push protection". Settings →
     **Branches** → regla para `main`: exigir PR y el check `checks` en verde, bloquear force-push y borrado.
@@ -275,7 +275,7 @@ Palabras que aparecen mucho:
   - Opcional: sumá uno a `/sitemap.xml` y otro a un perfil real (los sugiere `incidentes.md`).
   - Detalle: [`salida-web.md`](salida-web.md) bloque 7 · [`incidentes.md`](incidentes.md) "Cómo detectarlo"
 
-- [ ] **Copia diaria de fotos y PDF (Cloudflare R2)**
+- [ ] **Copia diaria de fotos y PDF (Cloudflare R2)** — postergado por el dueño (30/11/2026); costo estimado en la conversación: ~USD 7,50/mes con 100.000 personas
   - Qué es: las copias de Supabase no incluyen las fotos ni los PDF; esto los copia todos los días a otro lugar.
   - Pasos: Cloudflare → **R2** → **Create bucket** `mycen-backup` (privado) → **Manage R2 API tokens** → token *Object
     Read & Write* sólo para ese bucket. Supabase → Storage → Settings → **S3 Connection** → Endpoint, Region y **New

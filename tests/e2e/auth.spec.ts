@@ -42,8 +42,9 @@ test.describe('en inglés', () => {
     await page.getByRole('checkbox').check()
     await page.getByRole('button', { name: 'Create my free account' }).click()
 
-    await expect(page.getByText('Check your email to confirm your account.', { exact: false })).toBeVisible()
-    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByTestId('confirm-notice')).toContainText('Confirm your account')
+    await expect(page.getByTestId('confirm-notice')).toContainText('ana@example.com')
+    await expect(page).toHaveURL(/\/login\?message=check_email$/)
     await expect(page.getByText('We couldn’t create your account.', { exact: false })).toHaveCount(0)
   })
 
@@ -96,3 +97,56 @@ for (const path of ['/login', '/register', '/forgot-password']) {
     expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
 }
+
+test.describe('cuenta sin confirmar', () => {
+  test.beforeEach(useLang('es'))
+
+  test('después del registro, /login dice "Confirmá tu cuenta" (no un error) y reenvía el mail', async ({ page }) => {
+    await page.route('**/auth/v1/signup**', route => route.fulfill({
+      status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ user: { id: 'u-nueva', email: 'ana@example.com', aud: 'authenticated', role: '', confirmation_sent_at: new Date().toISOString() } }),
+    }))
+    let resent: { type?: string; email?: string } | null = null
+    await page.route('**/auth/v1/resend**', route => {
+      resent = route.request().postDataJSON()
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' })
+    })
+    await page.goto('/register')
+    await page.getByLabel('Tu nombre').fill('Ana Pérez')
+    await page.getByLabel('Email').fill('ana@example.com')
+    await page.getByLabel('Contraseña').fill('secreta123')
+    await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: /Crear mi cuenta/ }).click()
+
+    await expect(page).toHaveURL(/\/login\?message=check_email$/)
+    const notice = page.getByTestId('confirm-notice')
+    await expect(notice).toContainText('Confirmá tu cuenta')
+    await expect(notice).toContainText('Te mandamos un mail para confirmar tu cuenta')
+    await expect(notice).toContainText('ana@example.com')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    // El email ya viene cargado y no viaja en la URL
+    await expect(page.getByLabel('Email')).toHaveValue('ana@example.com')
+    expect(page.url()).not.toContain('ana@')
+
+    await notice.getByRole('button', { name: 'Reenviar el mail' }).click()
+    await expect(notice).toContainText('Listo, te lo mandamos de nuevo.')
+    expect(resent).toMatchObject({ type: 'signup', email: 'ana@example.com' })
+    const results = await (await settledAxe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([])
+  })
+
+  test('entrar antes de confirmar muestra el aviso con "Reenviar", no un error rojo', async ({ page }) => {
+    await page.route('**/auth/v1/token**', route => route.fulfill({
+      status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ code: 400, error_code: 'email_not_confirmed', msg: 'Email not confirmed' }),
+    }))
+    await page.goto('/login')
+    await page.getByLabel('Email').fill('ana@example.com')
+    await page.getByLabel('Contraseña').fill('secreta123')
+    await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click()
+    const notice = page.getByTestId('confirm-notice')
+    await expect(notice).toContainText('Tu cuenta todavía no está confirmada')
+    await expect(notice.getByRole('button', { name: 'Reenviar el mail' })).toBeEnabled()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+})

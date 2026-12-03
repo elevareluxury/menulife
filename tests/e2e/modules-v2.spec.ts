@@ -116,6 +116,8 @@ test('Studio: crear una encuesta y un cupón, y publicarlos', async ({ page, con
   await sheet.getByRole('button', { name: 'Agregar', exact: true }).last().click()
   await expect.poll(() => state.writes.find(w => w.method === 'POST' && w.table === 'profile_modules')?.body)
     .toMatchObject({ type: 'poll', title: '¿Qué disco sigue?', content: { options: [{ label: 'Rock' }, { label: 'Jazz' }] } })
+  // El guardado llega antes de que se cierre la hoja: si no se espera, su botón "Agregar" (ocupado) sigue en pantalla
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Agregar', exact: true }).click()
   await page.getByRole('button', { name: /^Cupón\b/ }).first().click()
