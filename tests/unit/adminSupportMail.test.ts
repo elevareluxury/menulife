@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildActionMail, buildSuspensionMail, MAIL_LOCALES, mailLocale, safeMailLink, SUSPENSION_RULES } from '../../supabase/functions/admin-support/mail'
+import { buildActionMail, buildExportMail, buildReportOutcomeMail, buildSuspensionMail, MAIL_LOCALES, mailLocale, safeMailLink, SUSPENSION_RULES } from '../../supabase/functions/admin-support/mail'
 import { APP_LANGS } from '../../src/i18n/app/languages'
 
 // Mails de las acciones de soporte (Edge Function admin-support): idioma de la cuenta, link sólo https y escapado, y el
@@ -56,5 +56,35 @@ describe('buildSuspensionMail', () => {
     for (const l of MAIL_LOCALES) for (const r of SUSPENSION_RULES) {
       expect(buildSuspensionMail({ locale: l, handle: 'ana', rule: r }).text.length).toBeGreaterThan(40)
     }
+  })
+})
+
+describe('buildExportMail', () => {
+  it('link firmado en un botón, número de la consulta y aviso de los 7 días', () => {
+    const m = buildExportMail({ locale: 'es', link: 'https://x.supabase.co/storage/v1/object/sign/mycen-exports/a.json?token=t', number: 1050 })
+    expect(m.subject).toBe('Tu copia de los datos de Mycen [Mycen #1050]')
+    expect(m.html).toContain('href="https://x.supabase.co/storage/v1/object/sign/mycen-exports/a.json?token=t"')
+    expect(m.text).toContain('7 días')
+  })
+  it('sin https no hay botón; 12 idiomas', () => {
+    expect(buildExportMail({ locale: 'en', link: 'http://x' }).html).not.toContain('<a ')
+    for (const l of MAIL_LOCALES) expect(buildExportMail({ locale: l, link: 'https://mycen.id' }).text).toContain('7')
+  })
+})
+
+describe('buildReportOutcomeMail', () => {
+  it('medida tomada o no, con el perfil y cómo pedir que lo miremos de nuevo', () => {
+    const a = buildReportOutcomeMail({ locale: 'es', handle: 'ana', outcome: 'actioned' })
+    expect(a.text).toContain('mycen.id/ana')
+    expect(a.text).toContain('tomamos medidas')
+    const d = buildReportOutcomeMail({ locale: 'es', handle: 'ana', outcome: 'otra' })
+    expect(d.text).toContain('sigue visible')
+    expect(buildReportOutcomeMail({ locale: 'es', handle: '<b>x', outcome: 'actioned' }).html).not.toContain('<b>')
+  })
+  it('12 idiomas y árabe de derecha a izquierda', () => {
+    for (const l of MAIL_LOCALES) for (const o of ['actioned', 'dismissed']) {
+      expect(buildReportOutcomeMail({ locale: l, handle: 'ana', outcome: o }).text).toContain('ana')
+    }
+    expect(buildReportOutcomeMail({ locale: 'ar', handle: 'ana', outcome: 'actioned' }).html).toContain('dir="rtl"')
   })
 })

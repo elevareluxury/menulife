@@ -5,6 +5,7 @@ const pt: AdminDict = {
   nav: {
     reservations: "Nomes reservados",
     support: "Suporte",
+    legal: "Pedidos legais",
     overview: 'Resumo', requests: 'Solicitações', reports: 'Denúncias', verifications: 'Verificações', errors: 'Erros',
     product: 'Produto', businesses: 'Negócios', metrics: 'Métricas', plans: 'Planos', system: 'Sistema',
     flags: 'Feature flags', landing: 'Landing', testimonials: 'Depoimentos', tester: 'Tester', status: 'Status',

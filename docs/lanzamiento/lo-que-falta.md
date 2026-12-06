@@ -112,6 +112,8 @@ Palabras que aparecen mucho:
     los dos pasos, bloquea el acceso y borra cuentas a pedido desde Super-admin → Soporte.
   - Pasos: GitHub → **Actions** → "Publicar funciones de Supabase" → **Run workflow** → `admin-support` (usa el mismo
     `RESEND_API_KEY` de Soporte).
+  - Con `20261217000001` la misma función también manda el **resultado a quien denunció** (si dejó su email) y la
+    **copia de datos** de quien no puede entrar (link de 7 días). Volvé a publicar `admin-support` después de mergear.
   - Cómo sé que anduvo: en una consulta de prueba, "Mandar link para entrar" dice **"Listo, le mandamos el mail."** y
     llega el mail con el botón "Entrar a Mycen".
   - Detalle: [`soporte.md`](soporte.md)

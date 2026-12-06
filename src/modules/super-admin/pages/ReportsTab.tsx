@@ -4,7 +4,7 @@ import { useAdminT } from '@/i18n/app/admin'
 import { useAdminFormat } from '../lib/adminFormat'
 import { LoadMore } from '../components/LoadMore'
 import { useSupportT } from '@/i18n/app/support'
-import { sendSuspensionNotice } from '../lib/adminRpc'
+import { sendReportOutcomes, sendSuspensionNotice } from '../lib/adminRpc'
 
 // Moderación (Identity Fase 8): denuncias de perfiles y proyectos. Todo pasa por RPC que exigen
 // ser super-admin (super_admins); la tabla de denuncias no se lee directo.
@@ -20,6 +20,11 @@ interface Report {
   created_at: string
   resolution_note: string | null
   resolved_at: string | null
+  /** Notice and action (20261217000001): datos que dejó quien denunció, para avisarle el resultado */
+  contact_email?: string | null
+  contact_name?: string | null
+  good_faith?: boolean
+  outcome_notified_at?: string | null
   project: { slug: string; title: string } | null
   profile: {
     /** handle: "ana" o "ana/estudio" (Space secundario) */
@@ -51,8 +56,10 @@ export function ReportsTab() {
   const t = useAdminT()
   const { dateTime: fmt } = useAdminFormat()
   const tr = t.reports
-  const reasonOf = (reason: string) => (tr.reasons as Record<string, string>)[reason] ?? reason
-  const so = useSupportT().order
+  const ts = useSupportT()
+  const reasonOf = (reason: string) => (tr.reasons as Record<string, string>)[reason] ?? ts.rules.names[reason] ?? reason
+  const so = ts.order
+  const dsa = ts.dsa
   const [filter, setFilter] = useState<'open' | 'resolved'>('open')
   const [reload, setReload] = useState(0)
   const key = `${filter}#${reload}`
@@ -86,8 +93,19 @@ export function ReportsTab() {
     setReload(n => n + 1)
     return true
   }, [t])
-  const tsr = useSupportT().rules
+  const tsr = ts.rules
   const [notice, setNotice] = useState<string | null>(null)
+  const [outcome, setOutcome] = useState<string | null>(null)
+  // Después de resolver: avisarle el resultado a quien denunció y dejó su email (DSA art. 16.5)
+  const notifyReporters = useCallback(async (profileId: string) => {
+    const r = await sendReportOutcomes(profileId)
+    setOutcome(r === 'failed' ? dsa.outcomeFailed : r > 0 ? dsa.outcomeSent(r) : null)
+    if (r !== 0) setReload(n => n + 1)
+  }, [dsa])
+  const dismiss = useCallback(async (r: Report) => {
+    const ok = await act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'dismiss', p_note: notes[r.id] ?? null })
+    if (ok && r.contact_email) await notifyReporters(r.profile.id)
+  }, [act, notes, notifyReporters])
   // Suspender desde una denuncia: la regla es su motivo; después se le avisa por mail a la persona
   const suspendFromReport = useCallback(async (r: Report) => {
     if (!window.confirm(so.confirmSuspend(`@${r.profile.handle ?? r.profile.username}`))) return
@@ -95,7 +113,8 @@ export function ReportsTab() {
     if (!ok) return
     const sent = await sendSuspensionNotice(r.profile.id)
     setNotice(sent === 'sent' ? tsr.noticeSent : sent === 'csam' ? tsr.noticeCsam : tsr.noticeFailed)
-  }, [act, notes, so, tsr])
+    await notifyReporters(r.profile.id)
+  }, [act, notes, so, tsr, notifyReporters])
 
   // Abuso sexual infantil: suspende la cuenta entera, cierra sus denuncias y retiene la evidencia (admin_csam_action)
   const csam = useCallback(async (r: Report) => {
@@ -135,6 +154,7 @@ export function ReportsTab() {
       )}
       {error && <p role="alert" style={{ color: ACCENT }}>{error}</p>}
       {notice && <p role="status" style={{ color: MUTED, fontSize: 13.5 }}>{notice}</p>}
+      {outcome && <p role="status" data-testid="report-outcome" style={{ color: MUTED, fontSize: 13.5 }}>{outcome}</p>}
       {reports === null && <p role="status" style={{ color: MUTED }}>{t.common.loading}</p>}
       {reports?.length === 0 && !error && (
         <div style={CARD}><p style={{ margin: 0, color: MUTED }}>{filter === 'open' ? tr.noneOpen : tr.noneResolved}</p></div>
@@ -156,7 +176,21 @@ export function ReportsTab() {
               <span style={{ color: MUTED, fontSize: 13 }}>{fmt(r.created_at)}</span>
             </div>
             <p style={{ margin: '10px 0 4px', fontWeight: 600 }}>{reasonOf(r.reason)}</p>
-            {r.details && <p style={{ margin: '0 0 6px', color: '#D0D5DD', whiteSpace: 'pre-line' }}>{r.details}</p>}
+            {r.details && <p style={{ margin: '0 0 6px', color: '#D0D5DD', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{r.details}</p>}
+            {r.contact_email && (
+              <div style={{ margin: '0 0 8px', fontSize: 13, color: MUTED, overflowWrap: 'anywhere' }} data-testid="report-contact">
+                <span>{dsa.reporter}: {r.contact_name ? `${r.contact_name} · ` : ''}<span dir="ltr">{r.contact_email}</span></span>
+                {r.good_faith && <span> · {dsa.goodFaith}</span>}
+                {r.status !== 'open' && (
+                  <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+                    {r.outcome_notified_at ? dsa.notified(fmt(r.outcome_notified_at)) : dsa.notifyPending}
+                    {!r.outcome_notified_at && (
+                      <button type="button" style={BTN} disabled={busy !== null} onClick={() => { void notifyReporters(r.profile.id) }}>{dsa.sendOutcome}</button>
+                    )}
+                  </span>
+                )}
+              </div>
+            )}
             <p style={{ margin: 0, color: MUTED, fontSize: 13 }}>
               {r.status === 'open'
                 ? tr.openCount(r.profile.open_reports)
@@ -172,7 +206,7 @@ export function ReportsTab() {
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" style={BTN} disabled={busy !== null}
-                    onClick={() => act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'dismiss', p_note: notes[r.id] ?? null })}>
+                    onClick={() => { void dismiss(r) }}>
                     {tr.dismiss}
                   </button>
                   <button type="button" style={DANGER} disabled={busy !== null}

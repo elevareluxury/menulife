@@ -1071,6 +1071,23 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   (`RULES`) antes de suspender. Después del panel, `sendSuspensionNotice` → `admin-support` acción
   `suspension_notice` → `admin_suspension_notice` (email, idioma, regla, detalle; nunca con retención `csam`) →
   `buildSuspensionMail` (12 idiomas). Studio: `AppealButton` muestra la regla traducida (`support.rules`) y el detalle.
+- Denuncias DSA, pedidos legales, copia de datos y cambiar username (auditoría P1-5, P1-6, P1-3, P1-10;
+  `20261217000001_notice_legal_export_rename.sql`, tests en `notice_legal_export.test.sql`, `adminSupportMail.test.ts` y
+  `notice-legal.spec.ts`): `report_profile` suma `p_contact_email`/`p_contact_name`/`p_good_faith`/`p_locale` (firma de 4
+  argumentos borrada) y los motivos `copyright` (exige nombre, email, declaración y detalle ≥ 20) y `privacy`; el diálogo
+  los arma con `profile/lib/reportNoticeI18n.ts` (chunk del diálogo, 12 idiomas). Al resolver desde Denuncias,
+  `sendReportOutcomes` → `admin-support` acción `report_outcomes` (`admin_report_outcomes` → `buildReportOutcomeMail` →
+  `admin_mark_report_notified`). Contranotificación: el "Pedir revisión" de una suspensión por `copyright` pide nombre
+  legal y declaración y manda `counter_notice: 'yes'` + `legal_name` en el contexto (`mycen_support_context` sólo guarda la
+  marca con nombre); Soporte lo muestra. Pedidos legales: `legal_requests` (nadie la lee) con `admin_save_legal_request`/
+  `admin_list_legal_requests` (cursor = número) en `/super-admin/legal` (`LegalTab`); `admin_set_legal_hold` (retención
+  `legal_request`) y `admin_set_hold_reference` (número externo NCMEC/UFECI) desde Personas; se borran 3 años después de
+  cerrados sin retención (`mycen_support_housekeeping`). Copia de datos: acción de soporte `export_account` (consulta
+  comprobada, nunca con retención `csam`) → `mycen_support_account_export` (sólo service_role, misma forma que
+  `exportMyData`) → bucket privado `mycen-exports` (carpetas por día) → link firmado de 7 días con `buildExportMail`; las
+  carpetas de más de 7 días se borran en cada llamada de `admin-support`. Username: `admin_rename_username(perfil, nuevo,
+  liberar)` desde Personas (`RenameUsername`); sin liberar, el anterior redirige. Textos del panel en `support.dsa|legal|
+  hold|rename` (12 idiomas); privacidad y SGSI actualizados.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

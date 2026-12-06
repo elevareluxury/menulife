@@ -26,6 +26,9 @@ mismo: si se cambia un plazo, se cambian los dos en el mismo PR.
 | Consultas de soporte (`support_tickets`, `support_messages`) | **24 meses** después de resuelta o cerrada; si espera a la persona 14 días, se da por resuelta | pg_cron `mycen-support-housekeeping` (diario, `mycen_support_housekeeping()`); al borrar la cuenta, `user_id` queda vacío y se conserva el email para cerrar el pedido |
 | Links para comprobar identidad (`support_identity_tokens`, sólo el hash) | **24 h** de validez; se borran 7 días después de vencer | `mycen_support_housekeeping()` (pg_cron diario) |
 | Constancias de borrado hecho por el equipo (`mycen_erasure_log`: hashes con sal, sin datos personales) | **3 años** | `mycen_support_housekeeping()` |
+| Contacto de quien denuncia (email, nombre, declaración en `profile_reports`) | Como la denuncia: con el perfil, o **2 años** después de resuelta | `mycen_purge_expired()` (pg_cron diario) |
+| Pedidos de autoridades (`legal_requests`) | **3 años** después de cerrado; mientras haya una retención vigente con ese pedido, no se borra | `mycen_support_housekeeping()` (pg_cron diario) |
+| Copias de datos a pedido (bucket privado `mycen-exports`) | Link de **7 días**; el archivo se borra pasado ese plazo | Edge Function `admin-support` (borra las carpetas de más de 7 días en cada llamada) |
 | Nombres reservados (`talent_reservations`) | Mientras dure la reserva | El equipo la borra en `/super-admin/reservas` |
 | Retención legal (`mycen_legal_holds`, abuso sexual infantil) | Lo que pida la autoridad | El equipo levanta la retención desde Personas; mientras tanto nadie borra la cuenta ni sus archivos. Los archivos pasan del link público al bucket privado `mycen-evidence` (sólo super-admins con aal2; se borra a mano al cerrar) |
 | Datos que la ley obligue a guardar (facturación) | El plazo de la ley | Fuera de la app |

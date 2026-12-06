@@ -49,3 +49,11 @@ export async function sendSuspensionNotice(profileId: string): Promise<'sent' | 
   try { reason = ((await (error as { context?: { json?: () => Promise<{ reason?: string }> } } | null)?.context?.json?.()) ?? {}).reason } catch { reason = undefined }
   return reason === 'csam' ? 'csam' : 'failed'
 }
+
+/** Resultado de las denuncias resueltas de un perfil a quien dejó su email (DSA art. 16.5; admin-support). Devuelve
+ *  cuántas salieron, o 'failed' si quedó alguna sin mandar. Sin denuncias con email, 0. */
+export async function sendReportOutcomes(profileId: string): Promise<number | 'failed'> {
+  const { data, error } = await adminFunction<{ status?: string; sent?: number; pending?: number }>('admin-support', { action: 'report_outcomes', profile_id: profileId })
+  if (error || !data || (data.pending ?? 0) > 0) return 'failed'
+  return data.sent ?? 0
+}

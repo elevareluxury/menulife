@@ -135,7 +135,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
   const { dateTime, number } = useAdminFormat()
   const [reload, setReload] = useState(0)
   const key = `${userId}#${reload}`
-  const [state, setState] = useState<{ key: string; data: AccountDetail | null; failed: boolean; held: boolean } | null>(null)
+  const [state, setState] = useState<{ key: string; data: AccountDetail | null; failed: boolean; held: boolean; hold: LegalHold | null } | null>(null)
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [rules, setRules] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState<string | null>(null)
@@ -177,7 +177,8 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
       Promise.resolve(adminRpc('admin_account_detail', { p_user_id: userId })),
       Promise.resolve(adminRpc('admin_get_legal_hold', { p_user_id: userId })),
     ]).then(([{ data, error: e }, hold]) => {
-      if (!cancelled) setState({ key, data: e ? null : data as AccountDetail | null, failed: !!e, held: !hold.error && !!hold.data })
+      if (!cancelled) setState({ key, data: e ? null : data as AccountDetail | null, failed: !!e, held: !hold.error && !!hold.data,
+        hold: hold.error ? null : (hold.data as LegalHold | null) })
     })
     return () => { cancelled = true }
   }, [userId, key])
@@ -250,6 +251,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                   <p style={{ margin: '10px 0 0', fontSize: 13, color: MUTED }}>
                     {p.reportsOpen(s.open_reports)} · {p.messages(s.messages)} · {p.subscribers(s.subscribers)}
                   </p>
+                  {s.is_primary && s.handle && <RenameUsername spaceId={s.id} current={s.handle} onDone={text => { setNotice(text); setReload(n => n + 1) }} />}
                   {s.suspended_at ? (
                     <div style={{ marginTop: 10 }}>
                       <p style={{ margin: '0 0 8px', color: WARN_COLOR, fontSize: 13 }}>
@@ -283,6 +285,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
               {state.held ? (
                 <section style={{ ...CARD, borderColor: `${WARN_COLOR}66` }} aria-labelledby="acc-hold" data-testid="legal-hold">
                   <h2 id="acc-hold" style={{ margin: '0 0 10px', fontSize: 16, color: TEXT }}>{p.legalHold}</h2>
+                  {state.hold && <HoldReference userId={d.user_id} hold={state.hold} />}
                   <p style={{ margin: '0 0 12px', fontSize: 12.5, color: MUTED }}>{p.quarantineHelp}</p>
                   {evidence && (
                     <p role="status" style={{ margin: '0 0 12px', color: evidence.failed ? WARN_COLOR : OK_COLOR }}>
@@ -316,6 +319,8 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                 </section>
               )}
 
+              {!state.held && <LegalHoldSetter userId={d.user_id} onDone={() => setReload(n => n + 1)} />}
+
               <section style={CARD} aria-labelledby="acc-life">
                 <h2 id="acc-life" style={{ margin: '0 0 4px', fontSize: 16, color: TEXT }}>{p.lifeTitle}</h2>
                 <p style={{ margin: '0 0 12px', fontSize: 12.5, color: MUTED }}>{p.privacyNote}</p>
@@ -334,6 +339,123 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
               </section>
             </>
           )}
+    </div>
+  )
+}
+
+interface LegalHold { reason: 'csam' | 'legal_request'; created_at: string; request_number?: number | null; external_ref?: string | null }
+
+// Retención (20261217000001): por qué está retenida y el número de la denuncia hecha afuera (NCMEC, UFECI, policía…)
+function HoldReference({ userId, hold }: { userId: string; hold: LegalHold }) {
+  const ts = useSupportT()
+  const h = ts.hold
+  const id = useId()
+  const [ref, setRef] = useState(hold.external_ref ?? '')
+  const [state, setState] = useState<'idle' | 'busy' | 'saved' | 'failed'>('idle')
+  async function save() {
+    setState('busy')
+    const { error } = await adminRpc('admin_set_hold_reference', { p_user_id: userId, p_ref: ref.trim() || null })
+    setState(error ? 'failed' : 'saved')
+  }
+  return (
+    <div style={{ display: 'grid', gap: 6, margin: '0 0 12px' }} data-testid="hold-reference">
+      <p style={{ margin: 0, color: WARN_COLOR, fontSize: 13.5, fontWeight: 700 }}>
+        {hold.reason === 'csam' ? h.reasonCsam : h.reasonLegal(hold.request_number ?? null)}
+      </p>
+      <label htmlFor={id} style={{ color: MUTED, fontSize: 13 }}>{h.reference}</label>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <input id={id} style={{ ...INPUT, flex: '1 1 220px', width: 'auto' }} maxLength={200} value={ref} onChange={e => { setRef(e.target.value); setState('idle') }} />
+        <button type="button" style={BTN} disabled={state === 'busy'} onClick={() => { void save() }}>{h.saveReference}</button>
+      </div>
+      {state === 'saved' && <p role="status" style={{ margin: 0, color: OK_COLOR, fontSize: 13 }}>{ts.legal.saved}</p>}
+      {state === 'failed' && <p role="alert" style={{ margin: 0, color: WARN_COLOR, fontSize: 13 }}>{ts.rename.reasons.failed}</p>}
+    </div>
+  )
+}
+
+// Retener la cuenta por un pedido legal abierto (Pedidos legales): no se borra la cuenta ni sus archivos
+function LegalHoldSetter({ userId, onDone }: { userId: string; onDone: () => void }) {
+  const x = useSupportT()
+  const actionFailed = useAdminT().common.actionFailed
+  const h = x.hold
+  const id = useId()
+  const [requests, setRequests] = useState<{ id: string; number: number; authority: string }[] | null>(null)
+  const [pick, setPick] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void Promise.resolve(adminRpc('admin_list_legal_requests', { p_status: 'open' })).then(({ data, error }) => {
+      if (alive) setRequests(error ? [] : (data as { id: string; number: number; authority: string }[] | null) ?? [])
+    })
+    return () => { alive = false }
+  }, [])
+  if (requests === null) return null
+  async function hold() {
+    setBusy(true); setFailed(false)
+    const { error } = await adminRpc('admin_set_legal_hold', { p_user_id: userId, p_request_id: pick })
+    setBusy(false)
+    if (error) { setFailed(true); return }
+    onDone()
+  }
+  return (
+    <section style={CARD} aria-labelledby={`${id}-t`} data-testid="legal-hold-setter">
+      <h2 id={`${id}-t`} style={{ margin: '0 0 4px', fontSize: 16, color: TEXT }}>{h.setTitle}</h2>
+      <p style={{ margin: '0 0 10px', fontSize: 12.5, color: MUTED }}>{h.setHint}</p>
+      {requests.length === 0 ? <p style={{ margin: 0, color: MUTED, fontSize: 13.5 }}>{h.noRequests}</p> : (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <select style={{ ...INPUT, flex: '1 1 220px', width: 'auto' }} aria-label={h.pickRequest} value={pick} onChange={e => setPick(e.target.value)}>
+            <option value="">{h.pickRequest}</option>
+            {requests.map(r => <option key={r.id} value={r.id}>{x.legal.number(r.number)} · {r.authority}</option>)}
+          </select>
+          <button type="button" style={{ ...BTN, borderColor: `${WARN_COLOR}66`, color: WARN_COLOR }} disabled={busy || !pick}
+            onClick={() => { void hold() }}>{h.setHold}</button>
+        </div>
+      )}
+      {failed && <p role="alert" style={{ margin: '8px 0 0', color: WARN_COLOR }}>{actionFailed}</p>}
+    </section>
+  )
+}
+
+// Cambiar o liberar la dirección del Space principal (marcas, suplantación): admin_rename_username, queda en la Actividad
+function RenameUsername({ spaceId, current, onDone }: { spaceId: string; current: string; onDone: (text: string) => void }) {
+  const ts = useSupportT()
+  const r = ts.rename
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  const [next, setNext] = useState('')
+  const [release, setRelease] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  async function save() {
+    const to = next.trim().toLowerCase()
+    if (!to || !window.confirm(r.confirm(current, to))) return
+    setBusy(true); setMsg(null)
+    const { data, error } = await adminRpc('admin_rename_username', { p_profile_id: spaceId, p_new: to, p_release_old: release })
+    setBusy(false)
+    const res = data as { ok?: boolean; reason?: string } | null
+    if (error || !res?.ok) { setMsg(r.reasons[res?.reason ?? 'failed'] ?? r.reasons.failed); return }
+    setOpen(false); setNext(''); setRelease(false)
+    onDone(r.done(to))
+  }
+  return (
+    <div style={{ marginTop: 10 }} data-testid="rename-username">
+      {msg && <p role="alert" style={{ margin: '0 0 8px', color: WARN_COLOR, fontSize: 13 }}>{msg}</p>}
+      {!open ? <button type="button" style={BTN} onClick={() => setOpen(true)}>{r.title}</button> : (
+        <div style={{ display: 'grid', gap: 8 }}>
+          <p style={{ margin: 0, color: MUTED, fontSize: 12.5 }}>{r.hint}</p>
+          <label htmlFor={id} style={{ color: MUTED, fontSize: 13 }}>{r.label}</label>
+          <input id={id} style={INPUT} maxLength={30} autoComplete="off" value={next} onChange={e => setNext(e.target.value)} />
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', color: TEXT, fontSize: 13.5, minHeight: 44 }}>
+            <input type="checkbox" checked={release} onChange={e => setRelease(e.target.checked)} /> {r.release}
+          </label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" style={{ ...BTN, borderColor: `${WARN_COLOR}66`, color: WARN_COLOR }} disabled={busy || !next.trim()}
+              onClick={() => { void save() }}>{r.save}</button>
+            <button type="button" style={BTN} onClick={() => setOpen(false)}>{ts.legal.cancel}</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

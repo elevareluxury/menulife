@@ -99,9 +99,14 @@ export async function fetchPublicProject(username: string, slug: string): Promis
 export type ReportResult = 'ok' | 'duplicate' | 'rate_limited' | 'own_profile' | 'not_found' | 'invalid'
 
 /** Denuncia anónima (Fase 8). La base aplica los límites y descarta bots. */
-export async function reportProfile(username: string, reason: string, details: string, projectSlug?: string): Promise<ReportResult> {
+/** Datos de quien denuncia (DSA art. 16): opcionales, salvo en derechos de autor (nombre, email y declaración) */
+export interface ReportContact { email?: string; name?: string; goodFaith?: boolean; locale?: string }
+
+export async function reportProfile(username: string, reason: string, details: string, projectSlug?: string, contact: ReportContact = {}): Promise<ReportResult> {
   const { data, error } = await rpc('report_profile', {
     p_username: username, p_reason: reason, p_details: details || null, p_project_slug: projectSlug ?? null,
+    p_contact_email: contact.email?.trim() || null, p_contact_name: contact.name?.trim() || null,
+    p_good_faith: !!contact.goodFaith, p_locale: contact.locale ?? null,
   })
   if (error) throw new Error(error.message)
   return data as ReportResult

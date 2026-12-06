@@ -228,6 +228,11 @@ function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
             {detail.profile.suspension_reason && <><br /><span style={{ color: MUTED }}>{s.reason(detail.profile.suspension_reason)}</span></>}
           </p>
         )}
+        {detail.context?.counter_notice === 'yes' && (
+          <p style={{ margin: '8px 0 0', color: '#FCD34D', fontSize: 14, fontWeight: 700 }} data-testid="counter-notice">
+            {t.dsa.counterNotice} · {t.dsa.signedBy(detail.context.legal_name ?? '')}
+          </p>
+        )}
         {Object.keys(detail.context ?? {}).length > 0 && (
           <p style={{ margin: '8px 0 0', color: MUTED, fontSize: 12.5, overflowWrap: 'anywhere' }}>
             {s.context}: {Object.entries(detail.context).map(([k, v]) => `${k}=${v}`).join(' · ')}

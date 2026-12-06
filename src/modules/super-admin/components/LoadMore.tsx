@@ -10,7 +10,7 @@ export function LoadMore<T>({ fn, args, items, cursor, onMore }: {
   fn: string
   args: Record<string, unknown>
   items: T[]
-  cursor: (item: T) => string
+  cursor: (item: T) => string | number
   onMore: (more: T[]) => void
 }) {
   const t = useSupportT()

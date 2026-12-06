@@ -62,6 +62,27 @@ de la persona (pedir más datos, mail de confirmación, contraseña, comprobar i
 borrada, revisión que sigue o se levanta, derechos de autor); revisalo antes de mandar. En Personas, cada cuenta tiene
 **Notas internas** (sólo el equipo; quedan en la Actividad). Suspender, levantar y verificar piden confirmación.
 
+**Denuncias con contacto y derechos de autor** (DSA art. 16, DMCA): quien denuncia puede dejar su email; en
+"Derechos de autor" son obligatorios el nombre, el email, qué obra es y la declaración de buena fe. Al descartar o
+suspender desde Denuncias, a quien dejó su email le llega el resultado en su idioma (si falla, "Avisarle el resultado").
+Si la suspensión fue por derechos de autor, "Pedir revisión" es una **contranotificación**: pide el nombre completo y
+la declaración bajo pena de perjurio, y en Soporte se ve "Contranotificación de derechos de autor · Firmada por …".
+Con una contranotificación válida, se le avisa a quien denunció y, si en 10 a 14 días hábiles no acredita una acción
+judicial, se levanta la suspensión.
+
+**Pedidos de autoridades** (Super-admin → Pedidos legales): cargar autoridad, tipo (conservar, entregar, retirar,
+emergencia), referencia, plazo y cuentas; al responder, qué se entregó. Para conservar una cuenta: Personas → la
+cuenta → "Retener por un pedido legal" (no se puede borrar la cuenta ni sus archivos hasta levantar la retención).
+Una emergencia con riesgo para la vida va primero a la autoridad (ver "Cuándo escalar") y después se registra.
+
+**Copia de los datos de quien no puede entrar** (GDPR art. 15/20): con la consulta comprobada, "Mandarle una copia de
+sus datos" arma el archivo (diario incluido; nadie del equipo lo abre) y le manda al email de la cuenta un link de 7
+días. Con una retención por abuso sexual infantil no se puede.
+
+**Cambiar o liberar una dirección** (marcas, suplantación): Personas → el Space principal → "Cambiar la dirección".
+Por defecto la anterior redirige a la nueva; "Liberar la dirección anterior" la deja libre para otra persona (sin
+redirección). Para darle la dirección a una marca, reservala en Nombres reservados con el email de la marca.
+
 Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail` y
 `admin-support` (GitHub → Actions → "Publicar funciones de Supabase").
 

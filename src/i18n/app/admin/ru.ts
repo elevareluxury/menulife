@@ -13,6 +13,7 @@ const ru: AdminDict = {
   nav: {
     reservations: "Зарезервированные имена",
     support: "Поддержка",
+    legal: "Юридические запросы",
     overview: 'Обзор', requests: 'Заявки', reports: 'Жалобы', verifications: 'Верификация', errors: 'Ошибки',
     product: 'Продукт', businesses: 'Заведения', metrics: 'Метрики', plans: 'Тарифы', system: 'Система',
     flags: 'Флаги функций', landing: 'Лендинг', testimonials: 'Отзывы', tester: 'Тестер', status: 'Статус',

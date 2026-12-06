@@ -15,10 +15,12 @@ export interface SupportSheetProps {
   email?: string | null
   /** Revisión de una suspensión: el Space suspendido */
   appealProfileId?: string | null
+  /** Suspendido por derechos de autor: la revisión es una contranotificación (nombre legal + declaración) */
+  counterNotice?: boolean
   onSent?: () => void
 }
 
-export function SupportSheet({ open, onClose, area, email, appealProfileId, onSent }: SupportSheetProps) {
+export function SupportSheet({ open, onClose, area, email, appealProfileId, counterNotice, onSent }: SupportSheetProps) {
   const t = useSupportT()
   const selectId = useId()
   const appeal = !!appealProfileId
@@ -27,19 +29,24 @@ export function SupportSheet({ open, onClose, area, email, appealProfileId, onSe
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<number | null>(null)
+  const counter = appeal && !!counterNotice
+  const [legalName, setLegalName] = useState('')
+  const [declared, setDeclared] = useState(false)
 
   function close() {
     onClose()
     // Al volver a abrir, empieza de cero
-    setTimeout(() => { setBody(''); setError(null); setSent(null); setKind('question') }, 0)
+    setTimeout(() => { setBody(''); setError(null); setSent(null); setKind('question'); setLegalName(''); setDeclared(false) }, 0)
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const text = body.trim()
     if (text.length < BODY_MIN) { setError(t.sheet.errors.invalid); return }
+    if (counter && (!legalName.trim() || !declared)) { setError(t.dsa.counterRequired); return }
     setBusy(true); setError(null)
-    const r = await createTicket(appeal ? 'appeal' : kind, text, supportContext(area), appealProfileId)
+    const context = counter ? { ...supportContext(area), counter_notice: 'yes', legal_name: legalName.trim().slice(0, 120) } : supportContext(area)
+    const r = await createTicket(appeal ? 'appeal' : kind, text, context, appealProfileId)
     setBusy(false)
     if (r.status === 'ok') { setSent(r.number); onSent?.(); return }
     setError(t.sheet.errors[r.status])
@@ -65,6 +72,17 @@ export function SupportSheet({ open, onClose, area, email, appealProfileId, onSe
           <Field multiline label={t.sheet.bodyLabel} hint={appeal ? t.sheet.appealHint : t.sheet.bodyHint}
             rows={6} maxLength={BODY_MAX} value={body}
             onChange={e => setBody(e.target.value)} />
+          {counter && (
+            <>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--my-muted)' }}>{t.dsa.counterHint}</p>
+              <Field label={t.dsa.legalName} maxLength={120} autoComplete="name" value={legalName} onChange={e => setLegalName(e.target.value)} />
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, lineHeight: 1.45, cursor: 'pointer' }}>
+                <input type="checkbox" checked={declared} onChange={e => setDeclared(e.target.checked)}
+                  style={{ width: 20, height: 20, marginTop: 1, flex: 'none', accentColor: 'var(--my-accent)' }} />
+                <span>{t.dsa.counterDeclaration}</span>
+              </label>
+            </>
+          )}
           {email && <p style={{ margin: 0, fontSize: 13.5, color: 'var(--my-muted)', overflowWrap: 'anywhere' }}>{t.sheet.replyTo(email)}</p>}
           {error && <p role="alert" style={{ margin: 0, fontSize: 14, color: 'var(--my-danger)' }}>{error}</p>}
           <PrimaryAction type="submit" disabled={busy}>{busy ? t.sheet.sending : t.sheet.send}</PrimaryAction>

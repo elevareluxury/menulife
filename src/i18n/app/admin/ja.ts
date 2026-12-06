@@ -5,6 +5,7 @@ const ja: AdminDict = {
   nav: {
     reservations: "予約済みの名前",
     support: "サポート",
+    legal: "法的要請",
     overview: '概要', requests: '申請', reports: '通報', verifications: '認証', errors: 'エラー',
     product: 'プロダクト', businesses: '店舗', metrics: '指標', plans: 'プラン', system: 'システム',
     flags: '機能フラグ', landing: 'ランディング', testimonials: '利用者の声', tester: 'テスター', status: 'ステータス',
