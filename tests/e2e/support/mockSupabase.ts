@@ -1086,7 +1086,12 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         db: { bytes: 120 * 1024 * 1024, connections: 12, max_connections: 60 },
         tables: [{ name: 'profiles', bytes: 2_000_000, rows: state.tables.profiles.length }],
         storage: [{ bucket: 'profile-media', files: 4, bytes: 3_000_000 }],
-        cron: [{ name: 'life-reminders', schedule: '* * * * *', active: true, last_start: new Date(now - 40_000).toISOString(), last_status: 'succeeded', failed_24h: 0 }],
+        cron: [
+          { name: 'life-reminders', schedule: '* * * * *', active: true, last_start: new Date(now - 40_000).toISOString(), last_status: 'succeeded', failed_24h: 0 },
+          { name: 'mycen-admin-snapshots', schedule: '7 * * * *', active: true, last_start: new Date(now - 20 * 60_000).toISOString(), last_status: 'succeeded', failed_24h: 0 },
+          { name: 'mycen-purge-expired', schedule: '17 4 * * *', active: true, last_start: new Date(now - 5 * 3_600_000).toISOString(), last_status: 'succeeded', failed_24h: 0 },
+          { name: 'mycen-rate-hits-purge', schedule: '23 * * * *', active: true, last_start: new Date(now - 30 * 60_000).toISOString(), last_status: 'succeeded', failed_24h: 0 },
+        ],
         net: { ok: 60, client: 0, server: 0, failed: 0 },
         slow_queries: [{ query: 'select * from profiles where username = $1', calls: 120, mean_ms: 4.2, total_ms: 504 }],
         errors_by_day: Array.from({ length: 14 }, (_, i) => ({ day: day(13 - i), people: 1 })),
@@ -1094,6 +1099,13 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         signups: { started_1h: 1, completed_1h: 1, started_24h: 6, completed_24h: 5 },
         push_shown_1h: 3,
         sitemap_paths: state.tables.profiles.filter(p => p.status === 'published').length,
+        // 20261212000001: tareas de GitHub, denuncias y consultas del panel aparte
+        slow_panel: [{ query: 'WITH pgrst_source AS (SELECT "public"."admin_growth_overview"($1))', calls: 8, mean_ms: 803, total_ms: 6424 }],
+        cron_runs: { alert_digest: new Date(now - 25 * 60_000).toISOString(), link_scan: new Date(now - 70 * 60_000).toISOString() },
+        moderation: {
+          open: state.tables.profile_reports.filter(r => r.status === 'open').length,
+          open_24h: state.tables.profile_reports.filter(r => r.status === 'open' && Date.parse(String(r.created_at ?? new Date(now).toISOString())) < now - 86_400_000).length,
+        },
         ...(state.systemStatus ?? {}),
       }
     }

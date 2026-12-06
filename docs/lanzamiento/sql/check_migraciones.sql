@@ -87,7 +87,9 @@ with checks(migracion, aplicada) as (values
                                                       and exists (select 1 from pg_proc where proname = 'mycen_account_hit')
                                                       and not exists (select 1 from pg_proc p where p.proname = 'verify_staff_pin'
                                                                       and has_function_privilege('authenticated', p.oid, 'execute'))),
-  ('20261211000001_selfcheck_pre_request',           exists (select 1 from pg_proc where proname = 'admin_security_selfcheck' and prosrc like '%mycen_pre_request%'))
+  ('20261211000001_selfcheck_pre_request',           exists (select 1 from pg_proc where proname = 'admin_security_selfcheck' and prosrc like '%mycen_pre_request%')),
+  ('20261212000001_status_more_checks',              to_regclass('public.mycen_cron_runs') is not null
+                                                      and exists (select 1 from pg_proc where proname = 'admin_system_status' and prosrc like '%slow_panel%'))
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks

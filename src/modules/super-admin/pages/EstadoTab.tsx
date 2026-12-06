@@ -7,8 +7,8 @@ import { useAdminFormat } from '../lib/adminFormat'
 import { adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT } from '../lib/adminRpc'
 import { EmergencySwitches } from '../components/EmergencySwitches'
 import {
-  evaluate, overall, selfcheckLevel,
-  type Finding, type HealthResult, type Level, type ProfileProbe, type Row, type SystemStatus,
+  evaluate, overall, selfcheckLevel, splitSlowQueries, worstOf, GROUPS, ROW_GROUP, SITEMAP_PARTS_CAP,
+  type Finding, type HealthResult, type Level, type ProfileProbe, type Row, type RowId, type SnapshotAge, type SystemStatus,
 } from '../lib/systemStatus'
 import { SnapshotFreshness } from '../components/SnapshotFreshness'
 import { PushSetupCard } from '../components/PushSetupCard'
@@ -39,6 +39,8 @@ interface Snapshot {
   profile: ProfileProbe | null
   /** Avisos push (admin_push_status); null = no se pudo leer (por ejemplo, falta la migración 20261209000001) */
   push: PushStatus | null
+  /** De cuándo es cada foto del panel (admin_snapshot_info); null = no se pudo leer */
+  snapshots: SnapshotAge[] | null
   at: number
 }
 
@@ -69,11 +71,12 @@ async function probeProfile(username: string | null): Promise<ProfileProbe | nul
 }
 
 async function snapshot(): Promise<Snapshot> {
-  const [st, sc, plain, ps] = await Promise.all([
+  const [st, sc, plain, ps, si] = await Promise.all([
     Promise.resolve(adminRpc('admin_system_status')),
     Promise.resolve(adminRpc('admin_security_selfcheck')),
     fetchHealth(null),
     Promise.resolve(adminRpc('admin_push_status')),
+    Promise.resolve(adminRpc('admin_snapshot_info')),
   ])
   const status = st.error ? null : st.data as SystemStatus
   const probe = status?.probe_username ?? null
@@ -85,6 +88,7 @@ async function snapshot(): Promise<Snapshot> {
     health,
     profile,
     push: ps.error ? null : ps.data as PushStatus,
+    snapshots: si.error || !Array.isArray(si.data) ? null : si.data as SnapshotAge[],
     at: Date.now(),
   }
 }
@@ -113,7 +117,9 @@ export function EstadoTab() {
     return () => window.clearInterval(id)
   }, [run])
 
-  const rows = snap ? evaluate({ status: snap.status, health: snap.health, profile: snap.profile, panelRelease: PANEL_RELEASE, now: snap.at }) : []
+  const rows = snap
+    ? evaluate({ status: snap.status, health: snap.health, profile: snap.profile, panelRelease: PANEL_RELEASE, snapshots: snap.snapshots, now: snap.at })
+    : []
   const security = selfcheckLevel(snap?.findings ?? null)
   const general = snap ? overall(rows, security) : 'unknown'
   const n = (v: unknown) => (typeof v === 'number' ? number(v) : String(v ?? '—'))
@@ -146,26 +152,43 @@ export function EstadoTab() {
       {snap && !snap.status && <p role="alert" style={{ color: BAD, fontSize: 14 }}>{s.loadFailed}</p>}
       {snap?.health && !snap.health.checks && <p role="status" style={{ color: WARN, fontSize: 13.5 }}>{s.deepUnavailable}</p>}
 
-      {snap && (
-        <ul aria-label={s.title} style={{ ...CARD, listStyle: 'none', padding: '6px 20px' }}>
-          {rows.map(r => (
-            <li key={r.id} data-testid={`status-row-${r.id}`} data-level={r.level}
-              style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <Dot level={r.level} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'baseline' }}>
-                  <strong style={{ color: TEXT, fontSize: 14.5 }}>{s.rows[r.id].title}</strong>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: LEVEL_COLOR[r.level] }}>{s.level[r.level]}</span>
-                </p>
-                {describe(r, s, n).map((line, i) => (
-                  <p key={i} style={{ margin: '3px 0 0', fontSize: 13.5, color: MUTED, overflowWrap: 'anywhere' }}>{line}</p>
-                ))}
-                {r.id === 'backup' && snap.status && <BackupMark s={s} onDone={run} />}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {snap && GROUPS.map(g => {
+        const list = rows.filter(r => ROW_GROUP[r.id] === g)
+        const level = worstOf(list.map(r => r.level))
+        return (
+          <section key={g} style={{ ...CARD, padding: '14px 20px 6px' }} aria-labelledby={`grp-${g}`} data-testid={`status-group-${g}`} data-level={level}>
+            <h2 id={`grp-${g}`} style={{ margin: 0, fontSize: 16, color: TEXT, display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Dot level={level} />{s.more.groups[g]}
+            </h2>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {list.map(r => {
+                const fix = fixOf(r, s)
+                return (
+                  <li key={r.id} data-testid={`status-row-${r.id}`} data-level={r.level}
+                    style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                    <Dot level={r.level} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'baseline' }}>
+                        <strong style={{ color: TEXT, fontSize: 14.5 }}>{titleOf(r.id, s)}</strong>
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: LEVEL_COLOR[r.level] }}>{s.level[r.level]}</span>
+                      </p>
+                      {describe(r, s, n).map((line, i) => (
+                        <p key={i} style={{ margin: '3px 0 0', fontSize: 13.5, color: MUTED, overflowWrap: 'anywhere' }}>{line}</p>
+                      ))}
+                      {fix && (r.level === 'warn' || r.level === 'bad') && (
+                        <p data-testid={`status-fix-${r.id}`} style={{ margin: '6px 0 0', fontSize: 13, color: TEXT, overflowWrap: 'anywhere' }}>
+                          <strong>{s.more.fixLabel}:</strong> {fix}
+                        </p>
+                      )}
+                      {r.id === 'backup' && snap.status && <BackupMark s={s} onDone={run} />}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
 
       {snap && <PushSetupCard push={snap.push} now={snap.at} />}
 
@@ -206,10 +229,55 @@ function Dot({ level, size = 12 }: { level: Level; size?: number }) {
   return <span aria-hidden="true" style={{ flexShrink: 0, width: size, height: size, marginTop: size < 16 ? 4 : 0, borderRadius: 999, background: LEVEL_COLOR[level] }} />
 }
 
+type MoreRow = Exclude<RowId, keyof S['rows']>
+
+/** Título de cada fila: las de antes en s.rows, las nuevas en s.more */
+function titleOf(id: RowId, s: S): string {
+  if (id in s.rows) return s.rows[id as keyof S['rows']].title
+  const m = s.more
+  const titles: Record<MoreRow, string> = {
+    profile_cdn: m.profileCdn.title, pages: m.pages.title, sitemap_parts: m.sitemapParts.title, files: m.files.title,
+    headers: m.headers.title, security_txt: m.securityTxt.title, auth: m.auth.title,
+    job_purge: m.jobs.purge, job_rate: m.jobs.rate, job_snapshots: m.jobs.snapshots, snapshots: m.snapshots.title,
+    monitor_alerts: m.monitors.alerts, monitor_links: m.monitors.links, moderation: m.moderation.title,
+  }
+  return titles[id as MoreRow]
+}
+
+/** "Qué hacer" de cada fila (se muestra en amarillo o rojo) */
+function fixOf(r: Row, s: S): string | null {
+  const m = s.more
+  switch (r.id) {
+    case 'preview': return m.previewHint
+    case 'profile_cdn': return m.profileCdn.fix
+    case 'pages': return m.pages.fix
+    case 'sitemap_parts': return m.sitemapParts.fix
+    case 'files': return m.files.fix
+    case 'headers': return m.headers.fix
+    case 'security_txt': return m.securityTxt.fix
+    case 'auth': return m.auth.fix
+    case 'job_purge': case 'job_rate': case 'job_snapshots': return m.jobs.fix
+    case 'snapshots': return m.snapshots.fix
+    case 'monitor_alerts': case 'monitor_links': return m.monitors.fix
+    case 'moderation': return m.moderation.fix
+    case 'slow': return m.slow.fix
+    default: return null
+  }
+}
+
+/** "5 min", "3 h", "2 días" */
+function agoText(minutes: unknown, s: S, n: Num): string {
+  const m = Number(minutes)
+  if (m < 90) return s.more.ago.min(n(m))
+  if (m < 48 * 60) return s.more.ago.h(n(Math.round(m / 60)))
+  return s.more.ago.d(n(Math.round(m / 1440)))
+}
+
 /** Las líneas de texto de cada fila, con los números en el idioma del panel */
 function describe(r: Row, s: S, n: Num): string[] {
   const f = r.facts
   const rows = s.rows
+  const m = s.more
   switch (r.id) {
     case 'database': return [f.up === 'yes' ? rows.database.ok(n(f.ms)) : rows.database.down]
     case 'release':
@@ -217,7 +285,65 @@ function describe(r: Row, s: S, n: Num): string[] {
     case 'profile':
       return [!f.username ? rows.profile.none : r.level === 'bad' ? rows.profile.failed(String(f.username)) : f.ms === null ? '' : rows.profile.ok(String(f.username), n(f.ms))].filter(Boolean)
     case 'preview':
-      return r.level === 'unknown' ? [] : [r.level === 'bad' ? rows.preview.failed(String(f.status ?? 0)) : rows.preview.ok(n(f.ms))]
+      return r.level === 'unknown' ? [] : [r.level === 'bad' && f.status !== null ? rows.preview.failed(String(f.status)) : rows.preview.ok(n(f.ms))]
+    case 'profile_cdn':
+      if (r.level === 'unknown') return []
+      return [r.level === 'bad' ? m.profileCdn.failed(String(f.status ?? 0)) : f.cached === 'no' ? m.profileCdn.noCache : m.profileCdn.ok(n(f.ms))]
+    case 'pages':
+      return r.level === 'unknown' ? [] : [f.failed ? m.pages.failed(String(f.failed)) : m.pages.ok(n(f.count), n(f.ms))]
+    case 'sitemap_parts': {
+      if (r.level === 'unknown') return []
+      const bad = (r.codes ?? []).map(c => {
+        const [path, why] = c.split('|')
+        return `${path} (${why === 'empty' ? m.sitemapParts.empty : why})`
+      })
+      const out = [bad.length ? m.sitemapParts.failed(bad.join(', '))
+        : r.level === 'bad' ? rows.sitemap.failed : m.sitemapParts.ok(n(f.checked), n(f.total))]
+      if (Number(f.total) > SITEMAP_PARTS_CAP) out.push(m.sitemapParts.capped(n(SITEMAP_PARTS_CAP)))
+      return out
+    }
+    case 'files':
+      return r.level === 'unknown' ? [] : [f.failed ? m.files.failed(String(f.failed)) : m.files.ok]
+    case 'headers':
+      if (r.level === 'unknown') return []
+      if (r.codes?.includes('unreachable')) return [m.headers.unreachable]
+      return r.codes?.length ? r.codes.map(c => m.headers.problems[c as keyof S['more']['headers']['problems']] ?? c) : [m.headers.ok]
+    case 'security_txt': {
+      const st = m.securityTxt
+      switch (f.state) {
+        case 'ok': return [st.ok(n(f.days))]
+        case 'soon': return [st.soon(n(f.days))]
+        case 'expired': return [st.expired]
+        case 'missing': return [st.missing]
+        case 'noDate': return [st.noDate]
+        default: return []
+      }
+    }
+    case 'auth':
+      if (r.level === 'unknown') return []
+      if (r.level === 'bad') return [m.auth.down]
+      return r.codes?.length ? r.codes.map(c => m.auth.problems[c as keyof S['more']['auth']['problems']] ?? c) : [m.auth.ok]
+    case 'job_purge': case 'job_rate': case 'job_snapshots': {
+      const j = m.jobs
+      const ago = agoText(f.minutes, s, n)
+      const line = f.state === 'ok' ? j.ok(ago) : f.state === 'late' ? j.late(ago) : f.state === 'failed' ? j.failed(ago)
+        : f.state === 'never' ? j.never : f.state === 'missing' ? j.missing : f.state === 'paused' ? j.paused : null
+      if (!line) return f.state === null ? [rows.reminders.noCron] : []
+      return [line, ...(Number(f.failed) > 0 && f.state !== 'failed' ? [j.failures(n(f.failed))] : [])]
+    }
+    case 'snapshots':
+      if (r.level === 'unknown') return []
+      return [
+        ...(Number(f.never) > 0 ? [m.snapshots.never(n(f.never))] : []),
+        ...(Number(f.stale) > 0 ? [m.snapshots.stale(n(f.stale), agoText(f.oldest, s, n))] : []),
+        ...(r.level === 'ok' && f.oldest !== null ? [m.snapshots.ok(agoText(f.oldest, s, n))] : []),
+      ]
+    case 'monitor_alerts': case 'monitor_links':
+      if (r.level === 'unknown') return []
+      return [f.minutes === null ? m.monitors.never : r.level === 'ok' ? m.monitors.ok(agoText(f.minutes, s, n)) : m.monitors.late(agoText(f.minutes, s, n))]
+    case 'moderation':
+      if (r.level === 'unknown') return []
+      return [r.level === 'ok' ? m.moderation.ok(n(f.open)) : m.moderation.late(n(f.late), n(f.open))]
     case 'sitemap':
       return r.level === 'unknown' ? [] : [r.level === 'bad' ? rows.sitemap.failed : r.level === 'warn' ? rows.sitemap.short(n(f.urls), n(f.expected)) : rows.sitemap.ok(n(f.urls))]
     case 'media': return r.level === 'unknown' ? [] : [r.level === 'bad' ? rows.media.failed : rows.media.ok]
@@ -241,7 +367,13 @@ function describe(r: Row, s: S, n: Num): string[] {
     case 'size':
       if (r.level === 'unknown') return []
       return [rows.size.summary(n(f.mb), n(f.limitMb), n(f.pct)), rows.size.connections(n(f.connections), n(f.max))]
-    case 'slow': return [r.level === 'unknown' ? rows.slow.none : rows.slow.summary(n(f.ms))]
+    case 'slow':
+      if (r.level === 'unknown') return [rows.slow.none]
+      return [
+        rows.slow.summary(n(f.ms)),
+        ...(f.query ? [m.slow.top(String(f.query))] : []),
+        ...(Number(f.panel) > 0 ? [m.slow.panel(n(f.panel), n(f.panelMs))] : []),
+      ]
     case 'storage': return [r.level === 'unknown' ? rows.storage.none : rows.storage.summary(n(f.mb), n(f.limitMb), n(f.pct))]
     case 'backup': return [f.days === null ? rows.backup.never : rows.backup.ok(n(f.days)), rows.backup.help]
   }
@@ -261,8 +393,27 @@ function BackupMark({ s, onDone }: { s: S; onDone: () => void }) {
 
 const TD: React.CSSProperties = { color: TEXT, fontSize: 13, padding: '6px 8px', verticalAlign: 'top', overflowWrap: 'anywhere' }
 
+function SlowTable({ queries, s, n }: { queries: SystemStatus['slow_queries'] & object; s: S; n: Num }) {
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+        <tbody>
+          {queries.map((q, i) => (
+            <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              <td style={{ ...TD, fontFamily: 'ui-monospace, monospace', fontSize: 12 }}>{q.query}</td>
+              <td style={{ ...TD, whiteSpace: 'nowrap' }}>{n(q.mean_ms)} ms</td>
+              <td style={{ ...TD, whiteSpace: 'nowrap', color: MUTED }}>{s.calls(n(q.calls))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function Details({ status, s, n, dateTime }: { status: SystemStatus; s: S; n: Num; dateTime: (iso: string) => string }) {
   const mb = (bytes: number) => `${n(Math.round((bytes / 1024 / 1024) * 10) / 10)} MB`
+  const slow = splitSlowQueries(status)
   const block = (title: string, children: React.ReactNode) => (
     <div style={{ marginTop: 12 }}>
       <h3 style={{ margin: '0 0 6px', fontSize: 14, color: TEXT }}>{title}</h3>
@@ -293,21 +444,8 @@ function Details({ status, s, n, dateTime }: { status: SystemStatus; s: S; n: Nu
           ))}
         </ul>
       ))}
-      {status.slow_queries && status.slow_queries.length > 0 && block(s.slowTitle, (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <tbody>
-              {status.slow_queries.map((q, i) => (
-                <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                  <td style={{ ...TD, fontFamily: 'ui-monospace, monospace', fontSize: 12 }}>{q.query}</td>
-                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>{n(q.mean_ms)} ms</td>
-                  <td style={{ ...TD, whiteSpace: 'nowrap', color: MUTED }}>{s.calls(n(q.calls))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ))}
+      {slow.user && slow.user.length > 0 && block(s.slowTitle, <SlowTable queries={slow.user} s={s} n={n} />)}
+      {slow.panel.length > 0 && block(s.more.slow.panelTitle, <SlowTable queries={slow.panel} s={s} n={n} />)}
       {status.new_errors.length > 0 && block(s.newErrorsTitle, (
         <ul style={{ margin: 0, paddingInlineStart: 18 }}>
           {status.new_errors.map(e => (

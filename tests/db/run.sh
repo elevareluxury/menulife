@@ -91,7 +91,8 @@ for m in \
   20261208000001_admin_search_index \
   20261209000001_web_push_status \
   20261210000001_reapply_account_limits \
-  20261211000001_selfcheck_pre_request; do
+  20261211000001_selfcheck_pre_request \
+  20261212000001_status_more_checks; do
   "${PSQL[@]}" -f "supabase/migrations/$m.sql" >/dev/null
 done
 
