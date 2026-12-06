@@ -682,6 +682,8 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   sessionStorage, `src/lib/pendingConfirm.ts`, nunca en la URL) y `LoginForm` muestra "Confirmá tu cuenta" fijo
   (`ConfirmNotice`, `role="status"`, no un error) con "Reenviar el mail" (`auth.resend` tipo signup, con CAPTCHA si está
   prendido). Entrar antes de confirmar (`isNotConfirmed`) muestra el mismo aviso en vez del error. E2E en `auth.spec.ts`.
+  Sin sesión tras `signUp` = cuenta creada y mail enviado aunque `user` venga vacío (GoTrue devuelve el usuario sin
+  envolver y supabase-js 2.106 lo descarta; antes salía "No pudimos crear tu cuenta", errores "signup without user").
 - Pantallas de acceso (login, registro, recuperar, cambiar contraseña, aceptar términos): `AuthBrand` (huella de la
   marca de `src/lib/brandMark.ts`, la misma de la pantalla de carga, y "mycen.id" debajo); sin link al panel del equipo.
 - Panel del equipo (auditoría del panel): menú en dos grupos — Mycen (Resumen, Personas, Denuncias, Verificaciones,
@@ -803,6 +805,8 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   falla adentro, deja pasar. Studio lo muestra con `errors.rateLimited` (12 idiomas). Una RPC pesada nueva se suma ahí.
   En producción faltaba `mycen_account_hit`: `20261210000001_reapply_account_limits.sql` la vuelve a aplicar con la lista
   de 20261207 (`admin_refresh_snapshot`) y cierra `verify_staff_pin` también para `authenticated` (Business cerrado).
+  El autochequeo (regla d) ya no marca `mycen_pre_request()`: es el gancho de PostgREST y necesita EXECUTE para anon
+  (`20261211000001_selfcheck_pre_request.sql`).
 - Panel del equipo con millones de cuentas (`20261207000001_admin_snapshots.sql`, plan y mediciones en
   `docs/lanzamiento/panel-escala.md`, tests en `admin_snapshots.test.sql`, `snapshots.test.ts` y `admin-growth.spec.ts`):
   Resumen, Crecimiento, Producto y lo pesado de Estado (archivos por bucket, direcciones del sitemap) se calculan cada

@@ -104,7 +104,8 @@ test.describe('cuenta sin confirmar', () => {
   test('después del registro, /login dice "Confirmá tu cuenta" (no un error) y reenvía el mail', async ({ page }) => {
     await page.route('**/auth/v1/signup**', route => route.fulfill({
       status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({ user: { id: 'u-nueva', email: 'ana@example.com', aud: 'authenticated', role: '', confirmation_sent_at: new Date().toISOString() } }),
+      // Como responde GoTrue con confirmación por mail: el usuario sin envolver (supabase-js 2.106 lo deja en null)
+      body: JSON.stringify({ id: 'u-nueva', email: 'ana@example.com', aud: 'authenticated', role: '', confirmation_sent_at: new Date().toISOString() }),
     }))
     let resent: { type?: string; email?: string } | null = null
     await page.route('**/auth/v1/resend**', route => {
