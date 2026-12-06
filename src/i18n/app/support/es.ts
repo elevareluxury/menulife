@@ -183,6 +183,22 @@ const es = {
     failed: 'No pudimos confirmarlo ahora. Probá de nuevo en un rato.',
     back: 'Ir a Mycen',
   },
+  order: {
+    macro: 'Respuesta preparada',
+    macroPick: 'Elegir una…',
+    macroHint: 'Se carga en el idioma de la persona; revisala antes de mandar.',
+    notesTitle: 'Notas internas',
+    notesHint: 'Sólo las ve el equipo. Quedan en la Actividad.',
+    noteLabel: 'Nota nueva',
+    noteAdd: 'Guardar nota',
+    noteDelete: 'Borrar',
+    notesEmpty: 'Sin notas.',
+    more: 'Ver más',
+    confirmSuspend: (name: string) => `¿Suspender ${name}? Su página deja de verse para todos.`,
+    confirmUnsuspend: (name: string) => `¿Levantar la suspensión de ${name}? Su página vuelve a verse.`,
+    confirmVerify: '¿Poner el tilde de verificada a esta cuenta?',
+    confirmUnverify: '¿Quitar el tilde de verificada a esta cuenta?',
+  },
 }
 
 export type SupportDict = typeof es

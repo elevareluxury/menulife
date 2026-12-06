@@ -50,6 +50,9 @@ test('el admin revisa la denuncia, suspende el perfil y después levanta la susp
     reporter_hash: 'x', status: 'open', resolution_note: null, resolved_at: null, created_at: new Date().toISOString(),
   })
   await installSupabaseMock(context, state, { signedIn: true })
+  // Suspender y levantar piden confirmación (Soporte, parte 3)
+  const confirms: string[] = []
+  page.on('dialog', d => { confirms.push(d.message()); void d.accept() })
   await page.goto('/super-admin/denuncias')
 
   const report = page.getByRole('listitem', { name: 'Denuncia a Ana Pérez' })
@@ -80,6 +83,7 @@ test('el admin revisa la denuncia, suspende el perfil y después levanta la susp
   await vPage.reload()
   await expect(vPage.getByRole('heading', { name: 'Ana Pérez' })).toBeVisible()
   await visitor.close()
+  expect(confirms[0]).toContain('¿Suspender')
 })
 
 test('el dueño de un perfil suspendido ve el aviso y el motivo en Studio', async ({ page, context }) => {

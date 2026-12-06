@@ -1053,6 +1053,16 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   (`supabase/functions/admin-support/mail.ts`). `admin_account_detail` suma email confirmado, proveedores, dos pasos,
   bloqueo, idioma, zona, retención y consultas (Personas → "Acceso", `AccessInfo`) y anota `account_viewed` una vez
   por hora. Topes por cuenta: `admin_reset_mfa`/`admin_delete_account` 10 por hora.
+- Soporte, parte 3 (`20261215000001_support_order.sql`, tests en `support_order.test.sql` y `support-order.spec.ts`):
+  respuestas preparadas en 12 idiomas (`src/i18n/app/support/macros/<idioma>.ts`, `MACRO_IDS`, `loadMacros` baja sólo el
+  idioma pedido; `MacroPicker` en la respuesta: títulos en el idioma del equipo, texto en el de la persona). Notas
+  internas por cuenta (`support_account_notes`, `admin_add/list/delete_account_note`, Personas → `AccountNotes`).
+  Listas del panel con "Ver más" (`LoadMore`, `PAGE` = 100): `admin_list_reports`/`_message_reports`/`_errors`/
+  `_verifications`/`_suspended` aceptan `p_before` + `p_limit` (≤ 200; las firmas viejas se borraron para que PostgREST
+  no dude). Suspender, levantar y verificar piden `window.confirm` (textos en `support.order`). Bitácora nueva:
+  `message_report_*`, `testimonial_insert|update|delete`, `site_config_*` (`mycen_audit_change` con `TG_OP`).
+  `mycen_purge_expired` borra denuncias, mensajes denunciados y verificaciones resueltos hace más de 2 años (salvo
+  retención legal). Roles del equipo (P1-1) quedan para cuando se sume otra persona.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

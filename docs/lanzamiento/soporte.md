@@ -52,6 +52,11 @@ Actividad con el número de la consulta):
 - Personas muestra el acceso de la cuenta (email confirmado, con qué entra, dos pasos, bloqueo, idioma, zona) y sus
   consultas. Mirar una ficha queda anotado.
 
+**Respuestas preparadas y notas** (parte 3): arriba de la respuesta, "Respuesta preparada" carga el texto en el idioma
+de la persona (pedir más datos, mail de confirmación, contraseña, comprobar identidad, dos pasos, copia de datos, cuenta
+borrada, revisión que sigue o se levanta, derechos de autor); revisalo antes de mandar. En Personas, cada cuenta tiene
+**Notas internas** (sólo el equipo; quedan en la Actividad). Suspender, levantar y verificar piden confirmación.
+
 Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail` y
 `admin-support` (GitHub → Actions → "Publicar funciones de Supabase").
 

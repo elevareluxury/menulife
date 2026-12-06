@@ -96,5 +96,13 @@ const fr: SupportDict = {
     invalid: 'Ce lien n’est pas valide. Vérifiez qu’il est complet ou écrivez à team@mycen.id.',
     failed: 'Impossible de confirmer pour le moment. Réessayez dans un moment.', back: 'Aller sur Mycen',
   },
+  order: {
+    macro: 'Réponse type', macroPick: 'En choisir une…', macroHint: 'Elle se charge dans la langue de la personne ; relisez-la avant d’envoyer.',
+    notesTitle: 'Notes internes', notesHint: 'Seule l’équipe les voit. Elles sont enregistrées dans l’Activité.', noteLabel: 'Nouvelle note',
+    noteAdd: 'Enregistrer la note', noteDelete: 'Supprimer', notesEmpty: 'Aucune note.', more: 'Voir plus',
+    confirmSuspend: name => `Suspendre ${name} ? Sa page ne sera plus visible pour personne.`,
+    confirmUnsuspend: name => `Lever la suspension de ${name} ? Sa page sera de nouveau visible.`,
+    confirmVerify: 'Attribuer la coche de compte vérifié à ce compte ?', confirmUnverify: 'Retirer la coche de compte vérifié de ce compte ?',
+  },
 }
 export default fr

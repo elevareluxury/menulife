@@ -96,5 +96,13 @@ const pt: SupportDict = {
     invalid: 'Este link não é válido. Confira se está completo ou escreva para team@mycen.id.',
     failed: 'Não conseguimos confirmar agora. Tente de novo daqui a pouco.', back: 'Ir para o Mycen',
   },
+  order: {
+    macro: 'Resposta pronta', macroPick: 'Escolher uma…', macroHint: 'Carrega no idioma da pessoa; revise antes de enviar.',
+    notesTitle: 'Notas internas', notesHint: 'Só a equipe vê. Ficam na Atividade.', noteLabel: 'Nota nova',
+    noteAdd: 'Salvar nota', noteDelete: 'Excluir', notesEmpty: 'Sem notas.', more: 'Ver mais',
+    confirmSuspend: name => `Suspender ${name}? A página deixa de aparecer para todos.`,
+    confirmUnsuspend: name => `Remover a suspensão de ${name}? A página volta a aparecer.`,
+    confirmVerify: 'Dar o selo de verificada a esta conta?', confirmUnverify: 'Remover o selo de verificada desta conta?',
+  },
 }
 export default pt

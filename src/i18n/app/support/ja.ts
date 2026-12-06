@@ -96,5 +96,13 @@ const ja: SupportDict = {
     invalid: 'このリンクは無効です。リンクが途中で切れていないか確認するか、team@mycen.id までご連絡ください。',
     failed: 'ただいま確認できませんでした。しばらくしてからもう一度お試しください。', back: 'Mycen へ',
   },
+  order: {
+    macro: 'テンプレート返信', macroPick: '選択…', macroHint: '相手の言語で読み込まれます。送信前に確認してください。',
+    notesTitle: '社内メモ', notesHint: 'チームだけが見られます。アクティビティに記録されます。', noteLabel: '新しいメモ',
+    noteAdd: 'メモを保存', noteDelete: '削除', notesEmpty: 'メモはありません。', more: 'さらに表示',
+    confirmSuspend: name => `${name} を停止しますか？ページは誰にも表示されなくなります。`,
+    confirmUnsuspend: name => `${name} の停止を解除しますか？ページが再び表示されます。`,
+    confirmVerify: 'このアカウントに認証済みマークを付けますか？', confirmUnverify: 'このアカウントの認証済みマークを外しますか？',
+  },
 }
 export default ja

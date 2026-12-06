@@ -96,5 +96,13 @@ const de: SupportDict = {
     invalid: 'Dieser Link ist ungültig. Prüf, ob er vollständig ist, oder schreib an team@mycen.id.',
     failed: 'Das konnten wir gerade nicht bestätigen. Versuch es gleich noch einmal.', back: 'Zu Mycen',
   },
+  order: {
+    macro: 'Vorlage', macroPick: 'Eine auswählen…', macroHint: 'Sie lädt in der Sprache der Person; prüfe sie vor dem Senden.',
+    notesTitle: 'Interne Notizen', notesHint: 'Nur das Team sieht sie. Sie stehen in der Aktivität.', noteLabel: 'Neue Notiz',
+    noteAdd: 'Notiz speichern', noteDelete: 'Löschen', notesEmpty: 'Keine Notizen.', more: 'Mehr laden',
+    confirmSuspend: name => `${name} sperren? Die Seite ist dann für niemanden mehr sichtbar.`,
+    confirmUnsuspend: name => `Sperre von ${name} aufheben? Die Seite ist wieder sichtbar.`,
+    confirmVerify: 'Diesem Konto den Verifiziert-Haken geben?', confirmUnverify: 'Den Verifiziert-Haken von diesem Konto entfernen?',
+  },
 }
 export default de

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAdminT } from '@/i18n/app/admin'
 import { useAdminFormat } from '../lib/adminFormat'
+import { LoadMore } from '../components/LoadMore'
 
 // Verificación de cuenta (después de la etapa 15): pedidos que llegan de Studio → Ajustes. Aprobar pone el tilde en
 // todos los Spaces de la persona; "Quitar" lo saca. Todo por RPC que exigen ser super-admin.
@@ -132,6 +133,11 @@ export function VerificationsTab() {
                 </article>
               )
             })}
+      {!loading && !result.failed && (
+        <LoadMore key={key} fn="admin_list_verifications" args={{ p_status: filter }} items={result.items}
+          cursor={(x: VerificationItem) => x.created_at}
+          onMore={more => setResult(prev => prev && prev.key === key ? { ...prev, items: [...prev.items, ...more] } : prev)} />
+      )}
     </div>
   )
 }

@@ -1,0 +1,15 @@
+import type { MacroSet } from './types'
+
+const de: MacroSet = {
+  need_info: { title: 'Mehr Angaben anfragen', body: 'Hallo! Danke für deine Nachricht. Um dir zu helfen, brauchen wir etwas mehr Informationen: deinen Mycen-Benutzernamen (mycen.id/benutzername), ob du die App oder das Web nutzt, welches Gerät und wenn möglich einen Screenshot von dem, was du siehst.\n\nDas Mycen-Team' },
+  confirm_email: { title: 'Bestätigungs-E-Mail kam nicht an', body: 'Hallo! Wir haben dir gerade einen Link zum Einloggen geschickt: Wenn du darauf tippst, wird dein Konto auch bestätigt. Sieh in deinem Posteingang und im Spam- oder Werbeordner nach. Der Link gilt nur kurz.\n\nDas Mycen-Team' },
+  password: { title: 'Passwort ändern', body: 'Hallo! Wir haben dir einen Link geschickt, um ein neues Passwort zu wählen. Sieh auch im Spamordner nach. Der Link gilt nur kurz und funktioniert nur einmal. Wir fragen dich niemals nach deinem Passwort.\n\nDas Mycen-Team' },
+  verify_identity: { title: 'Prüfen, dass es die Person ist', body: 'Hallo! Zum Schutz deines Kontos müssen wir vor Änderungen bestätigen, dass du es bist. Wir haben eine E-Mail an die Adresse deines Kontos mit dem Button „Ja, ich bin es" geschickt: Tippe darauf und wir machen weiter.\n\nDas Mycen-Team' },
+  mfa_removed: { title: 'Zwei-Schritt-Verifizierung entfernt', body: 'Hallo! Erledigt: Wir haben die Zwei-Schritt-Verifizierung deines Kontos entfernt. Du kannst dich jetzt nur mit deinem Passwort (oder Google) einloggen. Wir empfehlen, sie in den Einstellungen mit deinem neuen Handy wieder zu aktivieren.\n\nDas Mycen-Team' },
+  data_copy: { title: 'Kopie der Daten', body: 'Hallo! Du kannst jederzeit eine Kopie all deiner Daten unter Studio → Einstellungen → „Meine Daten herunterladen" laden (Profil, Spaces, Nachrichten und Life OS). Wenn du dich nicht einloggen kannst, sag uns Bescheid und wir helfen dir.\n\nDas Mycen-Team' },
+  deleted: { title: 'Konto gelöscht', body: 'Hallo! Wie gewünscht haben wir dein Mycen-Konto mit deinem Profil, deinen Fotos und ganz Life OS gelöscht. Danke, dass du Mycen genutzt hast; wenn du eines Tages zurückkommen möchtest, bist du willkommen.\n\nDas Mycen-Team' },
+  appeal_kept: { title: 'Überprüfung: Sperre bleibt', body: 'Hallo! Eine Person aus unserem Team hat dein Profil geprüft, und die Sperre bleibt bestehen, weil es gegen unsere Inhaltsregeln verstößt (mycen.id/terminos#reglas). Wenn du das Problem behebst, antworte auf diese E-Mail und wir sehen es uns erneut an.\n\nDas Mycen-Team' },
+  appeal_lifted: { title: 'Überprüfung: Sperre aufgehoben', body: 'Hallo! Wir haben dein Profil geprüft und die Sperre aufgehoben: Es ist wieder sichtbar. Danke für deine Geduld und entschuldige die Unannehmlichkeiten.\n\nDas Mycen-Team' },
+  copyright: { title: 'Urheberrechtsmeldung', body: 'Hallo! Wir haben deine Meldung erhalten. Um sie zu prüfen, brauchen wir: den genauen Link auf Mycen, welches Werk dir gehört (und einen Link zum Original), deinen vollständigen Namen und eine Erklärung, dass die Angaben stimmen und du Rechteinhaber bist oder in dessen Namen handeln darfst.\n\nDas Mycen-Team' },
+}
+export default de
