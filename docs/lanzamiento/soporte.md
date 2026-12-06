@@ -20,6 +20,28 @@ se puede mandar el link en vez de repetir los pasos.
   (Authentication → Users, Logs) y Resend (Emails / Logs).
 - **Plazos**: contestar en menos de 24 h hábiles; denuncias de riesgo para alguien ("Urgente"), en el día.
 
+## La bandeja de Soporte (panel)
+
+Desde la parte 1 de Soporte (`20261213000001_support_inbox.sql`), las consultas llegan a **Super-admin → Soporte**
+(`/super-admin/soporte`, con contador en el menú) y cada consulta nueva manda el mail de avisos al equipo (📩):
+
+- **Desde la app** (Studio o Life OS → Ajustes → Ayuda) y **"Pedir revisión"** de un Space suspendido: llegan
+  **comprobadas** (con la sesión de la cuenta; el email es el de la cuenta). Traen la pantalla, la plataforma y la
+  versión.
+- **Desde `/soporte`** (formulario para quien no puede entrar): llegan **sin comprobar**. Si hay una cuenta con ese
+  email, la ficha lo dice, pero **no está probado que sea la persona**: no cambiar nada de la cuenta hasta que conteste
+  desde el email de la cuenta (la respuesta del panel va a ese email; si la persona responde desde ahí, alcanza).
+- **Plazos** (los pone la base): primera respuesta en 24 h; copia de los datos en 10 días corridos; borrar los datos en
+  5 días hábiles. "Vencidas" muestra las que se pasaron.
+- **Responder** manda el mail en el idioma de la persona (`[Mycen #1042] …`, desde `team@mycen.id`) y la persona lo ve
+  también en la app. "Enviar y marcar resuelta" la cierra. Si el mail falla, aparece "Reintentar". Las **notas
+  internas** nunca salen. Lo que la persona contesta por mail llega a `team@mycen.id`: pegarlo en la consulta como nota.
+- Todo queda en **Actividad del equipo** (respuestas, notas, cambios de estado y quién abrió cada consulta).
+- Lo que espera a la persona 14 días se da por resuelto solo; lo resuelto se borra a los 24 meses.
+
+Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail`
+(GitHub → Actions → "Publicar funciones de Supabase").
+
 ## Cuándo escalar (resumen)
 
 | Situación | A quién | Plazo |
@@ -133,7 +155,8 @@ la deja borrar ("Tu cuenta tiene un negocio en Mycen Business…") y la baja se 
 > The Mycen team
 
 **Si la borramos nosotros** (no puede entrar, pedido desde el email de la cuenta, sin negocio en Business):
-1. Storage → bucket `profile-media` → borrar la carpeta con el id de la cuenta (las imágenes no caen en cascada).
+1. Storage → buckets `profile-media` **y** `profile-files` → borrar la carpeta con el id de la cuenta (las fotos y los
+   PDF no caen en cascada). También sirve Personas → "Borrar archivos" si la cuenta está suspendida.
 2. Authentication → Users → la cuenta → *Delete user* (perfiles, módulos y Life OS caen en cascada, igual que
    `delete_my_account`).
 3. Contestar confirmando que se borró. Anotar fecha y pedido en el registro del equipo.
@@ -329,3 +352,41 @@ false`). No prometer fechas.
 
 **Escalar si**: es un cliente que ya usaba Business (tiene un restaurante vinculado) y algo dejó de funcionarle.
 Anotar los "Avisame" en una lista para el lanzamiento de Business.
+
+---
+
+## 9. Perdí el celular de la verificación en dos pasos
+
+**Antes de contestar**: la persona no puede entrar, así que escribe desde `/soporte` (llega **sin comprobar**) o por
+mail. Comprobar que es la dueña: tiene que escribir **desde el email de la cuenta** (contestarle la consulta y esperar
+su respuesta desde ese email). Nunca sacar los dos pasos por un pedido que llega de otro email. Si hay dudas (cuenta
+verificada, perfil conocido, pedido apurado o raro), escalar.
+
+**Español**
+> ¡Hola! Te ayudamos a recuperar el acceso. Por seguridad, necesitamos que nos respondas **desde el email de tu cuenta
+> de Mycen** confirmando que querés que saquemos la verificación en dos pasos. Apenas lo recibamos la sacamos y vas a
+> poder entrar sólo con tu contraseña (o con Google). Después te recomendamos volver a activarla en Ajustes.
+> Nunca te vamos a pedir tu contraseña ni códigos.
+>
+> El equipo de Mycen
+
+**English**
+> Hi! We'll help you get back in. For security, please reply **from your Mycen account email** confirming that you
+> want us to remove two-step verification. As soon as we get it, we'll remove it and you'll be able to log in with just
+> your password (or Google). We recommend turning it back on afterwards in Settings. We will never ask for your
+> password or codes.
+>
+> The Mycen team
+
+**Sacarla** (hasta que llegue el botón del panel, parte 2 de Soporte): Supabase → SQL Editor, con el id de la cuenta
+(Personas lo muestra):
+
+```sql
+delete from auth.mfa_factors where user_id = 'ID-DE-LA-CUENTA';
+```
+
+Después: dejar una **nota interna** en la consulta ("Dos pasos sacados por pedido desde el email de la cuenta") y
+contestar con "Enviar y marcar resuelta".
+
+**Escalar si**: el pedido no llega desde el email de la cuenta, la cuenta es de super-admin o hay señales de robo de
+cuenta (cambió el email hace poco, pide también cambiar el email).

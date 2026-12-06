@@ -33,7 +33,7 @@ tabla y a la política de privacidad (12 idiomas) **antes** de usarse.
 |---|---|---|---|---|
 | Supabase | Base de datos, acceso, archivos | Todos los de la cuenta | SOC 2 Tipo II; infraestructura AWS (ISO 27001) | Sí (supabase.com/legal/dpa) |
 | Vercel | Web y funciones `api/` | Pedidos HTTP (sin guardar IP en Mycen) | SOC 2 Tipo II, ISO 27001 | Sí (vercel.com/legal/dpa) |
-| Resend | Mails de la cuenta | Email y contenido del mail | SOC 2 Tipo II | Sí |
+| Resend | Mails de la cuenta y respuestas de Soporte (Edge Function `support-mail`) | Email y contenido del mail | SOC 2 Tipo II | Sí |
 | Cloudflare (Turnstile) | Anti-bots en registro y acceso | Señales del navegador durante la verificación | SOC 2 Tipo II, ISO 27001 | Sí |
 | Cloudflare (R2) | Copia diaria de fotos y PDF de los perfiles | Los archivos públicos de `profile-media` y `profile-files` (lo borrado se guarda 30 días) | SOC 2 Tipo II, ISO 27001 | Sí |
 | Google (OAuth) / Apple (Sign in) | Iniciar sesión | Nombre, email, foto (sólo si la persona elige) | ISO 27001 | Términos del proveedor |
@@ -57,6 +57,7 @@ tabla y a la política de privacidad (12 idiomas) **antes** de usarse.
 | Ánimo del día (posible dato de salud, GDPR art. 9) | Valor 1–5 y fecha | Usuarios | Mostrarle sus propios patrones | Consentimiento explícito (tocar la carita, con el aviso al lado; se retira tocándola de nuevo) | Hasta que lo borre | Supabase |
 | Portfolio profesional (medidas, audiencia, marcas, prensa, créditos, representación) | Lo que la persona carga: medidas y talles, números de audiencia con su fecha, contactos de su agencia | Usuarios (y sus representantes, por pedido del usuario) | Mostrar su portfolio en su perfil público | Contrato (lo publica la persona; opcional) | Hasta que lo borre; la audiencia deja de mostrarse al año | Público |
 | Nombres reservados para talentos | Username, nombre, email (opcional) y nota | Talentos (todavía sin cuenta) | Que nadie se quede con el nombre de un talento | Interés legítimo (a pedido del talento o su agencia) | Mientras dure la reserva (el equipo la quita) | Equipo |
+| Consultas de soporte (`support_tickets`, `support_messages`) | Email, idioma, tipo, texto de la persona y respuestas; desde la app, pantalla, plataforma, versión y zona; desde /soporte, un hash diario sin IP | Usuarios y personas sin cuenta que escriben en /soporte | Atender consultas, revisiones de suspensiones y pedidos de datos (plazos de la privacidad) | Contrato; obligación legal (pedidos de datos, DSA art. 20) | Hasta 24 meses después de resuelta (pg_cron `mycen-support-housekeeping`); al borrar la cuenta queda sin vínculo, con el email | Supabase, Resend, equipo |
 | Avisos web (push) | Dirección de envío, claves, zona, navegador | Usuarios | Recordatorios con la web cerrada | Consentimiento (permiso del navegador) | Hasta desactivarlos, cerrar sesión en ese dispositivo, 10 envíos fallidos seguidos o borrar la cuenta | Supabase, servicio de avisos del navegador |
 | Límite por IP | Hash con sal de la IP, contador por día | Visitantes | Frenar abusos en las RPC públicas | Interés legítimo | 2 días | Nadie (sólo la base) |
 | Estadísticas de visitas | Eventos seudonimizados (hash diario), sin IP | Visitantes | Mostrar visitas al dueño | Interés legítimo | 13 meses (o hasta borrar el perfil) | Dueño del perfil (agregado) |

@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const de: SupportDict = {
+  kinds: {
+    question: 'Eine Frage', account: 'Mein Konto oder die Anmeldung', bug: 'Etwas funktioniert nicht',
+    appeal: 'Überprüfung einer Sperre', data_access: 'Ich möchte eine Kopie meiner Daten', data_erasure: 'Ich möchte meine Daten löschen',
+    legal: 'Urheberrecht oder ein anderes rechtliches Thema',
+  },
+  status: { new: 'Eingegangen', open: 'In Bearbeitung', waiting_user: 'Wir haben geantwortet', resolved: 'Gelöst', closed: 'Geschlossen' },
+  card: {
+    title: 'Hilfe',
+    intro: 'Hast du eine Frage oder funktioniert etwas nicht? Schreib uns: Wir antworten per E-Mail und du siehst es auch hier.',
+    write: 'Dem Team schreiben', mine: 'Deine Anfragen', ticket: n => `Anfrage #${n}`, you: 'Du', team: 'Mycen-Team',
+    replyLabel: 'Deine Antwort', send: 'Senden', sending: 'Wird gesendet…', replied: 'Erledigt, wir haben es zum Gespräch hinzugefügt.',
+    closed: 'Diese Anfrage ist geschlossen. Wenn du noch etwas brauchst, schreib eine neue.',
+    loadFailed: 'Deine Anfragen konnten nicht geladen werden.', replyFailed: 'Senden fehlgeschlagen. Versuch es gleich noch einmal.',
+  },
+  sheet: {
+    title: 'Dem Team schreiben', appealTitle: 'Überprüfung beantragen', kindLabel: 'Worum geht es?',
+    bodyLabel: 'Erzähl uns, was los ist', bodyHint: 'Zwischen 10 und 4000 Zeichen. Gib niemals Passwörter oder Codes an.',
+    appealHint: 'Erklär uns, warum dein Profil deiner Meinung nach nicht gegen die Regeln verstößt. Eine Person aus dem Team prüft es.',
+    replyTo: email => `Wir antworten an ${email}.`, send: 'Senden', sending: 'Wird gesendet…',
+    sent: n => `Wir haben deine Anfrage #${n} erhalten. Wir antworten per E-Mail und du siehst sie unter Einstellungen → Hilfe.`,
+    close: 'Schließen', done: 'Fertig',
+    errors: {
+      invalid: 'Schreib mindestens 10 Zeichen.',
+      rate_limited: 'Du hast heute schon mehrere Anfragen gesendet. Versuch es morgen oder schreib an team@mycen.id.',
+      no_email: 'Dein Konto hat keine E-Mail-Adresse für eine Antwort. Schreib an team@mycen.id.',
+      failed: 'Senden fehlgeschlagen. Versuch es gleich noch einmal.',
+    },
+  },
+  appeal: 'Überprüfung beantragen',
+  form: {
+    title: 'Schreib uns',
+    intro: 'Wenn du dich in dein Konto einloggen kannst, schreib uns unter Einstellungen → Hilfe: So wissen wir, dass du es bist. Wenn du dich nicht einloggen kannst (zum Beispiel weil du das Handy für die Zwei-Schritt-Verifizierung verloren hast), nutze dieses Formular.',
+    emailLabel: 'Deine E-Mail', emailHint: 'Die deines Kontos, falls du eins hast. Wir antworten dorthin.',
+    trap: 'Dieses Feld nicht ausfüllen',
+    sent: 'Erledigt. Wenn die E-Mail richtig geschrieben ist, antworten wir dorthin. Wir fragen dich niemals nach deinem Passwort.',
+    errors: {
+      invalid: 'Prüf die E-Mail und schreib mindestens 10 Zeichen.',
+      rate_limited: 'Von hier sind heute schon mehrere Anfragen eingegangen. Versuch es morgen oder schreib an team@mycen.id.',
+      failed: 'Senden fehlgeschlagen. Versuch es gleich noch einmal oder schreib an team@mycen.id.',
+    },
+  },
+  admin: {
+    intro: 'Anfragen aus der App (Einstellungen → Hilfe), von /soporte und Anträge auf Überprüfung. Deine Antworten erreichen die Person per E-Mail und in der App.',
+    filters: { open: 'Offen', mine: 'Meine', overdue: 'Überfällig', waiting: 'Wartet auf die Person', resolved: 'Gelöst', all: 'Alle' },
+    find: 'Suchen',
+    search: 'Nach Nummer, E-Mail oder Benutzername suchen', empty: 'Hier gibt es keine Anfragen.', more: 'Mehr laden', loading: 'Wird geladen…',
+    loadFailed: 'Die Anfragen konnten nicht geladen werden.', saveFailed: 'Speichern fehlgeschlagen. Versuch es noch einmal.', back: 'Zurück zur Liste',
+    overdue: 'Überfällig', due: when => `Fällig ${when}`, urgent: 'Dringend',
+    verified: 'Bestätigt: kam aus der Sitzung des Kontos.',
+    unverified: 'Nicht bestätigt: kam über das öffentliche Formular. Ändere nichts am Konto, ohne zu prüfen, dass es die Person ist.',
+    matched: 'Es gibt ein Konto mit dieser E-Mail (nicht bestätigt, dass es die Person ist).',
+    noAccount: 'Kein verknüpftes Konto.', openPerson: 'In Personen ansehen', account: 'Konto',
+    emailConfirmed: 'E-Mail bestätigt', emailNotConfirmed: 'E-Mail nicht bestätigt', suspended: 'Hat einen gesperrten Space',
+    tickets: n => (n === 1 ? '1 Anfrage' : `${n} Anfragen`), appealOf: handle => `Überprüfung des Space /${handle}`,
+    reason: r => `Grund der Sperre: ${r}`, context: 'Von', statusLabel: 'Status', priorityLabel: 'Priorität',
+    priority: { normal: 'Normal', urgent: 'Dringend' }, assignee: 'Zuständig', unassigned: 'Nicht zugewiesen', takeIt: 'Übernehmen',
+    authors: { user: 'Person', team: 'Team', note: 'Interne Notiz' },
+    mail: { pending: 'E-Mail wird gesendet…', sent: 'E-Mail gesendet', failed: 'E-Mail konnte nicht gesendet werden' }, retry: 'Erneut versuchen',
+    replyLabel: 'Antwort', replyHint: (email, lang) => `Geht per E-Mail an ${email} und erscheint in der App. Schreib auf ${lang}.`,
+    sendReply: 'Antwort senden', sendResolve: 'Senden und als gelöst markieren', noteLabel: 'Interne Notiz',
+    noteHint: 'Nur das Team sieht sie.', addNote: 'Notiz speichern', count: n => (n === 1 ? '1 Nachricht' : `${n} Nachrichten`),
+  },
+}
+export default de

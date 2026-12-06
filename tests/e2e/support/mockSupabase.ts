@@ -398,6 +398,23 @@ function senderBlocked(state: MockState, profileId: string, contact: string): bo
   return (state.tables.profile_blocked_senders ?? []).some(b => b.profile_id === profileId && b.contact_key === contactKey(contact))
 }
 
+// Soporte (20261213000001): consultas y mensajes del mock
+const SUPPORT_KINDS = ['question', 'account', 'bug', 'appeal', 'data_access', 'data_erasure', 'legal']
+const supportTickets = (state: MockState) => (state.tables.support_tickets ??= [])
+const supportMessages = (state: MockState) => (state.tables.support_messages ??= [])
+function newTicket(state: MockState, fields: Row, body: string): Row {
+  const list = supportTickets(state)
+  const now = new Date().toISOString()
+  const kind = String(fields.kind)
+  const due = new Date(Date.now() + (kind === 'data_access' ? 10 * 86_400_000 : kind === 'data_erasure' ? 7 * 86_400_000 : 86_400_000)).toISOString()
+  const t: Row = { id: `tk-${list.length + 1}`, number: 1001 + list.length, status: 'new', priority: 'normal', locale: 'es', assignee: null,
+    profile_id: null, context: {}, created_at: now, updated_at: now, due_at: due, ...fields }
+  list.push(t)
+  supportMessages(state).push({ id: `sm-${supportMessages(state).length + 1}`, ticket_id: t.id, author: 'user', body, created_at: now,
+    email_status: null, email_error: null, author_id: fields.user_id ?? null })
+  return t
+}
+
 const RPC_FLAG: Record<string, 'messages' | 'subscriptions' | 'polls'> = {
   submit_profile_message: 'messages', submit_profile_collab: 'messages', subscribe_profile: 'subscriptions', vote_profile_poll: 'polls',
 }
@@ -936,6 +953,116 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       state.tables.life_calendar_feeds = []
       return null
     }
+    // ── Soporte (20261213000001): la persona escribe con su sesión o desde /soporte; el equipo responde ──
+    case 'support_create_ticket': {
+      if (!isOwner) throw new Error('NOT_AUTHENTICATED')
+      const kind = String(args.p_kind ?? ''), body = String(args.p_body ?? '').trim()
+      if (!SUPPORT_KINDS.includes(kind) || body.length < 10 || body.length > 4000) return { status: 'invalid' }
+      if (kind === 'appeal' && !state.tables.profiles.some(p => p.id === args.p_profile_id && p.user_id === OWNER_ID && p.suspended_at)) return { status: 'invalid' }
+      const mine = supportTickets(state).filter(t => t.user_id === OWNER_ID)
+      if (mine.length >= 5) return { status: 'rate_limited' }
+      const t = newTicket(state, { user_id: OWNER_ID, email: 'ana@example.com', kind, verified: true,
+        profile_id: kind === 'appeal' ? args.p_profile_id : null, context: args.p_context ?? {} }, body)
+      return { status: 'ok', id: t.id, number: t.number }
+    }
+    case 'support_my_tickets': {
+      if (!isOwner) throw new Error('NOT_AUTHENTICATED')
+      return supportTickets(state).filter(t => t.user_id === OWNER_ID).sort((a, b) => Number(b.number) - Number(a.number)).map(t => ({
+        id: t.id, number: t.number, kind: t.kind, status: t.status, created_at: t.created_at, updated_at: t.updated_at,
+        messages: supportMessages(state).filter(m => m.ticket_id === t.id && m.author !== 'note')
+          .map(m => ({ author: m.author, body: m.body, created_at: m.created_at })),
+      }))
+    }
+    case 'support_reply': {
+      if (!isOwner) throw new Error('NOT_AUTHENTICATED')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id && x.user_id === OWNER_ID)
+      if (!t) return 'not_found'
+      if (t.status === 'closed') return 'closed'
+      const body = String(args.p_body ?? '').trim()
+      if (!body || body.length > 4000) return 'invalid'
+      supportMessages(state).push({ id: `sm-${supportMessages(state).length + 1}`, ticket_id: t.id, author: 'user', body, created_at: new Date().toISOString(), email_status: null, email_error: null, author_id: OWNER_ID })
+      if (t.status !== 'new') t.status = 'open'
+      return 'ok'
+    }
+    case 'submit_support_request': {
+      const email = String(args.p_email ?? '').trim().toLowerCase(), kind = String(args.p_kind ?? ''), body = String(args.p_body ?? '').trim()
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !SUPPORT_KINDS.includes(kind) || kind === 'appeal' || body.length < 10 || body.length > 4000) return 'invalid'
+      if (String(args.p_trap ?? '').trim() || Number(args.p_elapsed_ms ?? 0) < 3000) return 'ok'
+      if (supportTickets(state).filter(t => !t.verified).length >= 3) return 'rate_limited'
+      const lang = String(args.p_locale ?? 'es')
+      newTicket(state, { user_id: null, email, kind, verified: false, locale: lang }, body)
+      return 'ok'
+    }
+    case 'admin_list_tickets': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const f = String(args.p_filter ?? 'open'), q = String(args.p_q ?? '').trim().toLowerCase()
+      const now = Date.now()
+      const live = (t: Row) => t.status === 'new' || t.status === 'open'
+      let list = supportTickets(state).filter(t =>
+        f === 'open' ? live(t) : f === 'mine' ? t.assignee === OWNER_ID && t.status !== 'resolved' && t.status !== 'closed'
+          : f === 'overdue' ? live(t) && Date.parse(String(t.due_at)) < now : f === 'waiting' ? t.status === 'waiting_user'
+            : f === 'resolved' ? t.status === 'resolved' || t.status === 'closed' : true)
+      if (q) list = list.filter(t => String(t.number) === q.replace(/^#/, '') || String(t.email).includes(q))
+      const desc = f === 'resolved' || f === 'all'
+      list.sort((a, b) => (desc ? -1 : 1) * (Number(a.number) - Number(b.number)))
+      return {
+        items: list.map(t => ({
+          id: t.id, number: t.number, kind: t.kind, status: t.status, priority: t.priority, locale: t.locale, email: t.email,
+          verified: t.verified, has_account: !!t.user_id, assignee: t.assignee, assignee_email: t.assignee ? 'ana@example.com' : null,
+          created_at: t.created_at, updated_at: t.updated_at, due_at: t.due_at, overdue: live(t) && Date.parse(String(t.due_at)) < now,
+          messages: supportMessages(state).filter(m => m.ticket_id === t.id && m.author !== 'note').length,
+          preview: [...supportMessages(state)].reverse().find(m => m.ticket_id === t.id && m.author === 'user')?.body ?? null,
+        })),
+        next_cursor: null,
+      }
+    }
+    case 'admin_ticket_detail': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id)
+      if (!t) return null
+      const acc = mockAccounts(state).find(a => a.user_id === t.user_id || (!t.user_id && a.email === t.email))
+      const prof = t.profile_id ? state.tables.profiles.find(p => p.id === t.profile_id) : null
+      return {
+        ...t, overdue: (t.status === 'new' || t.status === 'open') && Date.parse(String(t.due_at)) < Date.now(),
+        assignee_email: t.assignee ? 'ana@example.com' : null,
+        profile: prof ? { id: prof.id, handle: handleOf(state, prof), display_name: prof.display_name, suspended_at: prof.suspended_at, suspension_reason: prof.suspension_reason } : null,
+        account: acc ? { user_id: acc.user_id, email: acc.email, created_at: acc.created_at, email_confirmed: true, last_sign_in_at: acc.last_sign_in_at,
+          username: acc.username, display_name: acc.display_name, suspended: acc.suspended,
+          tickets: supportTickets(state).filter(x => x.user_id === acc.user_id).length } : null,
+        account_matched_by_email: !t.user_id && !!acc,
+        messages: supportMessages(state).filter(m => m.ticket_id === t.id).map(m => ({
+          id: m.id, author: m.author, body: m.body, created_at: m.created_at, email_status: m.email_status, email_error: m.email_error,
+          author_email: m.author === 'user' ? null : 'ana@example.com',
+        })),
+      }
+    }
+    case 'admin_support_team': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      return [{ user_id: OWNER_ID, email: 'ana@example.com' }]
+    }
+    case 'admin_update_ticket': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id)
+      if (!t) throw new Error('NOT_FOUND')
+      if (args.p_status) { audit(state, 'ticket_status', 'support_tickets', String(t.id), { from: t.status, to: args.p_status }); t.status = args.p_status }
+      if (args.p_priority) t.priority = args.p_priority
+      if (args.p_assignee) t.assignee = args.p_assignee
+      if (args.p_unassign) t.assignee = null
+      return null
+    }
+    case 'admin_add_ticket_note':
+    case 'admin_reply_ticket': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id)
+      if (!t) throw new Error('NOT_FOUND')
+      const reply = fn === 'admin_reply_ticket'
+      const id = `sm-${supportMessages(state).length + 1}`
+      supportMessages(state).push({ id, ticket_id: t.id, author: reply ? 'team' : 'note', body: String(args.p_body ?? '').trim(),
+        created_at: new Date().toISOString(), email_status: reply ? 'pending' : null, email_error: null, author_id: OWNER_ID })
+      if (reply) { t.status = String(args.p_status ?? 'waiting_user'); t.assignee ??= OWNER_ID }
+      audit(state, reply ? 'ticket_reply' : 'ticket_note_added', 'support_tickets', String(t.id), { number: t.number })
+      return id
+    }
     // Panel del equipo (auditoría del panel)
     case 'admin_pending_counts': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
@@ -943,6 +1070,8 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         reports: state.tables.profile_reports.filter(r => r.status === 'open').length,
         verifications: (state.tables.verification_requests ?? []).filter(r => r.status === 'pending').length,
         errors: (state.tables.app_errors ?? []).filter(e => e.status === 'open').length,
+        tickets: supportTickets(state).filter(t => t.status === 'new' || t.status === 'open').length,
+        message_reports: (state.tables.profile_message_reports ?? []).filter(r => r.status === 'open').length,
       }
     }
     // Fotos del panel (20261207000001): de cuándo es cada una y recalcular (en el mock, siempre recién)

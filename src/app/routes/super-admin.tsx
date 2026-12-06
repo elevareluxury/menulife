@@ -22,6 +22,7 @@ import { ActivityTab }       from '@/modules/super-admin/pages/ActivityTab'
 import { EstadoTab }         from '@/modules/super-admin/pages/EstadoTab'
 import { CrecimientoTab }    from '@/modules/super-admin/pages/CrecimientoTab'
 import { ReservationsTab }   from '@/modules/super-admin/pages/ReservationsTab'
+import { SupportTab }        from '@/modules/super-admin/pages/SupportTab'
 import { ROUTES } from '@/lib/constants'
 import { AdminMfaGate } from '@/modules/auth/components/Mfa'
 
@@ -53,6 +54,7 @@ export function SuperAdminPage() {
     <SuperAdminLayout>
       <Routes>
         <Route index                    element={<HomeTab />} />
+        <Route path="soporte"           element={<SupportTab />} />
         <Route path="personas"          element={<PeopleTab />} />
         <Route path="actividad"         element={<ActivityTab />} />
         <Route path="estado"            element={<EstadoTab />} />

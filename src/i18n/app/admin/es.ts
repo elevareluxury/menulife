@@ -13,6 +13,7 @@ const es = {
   },
   nav: {
     reservations: "Nombres reservados",
+    support: "Soporte",
     overview: 'Resumen',
     requests: 'Solicitudes',
     reports: 'Denuncias',

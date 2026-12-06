@@ -22,6 +22,7 @@ mismo: si se cambia un plazo, se cambian los dos en el mismo PR.
 | Archivos de una cuenta borrada | Se borran al borrar la cuenta (fotos y PDF) | `removeAccountFiles` antes de `delete_my_account`; el equipo puede borrarlos desde Personas |
 | Denuncias (`profile_reports`, `profile_message_reports`) | Mientras exista el perfil denunciado | Cascada al borrar el perfil |
 | Pedidos de verificación e invitaciones (`verification_requests`, `referrals`) | Mientras exista la cuenta | Cascada al borrar la cuenta |
+| Consultas de soporte (`support_tickets`, `support_messages`) | **24 meses** después de resuelta o cerrada; si espera a la persona 14 días, se da por resuelta | pg_cron `mycen-support-housekeeping` (diario, `mycen_support_housekeeping()`); al borrar la cuenta, `user_id` queda vacío y se conserva el email para cerrar el pedido |
 | Nombres reservados (`talent_reservations`) | Mientras dure la reserva | El equipo la borra en `/super-admin/reservas` |
 | Retención legal (`mycen_legal_holds`, abuso sexual infantil) | Lo que pida la autoridad | El equipo levanta la retención desde Personas; mientras tanto nadie borra la cuenta ni sus archivos. Los archivos pasan del link público al bucket privado `mycen-evidence` (sólo super-admins con aal2; se borra a mano al cerrar) |
 | Datos que la ley obligue a guardar (facturación) | El plazo de la ley | Fuera de la app |

@@ -4,6 +4,7 @@ const zh: AdminDict = {
   layout: { brand: 'Mycen', admin: '管理', openMenu: '打开菜单', closeMenu: '关闭菜单', signOut: '退出登录', nav: '内部面板' },
   nav: {
     reservations: "保留的用户名",
+    support: "客服支持",
     overview: '概览', requests: '申请', reports: '举报', verifications: '认证', errors: '错误',
     product: '产品', businesses: '商家', metrics: '指标', plans: '套餐', system: '系统',
     flags: '功能开关', landing: '落地页', testimonials: '用户评价', tester: '测试', status: '状态',

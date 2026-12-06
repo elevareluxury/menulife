@@ -41,6 +41,9 @@ export function alertLines(digest, health) {
   if (hour >= 50 && hour > avg * 3) lines.push(`🟠 Pico de registros: ${hour} en la última hora (lo normal: ${avg}). Si son cuentas falsas, pausá los registros en Estado.`)
   if (Number(digest.reports) >= 5) lines.push(`🟠 ${digest.reports} denuncias nuevas. Revisalas en Denuncias.`)
   if (Number(digest.message_reports) >= 5) lines.push(`🟠 ${digest.message_reports} mensajes denunciados nuevos.`)
+  // Soporte: cada consulta nueva avisa (las vencidas se ven en el panel; no se repiten cada 15 minutos)
+  const support = Number(digest.support_new) || 0
+  if (support > 0) lines.push(`📩 ${support === 1 ? '1 consulta nueva' : `${support} consultas nuevas`} de soporte. Respondelas en Super-admin → Soporte.`)
   if (Number(digest.link_flags) > 0) lines.push(`🟠 ${digest.link_flags} link(s) marcados como peligrosos: están en Denuncias.`)
   const flags = digest.flags ?? {}
   const paused = ['signups', 'messages', 'subscriptions', 'polls'].filter(k => flags[k] === false)

@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const pt: SupportDict = {
+  kinds: {
+    question: 'Uma dúvida', account: 'Minha conta ou como entrar', bug: 'Algo não funciona',
+    appeal: 'Revisão de uma suspensão', data_access: 'Quero uma cópia dos meus dados', data_erasure: 'Quero apagar meus dados',
+    legal: 'Direitos autorais ou outro assunto jurídico',
+  },
+  status: { new: 'Recebida', open: 'Em análise', waiting_user: 'Respondemos', resolved: 'Resolvida', closed: 'Encerrada' },
+  card: {
+    title: 'Ajuda',
+    intro: 'Tem uma dúvida ou algo não funciona? Escreva para nós: respondemos por e-mail e você também vê aqui.',
+    write: 'Escrever para a equipe', mine: 'Suas solicitações', ticket: n => `Solicitação #${n}`, you: 'Você', team: 'Equipe Mycen',
+    replyLabel: 'Sua resposta', send: 'Enviar', sending: 'Enviando…', replied: 'Pronto, adicionamos à conversa.',
+    closed: 'Esta solicitação está encerrada. Se precisar de algo mais, escreva uma nova.',
+    loadFailed: 'Não conseguimos carregar suas solicitações.', replyFailed: 'Não foi possível enviar. Tente de novo daqui a pouco.',
+  },
+  sheet: {
+    title: 'Escrever para a equipe', appealTitle: 'Pedir revisão', kindLabel: 'Sobre o que é?',
+    bodyLabel: 'Conte o que está acontecendo', bodyHint: 'Entre 10 e 4000 caracteres. Nunca coloque senhas nem códigos.',
+    appealHint: 'Conte por que você acha que seu perfil não viola as regras. Uma pessoa da equipe vai revisar.',
+    replyTo: email => `Vamos responder para ${email}.`, send: 'Enviar', sending: 'Enviando…',
+    sent: n => `Recebemos sua solicitação #${n}. Vamos responder por e-mail e você vai vê-la em Ajustes → Ajuda.`,
+    close: 'Fechar', done: 'Pronto',
+    errors: {
+      invalid: 'Escreva pelo menos 10 caracteres.',
+      rate_limited: 'Você já enviou várias solicitações hoje. Tente amanhã ou escreva para team@mycen.id.',
+      no_email: 'Sua conta não tem um e-mail para respondermos. Escreva para team@mycen.id.',
+      failed: 'Não foi possível enviar. Tente de novo daqui a pouco.',
+    },
+  },
+  appeal: 'Pedir revisão',
+  form: {
+    title: 'Escreva para nós',
+    intro: 'Se você consegue entrar na sua conta, escreva em Ajustes → Ajuda: assim sabemos que é você. Se não consegue entrar (por exemplo, perdeu o celular da verificação em duas etapas), use este formulário.',
+    emailLabel: 'Seu e-mail', emailHint: 'O da sua conta, se tiver uma. Respondemos nele.',
+    trap: 'Não preencha este campo',
+    sent: 'Pronto. Se o e-mail estiver correto, vamos responder nele. Nunca vamos pedir sua senha.',
+    errors: {
+      invalid: 'Confira o e-mail e escreva pelo menos 10 caracteres.',
+      rate_limited: 'Já recebemos várias solicitações daqui hoje. Tente amanhã ou escreva para team@mycen.id.',
+      failed: 'Não foi possível enviar. Tente de novo daqui a pouco ou escreva para team@mycen.id.',
+    },
+  },
+  admin: {
+    intro: 'Solicitações que chegam do app (Ajustes → Ajuda), de /soporte e pedidos de revisão. O que você responde chega por e-mail à pessoa e ela vê no app.',
+    filters: { open: 'Abertas', mine: 'Minhas', overdue: 'Vencidas', waiting: 'Aguardando a pessoa', resolved: 'Resolvidas', all: 'Todas' },
+    find: 'Buscar',
+    search: 'Buscar por número, e-mail ou usuário', empty: 'Não há solicitações aqui.', more: 'Ver mais', loading: 'Carregando…',
+    loadFailed: 'Não foi possível carregar as solicitações.', saveFailed: 'Não foi possível salvar. Tente de novo.', back: 'Voltar à lista',
+    overdue: 'Vencida', due: when => `Vence ${when}`, urgent: 'Urgente',
+    verified: 'Comprovada: chegou com a sessão da conta.',
+    unverified: 'Não comprovada: chegou pelo formulário público. Não altere nada na conta sem comprovar que é a pessoa.',
+    matched: 'Existe uma conta com este e-mail (não está comprovado que seja a pessoa).',
+    noAccount: 'Sem conta vinculada.', openPerson: 'Ver em Pessoas', account: 'Conta',
+    emailConfirmed: 'E-mail confirmado', emailNotConfirmed: 'E-mail não confirmado', suspended: 'Tem um Space suspenso',
+    tickets: n => (n === 1 ? '1 solicitação' : `${n} solicitações`), appealOf: handle => `Revisão do Space /${handle}`,
+    reason: r => `Motivo da suspensão: ${r}`, context: 'De', statusLabel: 'Status', priorityLabel: 'Prioridade',
+    priority: { normal: 'Normal', urgent: 'Urgente' }, assignee: 'Responsável', unassigned: 'Sem responsável', takeIt: 'Assumir',
+    authors: { user: 'Pessoa', team: 'Equipe', note: 'Nota interna' },
+    mail: { pending: 'Enviando o e-mail…', sent: 'E-mail enviado', failed: 'Não foi possível enviar o e-mail' }, retry: 'Tentar de novo',
+    replyLabel: 'Resposta', replyHint: (email, lang) => `Chega por e-mail para ${email} e aparece no app. Escreva em ${lang}.`,
+    sendReply: 'Enviar resposta', sendResolve: 'Enviar e marcar como resolvida', noteLabel: 'Nota interna',
+    noteHint: 'Só a equipe vê.', addNote: 'Salvar nota', count: n => (n === 1 ? '1 mensagem' : `${n} mensagens`),
+  },
+}
+export default pt

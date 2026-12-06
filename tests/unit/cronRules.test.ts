@@ -31,6 +31,11 @@ describe('alertLines', () => {
     expect(alertLines({ ...quiet, signups_hour: 400, signups_week_hourly: 200 }, { ok: true, status: 200 })).toEqual([])
     expect(alertLines({ ...quiet, signups_hour: 300, signups_week_hourly: 20 }, { ok: true, status: 200 })[0]).toContain('Pico de registros')
   })
+  it('cada consulta nueva de soporte avisa', () => {
+    expect(alertLines({ ...quiet, support_new: 0, support_overdue: 3 }, { ok: true, status: 200 })).toEqual([])
+    expect(alertLines({ ...quiet, support_new: 1 }, { ok: true, status: 200 })[0]).toContain('1 consulta nueva')
+    expect(alertLines({ ...quiet, support_new: 4 }, { ok: true, status: 200 })[0]).toContain('4 consultas nuevas')
+  })
   it('el asunto marca lo grave', () => {
     expect(alertSubject(['🔴 caída', '🟠 algo'])).toBe('🔴 Mycen: 2 aviso(s)')
     expect(alertSubject(['🟠 algo', '   · detalle'])).toBe('🟠 Mycen: 1 aviso(s)')

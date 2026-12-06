@@ -5,6 +5,7 @@ import { BadgeCheck, Download, History, Trash2 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useStudio } from '../StudioContext'
 import { MfaSettingsCard } from '@/modules/auth/components/Mfa'
+import { SupportCard } from '@/modules/support/components/SupportCard'
 import { deleteMyAccount, exportMyData, friendlyError, loadVersions, updateProfile } from '../lib/studioApi'
 import type { SpaceVersion } from '../lib/studioTypes'
 import { publicBaseUrl } from '../lib/preview'
@@ -371,6 +372,8 @@ function PrivacySection({ userId, hasBusiness }: { userId: string; hasBusiness: 
     <>
     {/* Verificación en dos pasos (opcional; el panel del equipo la exige) */}
     <section className="st-card"><MfaSettingsCard titleClassName="st-card-title" titleStyle={{ margin: 0 }} /></section>
+    {/* Ayuda: escribir al equipo y ver las respuestas (Soporte, 20261213000001) */}
+    <section className="st-card"><SupportCard area="studio" titleClassName="st-card-title" titleStyle={{ margin: 0 }} /></section>
     <section className="st-card st-stack">
       <h2 className="st-card-title" style={{ margin: 0 }}>{st.privacy}</h2>
       <div className="st-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>

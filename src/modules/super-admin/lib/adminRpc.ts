@@ -26,7 +26,7 @@ export const INPUT: React.CSSProperties = {
   background: 'rgba(255,255,255,0.04)', color: TEXT, fontSize: 16, fontFamily: 'inherit', boxSizing: 'border-box', minHeight: 44,
 }
 
-export interface PendingCounts { reports: number; verifications: number; errors: number }
+export interface PendingCounts { reports: number; verifications: number; errors: number; tickets: number }
 
 // Se pide al abrir el panel y al cambiar de pantalla (así baja el número al resolver algo)
 export function usePendingCounts(refreshKey: string): PendingCounts | null {

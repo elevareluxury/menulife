@@ -4,6 +4,7 @@ const ko: AdminDict = {
   layout: { brand: 'Mycen', admin: '관리자', openMenu: '메뉴 열기', closeMenu: '메뉴 닫기', signOut: '로그아웃', nav: '내부 패널' },
   nav: {
     reservations: "예약된 이름",
+    support: "고객 지원",
     overview: '개요', requests: '신청', reports: '신고', verifications: '인증', errors: '오류',
     product: '제품', businesses: '매장', metrics: '지표', plans: '요금제', system: '시스템',
     flags: '기능 플래그', landing: '랜딩', testimonials: '사용 후기', tester: '테스터', status: '상태',

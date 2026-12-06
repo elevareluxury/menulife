@@ -4,6 +4,7 @@ const pt: AdminDict = {
   layout: { brand: 'Mycen', admin: 'Admin', openMenu: 'Abrir menu', closeMenu: 'Fechar menu', signOut: 'Sair', nav: 'Painel interno' },
   nav: {
     reservations: "Nomes reservados",
+    support: "Suporte",
     overview: 'Resumo', requests: 'Solicitações', reports: 'Denúncias', verifications: 'Verificações', errors: 'Erros',
     product: 'Produto', businesses: 'Negócios', metrics: 'Métricas', plans: 'Planos', system: 'Sistema',
     flags: 'Feature flags', landing: 'Landing', testimonials: 'Depoimentos', tester: 'Tester', status: 'Status',

@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const ja: SupportDict = {
+  kinds: {
+    question: '質問', account: 'アカウントやログインについて', bug: 'うまく動かない',
+    appeal: '停止の再審査', data_access: 'データのコピーがほしい', data_erasure: 'データを削除したい',
+    legal: '著作権やその他の法的な問題',
+  },
+  status: { new: '受付済み', open: '対応中', waiting_user: '返信しました', resolved: '解決済み', closed: '終了' },
+  card: {
+    title: 'ヘルプ',
+    intro: 'ご質問や不具合はありませんか？お問い合わせください。メールで返信し、ここでも確認できます。',
+    write: 'チームに問い合わせる', mine: 'あなたのお問い合わせ', ticket: n => `お問い合わせ #${n}`, you: 'あなた', team: 'Mycen チーム',
+    replyLabel: 'あなたの返信', send: '送信', sending: '送信中…', replied: '会話に追加しました。',
+    closed: 'このお問い合わせは終了しています。ほかにご用があれば、新しく送ってください。',
+    loadFailed: 'お問い合わせを読み込めませんでした。', replyFailed: '送信できませんでした。しばらくしてからもう一度お試しください。',
+  },
+  sheet: {
+    title: 'チームに問い合わせる', appealTitle: '再審査を依頼', kindLabel: '内容の種類',
+    bodyLabel: '状況を教えてください', bodyHint: '10〜4000文字。パスワードや認証コードは絶対に書かないでください。',
+    appealHint: 'プロフィールがルールに違反していないと考える理由を教えてください。チームの担当者が確認します。',
+    replyTo: email => `${email} 宛てに返信します。`, send: '送信', sending: '送信中…',
+    sent: n => `お問い合わせ #${n} を受け付けました。メールで返信します。設定 → ヘルプ でも確認できます。`,
+    close: '閉じる', done: '完了',
+    errors: {
+      invalid: '10文字以上入力してください。',
+      rate_limited: '今日はすでに何件か送信されています。明日もう一度お試しいただくか、team@mycen.id までご連絡ください。',
+      no_email: 'アカウントに返信先のメールアドレスがありません。team@mycen.id までご連絡ください。',
+      failed: '送信できませんでした。しばらくしてからもう一度お試しください。',
+    },
+  },
+  appeal: '再審査を依頼',
+  form: {
+    title: 'お問い合わせ',
+    intro: 'アカウントにログインできる場合は、設定 → ヘルプ からお問い合わせください。ご本人であることを確認できます。ログインできない場合（たとえば2段階認証のスマートフォンをなくした場合）は、このフォームをご利用ください。',
+    emailLabel: 'メールアドレス', emailHint: 'アカウントをお持ちの場合は、そのメールアドレス。こちらに返信します。',
+    trap: 'この欄には入力しないでください',
+    sent: '送信しました。メールアドレスが正しければ、そちらに返信します。パスワードをお尋ねすることは絶対にありません。',
+    errors: {
+      invalid: 'メールアドレスを確認し、10文字以上入力してください。',
+      rate_limited: '今日はここからすでに何件か届いています。明日もう一度お試しいただくか、team@mycen.id までご連絡ください。',
+      failed: '送信できませんでした。しばらくしてからもう一度お試しいただくか、team@mycen.id までご連絡ください。',
+    },
+  },
+  admin: {
+    intro: 'アプリ（設定 → ヘルプ）や /soporte からのお問い合わせと再審査の依頼です。返信はメールとアプリで相手に届きます。',
+    filters: { open: '未対応', mine: '自分の担当', overdue: '期限切れ', waiting: '相手の返信待ち', resolved: '解決済み', all: 'すべて' },
+    find: '検索',
+    search: '番号、メール、ユーザー名で検索', empty: 'お問い合わせはありません。', more: 'さらに表示', loading: '読み込み中…',
+    loadFailed: 'お問い合わせを読み込めませんでした。', saveFailed: '保存できませんでした。もう一度お試しください。', back: '一覧に戻る',
+    overdue: '期限切れ', due: when => `期限 ${when}`, urgent: '緊急',
+    verified: '確認済み：アカウントのログイン状態から送信されました。',
+    unverified: '未確認：公開フォームから送信されました。ご本人と確認できるまで、アカウントには何も変更しないでください。',
+    matched: 'このメールアドレスのアカウントがあります（ご本人とは確認されていません）。',
+    noAccount: 'アカウントとの紐づけなし。', openPerson: 'ユーザーで見る', account: 'アカウント',
+    emailConfirmed: 'メール確認済み', emailNotConfirmed: 'メール未確認', suspended: '停止中の Space があります',
+    tickets: n => `${n} 件のお問い合わせ`, appealOf: handle => `Space /${handle} の再審査`,
+    reason: r => `停止の理由：${r}`, context: '送信元', statusLabel: 'ステータス', priorityLabel: '優先度',
+    priority: { normal: '通常', urgent: '緊急' }, assignee: '担当', unassigned: '未割り当て', takeIt: '担当する',
+    authors: { user: '利用者', team: 'チーム', note: '社内メモ' },
+    mail: { pending: 'メールを送信中…', sent: 'メール送信済み', failed: 'メールを送信できませんでした' }, retry: '再試行',
+    replyLabel: '返信', replyHint: (email, lang) => `${email} にメールで届き、アプリにも表示されます。${lang}で書いてください。`,
+    sendReply: '返信を送る', sendResolve: '送信して解決済みにする', noteLabel: '社内メモ',
+    noteHint: 'チームだけが見られます。', addNote: 'メモを保存', count: n => `${n} 件のメッセージ`,
+  },
+}
+export default ja

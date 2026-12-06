@@ -1,10 +1,13 @@
-import { Fragment, useEffect } from 'react'
+import { Fragment, lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLegalT, type LegalBlock } from '@/i18n/app/legal'
 import { useAppLang } from '@/i18n/app/store'
 import { langLocale } from '@/i18n/app/languages'
 import { useLangDir } from '@/i18n/app/useLangDir'
 import { LanguageSelect } from '@/components/ui/LanguageSelect'
+
+// Formulario de soporte (sólo en /soporte): chunk aparte, términos y privacidad no lo bajan
+const PublicSupportForm = lazy(() => import('@/modules/support/components/PublicSupportForm'))
 
 // Términos y privacidad (Lanzamiento L4), ayuda (/soporte) y cómo eliminar la cuenta (/eliminar-cuenta, el link que
 // piden las tiendas) en los 12 idiomas; el español es la versión de referencia.
@@ -72,6 +75,8 @@ export function LegalPage({ doc }: { doc: Doc }) {
             {s.body.map((b, i) => <Block key={i} block={b} />)}
           </section>
         ))}
+
+        {doc === 'support' && <Suspense fallback={null}><PublicSupportForm /></Suspense>}
 
         <p style={{ ...muted, fontSize: 13.5, marginTop: 40 }}>
           <Link to={doc === 'privacy' ? '/terminos' : '/privacidad'} style={{ color: '#F1F0E9' }}>{t.ui.seeOther[doc === 'privacy' ? 'privacy' : 'terms']}</Link>

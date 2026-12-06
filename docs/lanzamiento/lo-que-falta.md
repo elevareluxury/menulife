@@ -98,6 +98,15 @@ Palabras que aparecen mucho:
   - Cómo sé que anduvo: Supabase → Edge Functions muestra `quarantine-held-files`.
   - Detalle: [`../seguridad/sgsi/06-operacion.md`](../seguridad/sgsi/06-operacion.md) · [`../seguridad/csam.md`](../seguridad/csam.md)
 
+- [ ] **Prender las respuestas por mail de Soporte** (después de aplicar `20261213000001_support_inbox.sql`)
+  - Qué es: la bandeja de Super-admin → Soporte manda tus respuestas por mail con la función `support-mail` (Resend).
+  - Pasos: Resend → **API Keys** → **Create API Key** (nombre `soporte`, **Sending access**, dominio `mycen.id`) →
+    copiala → Supabase → **Edge Functions → Secrets** → `RESEND_API_KEY` = la clave → GitHub → **Actions** →
+    "Publicar funciones de Supabase" → **Run workflow** (elegí `support-mail` o `todas`).
+  - Cómo sé que anduvo: respondé una consulta de prueba en Soporte: abajo del mensaje dice **"Mail enviado"** y te
+    llega a la casilla de esa consulta. Si dice "No se pudo mandar el mail (no_resend_key)", falta el secreto.
+  - Detalle: [`soporte.md`](soporte.md) → "La bandeja de Soporte"
+
 - [x] **Limpiar los perfiles de prueba** — hecho el 06/12/2026: los 6 de prueba (todos con negocio en Business) despublicados; valenlife es real
   - Qué es: que los perfiles de prueba no salgan en Google ni en el sitemap.
   - Pasos: SQL Editor → `docs/lanzamiento/sql/limpiar-perfiles-prueba.sql`: primero sólo el PASO 1 (sólo lee), revisá

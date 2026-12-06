@@ -4,6 +4,7 @@ const ja: AdminDict = {
   layout: { brand: 'Mycen', admin: '管理', openMenu: 'メニューを開く', closeMenu: 'メニューを閉じる', signOut: 'ログアウト', nav: '内部パネル' },
   nav: {
     reservations: "予約済みの名前",
+    support: "サポート",
     overview: '概要', requests: '申請', reports: '通報', verifications: '認証', errors: 'エラー',
     product: 'プロダクト', businesses: '店舗', metrics: '指標', plans: 'プラン', system: 'システム',
     flags: '機能フラグ', landing: 'ランディング', testimonials: '利用者の声', tester: 'テスター', status: 'ステータス',
