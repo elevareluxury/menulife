@@ -63,5 +63,38 @@ const ja: SupportDict = {
     sendReply: '返信を送る', sendResolve: '送信して解決済みにする', noteLabel: '社内メモ',
     noteHint: 'チームだけが見られます。', addNote: 'メモを保存', count: n => `${n} 件のメッセージ`,
   },
+  actions: {
+    title: 'アカウントへの操作', intro: '各操作はお問い合わせ番号とともに「チームのアクティビティ」に記録されます。リンクはアカウントのメールアドレスにのみ送られます。',
+    verifiedByMail: when => `${when} にメールで確認済み。`, pending: '本人確認のリンクを送りました。まだタップされていません。',
+    identityCheck: 'メールで本人確認', loginLink: 'ログイン用リンクを送る', loginHint: '確認メールが届かない場合やログインできない場合に使えます。',
+    recovery: 'パスワード変更リンクを送る', resetMfa: '2段階認証を解除', ban: 'ログインを停止', unban: 'ログインを再開',
+    deleteAccount: 'アカウントを削除',
+    deleteWarning: 'アカウント、Space、写真、PDF、Life OS のすべてを削除します。元に戻せません。個人データを含まない記録は残ります。',
+    banWarning: '再開するまでログインできなくなります。データは変わりません。',
+    mfaWarning: '以後はパスワードまたは Google だけでログインできます。お知らせのメールが届きます。',
+    typeEmail: email => `確認のため、アカウントのメールアドレスを入力してください：${email}`, emailLabel: 'アカウントのメールアドレス', confirm: '確定', cancel: 'キャンセル',
+    working: '処理中…', done: '完了しました。', sentMail: '完了しました。メールを送りました。', deleted: n => `アカウントを削除しました（${n} 件のファイル）。`,
+    reasons: {
+      not_verified: 'まず本人確認をしてください。ログインせずに送られたお問い合わせです。', no_account: 'このメールアドレスのアカウントはありません。',
+      account_mismatch: 'このお問い合わせのアカウントではありません。', already_verified: '確認済みです。',
+      is_admin: 'チームのアカウントです。手動で対応してください。', legal_hold: '法的保全中のため削除できません。',
+      has_business: 'Business のビジネスがあります。手動で削除してください。', invalid_action: '不明な操作です。',
+      email_mismatch: 'アカウントのメールアドレスと一致しません。', no_resend_key: 'Supabase に RESEND_API_KEY がありません。メールは送られていません。',
+      link_failed: 'Supabase がリンクを作成できませんでした。', ban_failed: 'Supabase がログイン状態を変更できませんでした。', failed: 'できませんでした。もう一度お試しください。',
+    },
+  },
+  access: {
+    email: 'メール', title: 'ログイン', emailConfirmed: 'メール確認済み', emailNotConfirmed: 'メール未確認', providers: 'ログイン方法',
+    mfa: '2段階認証', on: 'オン', off: 'なし', banned: 'ログイン停止中', language: '言語', timezone: 'タイムゾーン',
+    tickets: 'サポートへのお問い合わせ', none: 'なし',
+  },
+  confirm: {
+    title: 'ご本人確認', checking: '確認中…',
+    ok: 'ご本人であることを確認しました。Mycen チームがアカウントについてお手伝いします。メールでご連絡します。',
+    used: 'このリンクはすでに使われています。ほかにご用があれば、チームからのメールに返信してください。',
+    expired: 'このリンクは期限切れです。チームからのメールに返信いただければ、新しいリンクをお送りします。',
+    invalid: 'このリンクは無効です。リンクが途中で切れていないか確認するか、team@mycen.id までご連絡ください。',
+    failed: 'ただいま確認できませんでした。しばらくしてからもう一度お試しください。', back: 'Mycen へ',
+  },
 }
 export default ja

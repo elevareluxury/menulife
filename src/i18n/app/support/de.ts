@@ -63,5 +63,38 @@ const de: SupportDict = {
     sendReply: 'Antwort senden', sendResolve: 'Senden und als gelöst markieren', noteLabel: 'Interne Notiz',
     noteHint: 'Nur das Team sieht sie.', addNote: 'Notiz speichern', count: n => (n === 1 ? '1 Nachricht' : `${n} Nachrichten`),
   },
+  actions: {
+    title: 'Aktionen für das Konto', intro: 'Jede Aktion wird mit der Anfragenummer in der Team-Aktivität gespeichert. Links gehen nur an die E-Mail des Kontos.',
+    verifiedByMail: when => `Per E-Mail bestätigt am ${when}.`, pending: 'Wir haben den Bestätigungslink geschickt: Die Person muss ihn noch antippen.',
+    identityCheck: 'Identität per E-Mail bestätigen', loginLink: 'Login-Link senden', loginHint: 'Hilft, wenn die Bestätigungs-E-Mail nicht ankam oder die Person sich nicht einloggen kann.',
+    recovery: 'Link zum Ändern des Passworts senden', resetMfa: 'Zwei-Schritt-Verifizierung entfernen', ban: 'Zugang sperren', unban: 'Zugang wiederherstellen',
+    deleteAccount: 'Konto löschen',
+    deleteWarning: 'Löscht das Konto, seine Spaces, Fotos, PDFs und ganz Life OS. Das lässt sich nicht rückgängig machen. Ein Nachweis ohne personenbezogene Daten bleibt.',
+    banWarning: 'Die Person kann sich nicht einloggen, bis du den Zugang wiederherstellst. Ihre Daten ändern sich nicht.',
+    mfaWarning: 'Danach kann sie sich nur mit Passwort oder Google einloggen. Sie bekommt eine Hinweis-E-Mail.',
+    typeEmail: email => `Zur Bestätigung gib die E-Mail des Kontos ein: ${email}`, emailLabel: 'E-Mail des Kontos', confirm: 'Bestätigen', cancel: 'Abbrechen',
+    working: 'Wird ausgeführt…', done: 'Erledigt.', sentMail: 'Erledigt, die E-Mail ist raus.', deleted: n => `Konto gelöscht (${n} Dateien).`,
+    reasons: {
+      not_verified: 'Bestätige zuerst die Identität: Die Anfrage kam ohne Sitzung.', no_account: 'Es gibt kein Konto mit dieser E-Mail.',
+      account_mismatch: 'Das Konto gehört nicht zu dieser Anfrage.', already_verified: 'Schon bestätigt.',
+      is_admin: 'Es ist ein Team-Konto: manuell erledigen.', legal_hold: 'Es gibt eine gesetzliche Aufbewahrung: Löschen nicht möglich.',
+      has_business: 'Es hat ein Business-Konto: manuell löschen.', invalid_action: 'Unbekannte Aktion.',
+      email_mismatch: 'Die E-Mail stimmt nicht mit der des Kontos überein.', no_resend_key: 'Das Secret RESEND_API_KEY fehlt in Supabase: keine E-Mail verschickt.',
+      link_failed: 'Supabase konnte den Link nicht erstellen.', ban_failed: 'Supabase konnte den Zugang nicht ändern.', failed: 'Das hat nicht geklappt. Versuch es noch einmal.',
+    },
+  },
+  access: {
+    email: 'E-Mail', title: 'Zugang', emailConfirmed: 'E-Mail bestätigt', emailNotConfirmed: 'E-Mail nicht bestätigt', providers: 'Login mit',
+    mfa: 'Zwei-Schritt-Verifizierung', on: 'Aktiv', off: 'Nein', banned: 'Zugang gesperrt', language: 'Sprache', timezone: 'Zeitzone',
+    tickets: 'Support-Anfragen', none: 'Keine',
+  },
+  confirm: {
+    title: 'Identität bestätigen', checking: 'Wird bestätigt…',
+    ok: 'Erledigt, wir haben bestätigt, dass du es bist. Das Mycen-Team kann dir jetzt mit deinem Konto helfen: Wir schreiben dir per E-Mail.',
+    used: 'Dieser Link wurde schon benutzt. Wenn du noch etwas brauchst, antworte auf die E-Mail des Teams.',
+    expired: 'Dieser Link ist abgelaufen. Antworte auf die E-Mail des Teams, dann schicken wir dir einen neuen.',
+    invalid: 'Dieser Link ist ungültig. Prüf, ob er vollständig ist, oder schreib an team@mycen.id.',
+    failed: 'Das konnten wir gerade nicht bestätigen. Versuch es gleich noch einmal.', back: 'Zu Mycen',
+  },
 }
 export default de

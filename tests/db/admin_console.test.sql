@@ -77,7 +77,9 @@ begin
   perform admin_set_verified('aaaaaaaa-0000-0000-0000-000000000001', true);
   perform admin_set_site_flag('business', true);
   l := admin_list_audit(10);
-  assert jsonb_array_length(l) = 3, 'tres acciones anotadas';
+  -- (+ la ficha que se miró arriba: desde 20261214000001 queda anotada quién la miró)
+  assert jsonb_array_length(l) = 4, 'tres acciones anotadas y la ficha mirada';
+  assert l @> '[{"action": "account_viewed"}]', 'ficha mirada';
   assert l @> '[{"action": "space_suspended", "admin_email": "admin@mycen.id"}]', 'suspensión con quién';
   assert l @> '[{"action": "verified"}]', 'verificación';
   assert l @> '[{"action": "flag_on", "target_id": "business"}]', 'interruptor';
@@ -96,7 +98,7 @@ do $$ begin
 end $$;
 reset role;
 do $$ begin
-  assert (select count(*) from admin_audit_log) = 4, 'sólo las acciones del equipo';
+  assert (select count(*) from admin_audit_log) = 5, 'sólo las acciones del equipo (y la ficha mirada)';
 end $$;
 
 rollback;

@@ -88,7 +88,7 @@ export function SupportCard({ area, titleClassName, titleStyle }: { area: 'studi
       {tickets && tickets.length > 0 && (
         <div>
           <h3 style={{ margin: '6px 0 4px', fontSize: 14, fontWeight: 600 }}>{t.card.mine}</h3>
-          {tickets.map(tk => <TicketItem key={`${tk.id}:${tk.messages.length}`} ticket={tk} onChanged={load} />)}
+          {tickets.map(tk => <TicketItem key={tk.id} ticket={tk} onChanged={load} />)}
         </div>
       )}
       <SupportSheet open={open} onClose={() => setOpen(false)} area={area} email={email} onSent={load} />

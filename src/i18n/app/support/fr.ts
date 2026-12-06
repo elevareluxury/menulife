@@ -63,5 +63,38 @@ const fr: SupportDict = {
     sendReply: 'Envoyer la réponse', sendResolve: 'Envoyer et marquer comme résolue', noteLabel: 'Note interne',
     noteHint: 'Seule l’équipe la voit.', addNote: 'Enregistrer la note', count: n => (n === 1 ? '1 message' : `${n} messages`),
   },
+  actions: {
+    title: 'Actions sur le compte', intro: 'Chaque action est enregistrée dans l’Activité de l’équipe avec le numéro de la demande. Les liens ne vont qu’à l’e-mail du compte.',
+    verifiedByMail: when => `Vérifiée par e-mail le ${when}.`, pending: 'Nous avons envoyé le lien de vérification : la personne doit encore le toucher.',
+    identityCheck: 'Vérifier l’identité par e-mail', loginLink: 'Envoyer un lien de connexion', loginHint: 'Utile si l’e-mail de confirmation n’est pas arrivé ou si la personne ne peut pas se connecter.',
+    recovery: 'Envoyer un lien pour changer le mot de passe', resetMfa: 'Désactiver la validation en deux étapes', ban: 'Bloquer l’accès', unban: 'Rétablir l’accès',
+    deleteAccount: 'Supprimer le compte',
+    deleteWarning: 'Cela supprime le compte, ses Spaces, photos, PDF et tout Life OS. C’est irréversible. Une trace sans données personnelles est conservée.',
+    banWarning: 'La personne ne pourra plus se connecter tant que vous n’aurez pas rétabli l’accès. Ses données ne changent pas.',
+    mfaWarning: 'Elle pourra se connecter avec son seul mot de passe ou Google. Elle reçoit un e-mail d’avertissement.',
+    typeEmail: email => `Pour confirmer, saisissez l’e-mail du compte : ${email}`, emailLabel: 'E-mail du compte', confirm: 'Confirmer', cancel: 'Annuler',
+    working: 'En cours…', done: 'C’est fait.', sentMail: 'C’est fait, l’e-mail est parti.', deleted: n => `Compte supprimé (${n} fichiers).`,
+    reasons: {
+      not_verified: 'Vérifiez d’abord l’identité : la demande est arrivée sans session.', no_account: 'Aucun compte avec cet e-mail.',
+      account_mismatch: 'Ce compte n’est pas celui de cette demande.', already_verified: 'Déjà vérifiée.',
+      is_admin: 'C’est un compte de l’équipe : à traiter manuellement.', legal_hold: 'Il fait l’objet d’une conservation légale : impossible de le supprimer.',
+      has_business: 'Il a une entreprise sur Business : à supprimer manuellement.', invalid_action: 'Action inconnue.',
+      email_mismatch: 'L’e-mail ne correspond pas à celui du compte.', no_resend_key: 'Le secret RESEND_API_KEY manque dans Supabase : aucun e-mail envoyé.',
+      link_failed: 'Supabase n’a pas pu créer le lien.', ban_failed: 'Supabase n’a pas pu modifier l’accès.', failed: 'Impossible pour le moment. Réessayez.',
+    },
+  },
+  access: {
+    email: 'E-mail', title: 'Accès', emailConfirmed: 'E-mail confirmé', emailNotConfirmed: 'E-mail non confirmé', providers: 'Se connecte avec',
+    mfa: 'Validation en deux étapes', on: 'Activée', off: 'Non', banned: 'Accès bloqué', language: 'Langue', timezone: 'Fuseau horaire',
+    tickets: 'Demandes d’assistance', none: 'Aucune',
+  },
+  confirm: {
+    title: 'Confirmer votre identité', checking: 'Confirmation…',
+    ok: 'C’est fait, nous avons confirmé que c’est bien vous. L’équipe Mycen peut maintenant vous aider avec votre compte : nous vous écrirons par e-mail.',
+    used: 'Ce lien a déjà été utilisé. Si vous avez besoin d’autre chose, répondez à l’e-mail de l’équipe.',
+    expired: 'Ce lien a expiré. Répondez à l’e-mail de l’équipe et nous vous en enverrons un autre.',
+    invalid: 'Ce lien n’est pas valide. Vérifiez qu’il est complet ou écrivez à team@mycen.id.',
+    failed: 'Impossible de confirmer pour le moment. Réessayez dans un moment.', back: 'Aller sur Mycen',
+  },
 }
 export default fr

@@ -4,6 +4,7 @@ import { useAdminT } from '@/i18n/app/admin'
 import { useSupportT, type SupportKind, type SupportStatus } from '@/i18n/app/support'
 import { useAdminFormat } from '../lib/adminFormat'
 import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_COLOR } from '../lib/adminRpc'
+import { SupportActions } from '../components/SupportActions'
 
 // Soporte (auditoría del panel, PR 1): bandeja de consultas que llegan desde la app (Ajustes → Ayuda), desde /soporte
 // y los pedidos de revisión de una suspensión. La respuesta se guarda (admin_reply_ticket) y la manda por mail la Edge
@@ -271,6 +272,10 @@ function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
           </>
         ) : <p style={{ margin: 0, color: MUTED }}>{s.noAccount}</p>}
       </section>
+
+      {/* Parte 2: acciones sobre la cuenta (la base decide qué se puede; la Edge Function admin-support lo hace) */}
+      <SupportActions ticketId={id} accountEmail={acc?.email ?? null} version={`${reload}:${detail.verified}`}
+        onChanged={() => { void load() }} />
 
       <ol style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label={t.card.mine}>
         {detail.messages.map(m => (

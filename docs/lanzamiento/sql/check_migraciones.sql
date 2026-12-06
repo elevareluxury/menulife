@@ -91,7 +91,9 @@ with checks(migracion, aplicada) as (values
   ('20261212000001_status_more_checks',              to_regclass('public.mycen_cron_runs') is not null
                                                       and exists (select 1 from pg_proc where proname = 'admin_system_status' and prosrc like '%slow_panel%')),
   ('20261213000001_support_inbox',                   to_regclass('public.support_tickets') is not null
-                                                      and exists (select 1 from pg_proc where proname = 'cron_alert_digest' and prosrc like '%support_new%'))
+                                                      and exists (select 1 from pg_proc where proname = 'cron_alert_digest' and prosrc like '%support_new%')),
+  ('20261214000001_support_account_actions',         to_regclass('public.mycen_erasure_log') is not null
+                                                      and exists (select 1 from pg_proc where proname = 'admin_account_detail' and prosrc like '%account_viewed%'))
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks

@@ -39,8 +39,21 @@ Desde la parte 1 de Soporte (`20261213000001_support_inbox.sql`), las consultas 
 - Todo queda en **Actividad del equipo** (respuestas, notas, cambios de estado y quién abrió cada consulta).
 - Lo que espera a la persona 14 días se da por resuelto solo; lo resuelto se borra a los 24 meses.
 
-Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail`
-(GitHub → Actions → "Publicar funciones de Supabase").
+**Acciones sobre la cuenta** (parte 2, en la ficha de la consulta; la base decide qué se puede y todo queda en la
+Actividad con el número de la consulta):
+- **Comprobar identidad por mail**: para una consulta sin comprobar con una cuenta del mismo email. Le llega un link de
+  un solo uso (24 h) a ese email; al tocarlo, la consulta queda **comprobada** y vinculada a la cuenta.
+- **Mandar link para entrar** / **Mandar link para cambiar la contraseña**: van siempre al email de la cuenta (no hace
+  falta comprobar). El de entrar también confirma una cuenta que no recibió el mail de confirmación.
+- Con la consulta **comprobada**: **Sacar la verificación en dos pasos** (escribiendo el email de la cuenta; le llega un
+  aviso), **Bloquear el acceso** / **Devolver el acceso** y **Borrar la cuenta** (escribiendo el email; borra fotos y PDF
+  y deja una constancia sin datos personales). No se puede sobre cuentas del equipo, con retención legal o con negocio
+  en Business (eso se hace a mano y se escala).
+- Personas muestra el acceso de la cuenta (email confirmado, con qué entra, dos pasos, bloqueo, idioma, zona) y sus
+  consultas. Mirar una ficha queda anotado.
+
+Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail` y
+`admin-support` (GitHub → Actions → "Publicar funciones de Supabase").
 
 ## Cuándo escalar (resumen)
 
@@ -87,6 +100,9 @@ Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functio
 >
 > The Mycen team
 
+**Atajo**: si escribió desde la app o desde `/soporte`, en su consulta tocá **"Mandar link para entrar"**: le llega un
+link a su email que confirma la cuenta y la deja adentro.
+
 **Escalar si**: Resend muestra rebotes para dominios grandes (gmail, outlook) o hay más de 3 casos en una hora.
 
 ## 2. Olvidé la contraseña
@@ -117,6 +133,8 @@ siempre con Google, no tiene contraseña: tiene que usar "Continuar con Google".
 > Google, you don't have a password — just use "Continue with Google".
 >
 > The Mycen team
+
+**Atajo**: en su consulta, **"Mandar link para cambiar la contraseña"** (va al email de la cuenta).
 
 **Escalar si**: dice que alguien le cambió la contraseña o el email sin que lo pidiera (posible cuenta tomada →
 `incidentes.md`).
@@ -154,12 +172,10 @@ la deja borrar ("Tu cuenta tiene un negocio en Mycen Business…") y la baja se 
 >
 > The Mycen team
 
-**Si la borramos nosotros** (no puede entrar, pedido desde el email de la cuenta, sin negocio en Business):
-1. Storage → buckets `profile-media` **y** `profile-files` → borrar la carpeta con el id de la cuenta (las fotos y los
-   PDF no caen en cascada). También sirve Personas → "Borrar archivos" si la cuenta está suspendida.
-2. Authentication → Users → la cuenta → *Delete user* (perfiles, módulos y Life OS caen en cascada, igual que
-   `delete_my_account`).
-3. Contestar confirmando que se borró. Anotar fecha y pedido en el registro del equipo.
+**Si la borramos nosotros** (no puede entrar, sin negocio en Business): en la consulta, si está **sin comprobar**,
+tocá **"Comprobar identidad por mail"** y esperá a que toque el link. Ya comprobada: **"Borrar la cuenta"**, escribí el
+email de la cuenta y confirmá (borra fotos, PDF, perfiles, módulos y Life OS, y deja la constancia). Después contestá
+con "Enviar y marcar resuelta".
 
 **Escalar si**: tiene negocio en Business, o el pedido no viene del email de la cuenta y no hay forma de verificarlo.
 
@@ -378,15 +394,10 @@ verificada, perfil conocido, pedido apurado o raro), escalar.
 >
 > The Mycen team
 
-**Sacarla** (hasta que llegue el botón del panel, parte 2 de Soporte): Supabase → SQL Editor, con el id de la cuenta
-(Personas lo muestra):
-
-```sql
-delete from auth.mfa_factors where user_id = 'ID-DE-LA-CUENTA';
-```
-
-Después: dejar una **nota interna** en la consulta ("Dos pasos sacados por pedido desde el email de la cuenta") y
-contestar con "Enviar y marcar resuelta".
+**Sacarla**: en la consulta, **"Comprobar identidad por mail"** (le llega un link al email de la cuenta). Cuando lo
+toca, la consulta queda comprobada: **"Sacar la verificación en dos pasos"**, escribí el email de la cuenta y confirmá.
+A la persona le llega un aviso. Contestá con "Enviar y marcar resuelta". (Si la cuenta es del equipo, el botón no
+aparece: se resuelve a mano con `delete from auth.mfa_factors where user_id = '…'` en el SQL Editor.)
 
 **Escalar si**: el pedido no llega desde el email de la cuenta, la cuenta es de super-admin o hay señales de robo de
 cuenta (cambió el email hace poco, pide también cambiar el email).

@@ -1,5 +1,6 @@
 # Publica las Edge Functions de Mycen en Supabase sin terminal: life-reminders (avisos push de Life OS),
-# quarantine-held-files (evidencia privada, docs/seguridad/csam.md) y support-mail (respuestas de Soporte por Resend).
+# quarantine-held-files (evidencia privada, docs/seguridad/csam.md), support-mail (respuestas de Soporte por Resend) y
+# admin-support (acciones de soporte sobre una cuenta).
 # Las de Business (approve-access-request, import-menu-pdf, mozo-login, send-reservation-email) no se publican:
 # Business está cerrado y ya se borraron.
 #
@@ -12,6 +13,7 @@
 #                          sin esa clave responde 401.
 #   quarantine-held-files  con verificación del JWT (la de siempre): la llama el panel con la sesión del super-admin.
 #   support-mail           con verificación del JWT: la llama Super-admin → Soporte; necesita el secreto RESEND_API_KEY.
+#   admin-support          con verificación del JWT: acciones de Soporte sobre una cuenta (la base decide); RESEND_API_KEY.
 # --use-api: Supabase arma el paquete en su servidor (sin Docker en la máquina de GitHub).
 name: Publicar funciones de Supabase
 
@@ -26,6 +28,7 @@ on:
           - life-reminders
           - quarantine-held-files
           - support-mail
+          - admin-support
         default: todas
   push:
     branches: [main]
@@ -33,6 +36,7 @@ on:
       - 'supabase/functions/life-reminders/**'
       - 'supabase/functions/quarantine-held-files/**'
       - 'supabase/functions/support-mail/**'
+      - 'supabase/functions/admin-support/**'
       - '.github/workflows/deploy-functions.yml'
 
 permissions:
@@ -92,6 +96,12 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy support-mail --use-api --project-ref "$PROJECT_REF"
+
+      - name: Publicar admin-support
+        if: steps.token.outputs.ready == 'true' && (env.WHICH == 'todas' || env.WHICH == 'admin-support')
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy admin-support --use-api --project-ref "$PROJECT_REF"
 
       - name: Resumen
         if: steps.token.outputs.ready == 'true'

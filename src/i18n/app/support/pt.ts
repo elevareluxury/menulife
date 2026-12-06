@@ -63,5 +63,38 @@ const pt: SupportDict = {
     sendReply: 'Enviar resposta', sendResolve: 'Enviar e marcar como resolvida', noteLabel: 'Nota interna',
     noteHint: 'Só a equipe vê.', addNote: 'Salvar nota', count: n => (n === 1 ? '1 mensagem' : `${n} mensagens`),
   },
+  actions: {
+    title: 'Ações na conta', intro: 'Cada ação fica na Atividade da equipe com o número da solicitação. Os links chegam só ao e-mail da conta.',
+    verifiedByMail: when => `Comprovada por e-mail em ${when}.`, pending: 'Enviamos o link de comprovação: falta a pessoa tocar nele.',
+    identityCheck: 'Comprovar identidade por e-mail', loginLink: 'Enviar link para entrar', loginHint: 'Serve se o e-mail de confirmação não chegou ou se a pessoa não consegue entrar.',
+    recovery: 'Enviar link para mudar a senha', resetMfa: 'Remover a verificação em duas etapas', ban: 'Bloquear o acesso', unban: 'Devolver o acesso',
+    deleteAccount: 'Excluir a conta',
+    deleteWarning: 'Exclui a conta, seus Spaces, fotos, PDFs e todo o Life OS. Não dá para desfazer. Fica um registro sem dados pessoais.',
+    banWarning: 'A pessoa não vai conseguir entrar até você devolver o acesso. Os dados não mudam.',
+    mfaWarning: 'Depois ela poderá entrar só com a senha ou com o Google. Ela recebe um e-mail de aviso.',
+    typeEmail: email => `Para confirmar, escreva o e-mail da conta: ${email}`, emailLabel: 'E-mail da conta', confirm: 'Confirmar', cancel: 'Cancelar',
+    working: 'Fazendo…', done: 'Pronto.', sentMail: 'Pronto, enviamos o e-mail.', deleted: n => `Conta excluída (${n} arquivos).`,
+    reasons: {
+      not_verified: 'Primeiro comprove a identidade: a solicitação chegou sem sessão.', no_account: 'Não existe conta com este e-mail.',
+      account_mismatch: 'A conta não é a desta solicitação.', already_verified: 'Já está comprovada.',
+      is_admin: 'É uma conta da equipe: resolva manualmente.', legal_hold: 'Tem retenção legal: não pode ser excluída.',
+      has_business: 'Tem um negócio no Business: exclua manualmente.', invalid_action: 'Ação desconhecida.',
+      email_mismatch: 'O e-mail não confere com o da conta.', no_resend_key: 'Falta o segredo RESEND_API_KEY no Supabase: o e-mail não saiu.',
+      link_failed: 'O Supabase não conseguiu gerar o link.', ban_failed: 'O Supabase não conseguiu mudar o acesso.', failed: 'Não foi possível. Tente de novo.',
+    },
+  },
+  access: {
+    email: 'E-mail', title: 'Acesso', emailConfirmed: 'E-mail confirmado', emailNotConfirmed: 'E-mail não confirmado', providers: 'Entra com',
+    mfa: 'Verificação em duas etapas', on: 'Ativada', off: 'Não', banned: 'Acesso bloqueado', language: 'Idioma', timezone: 'Fuso horário',
+    tickets: 'Solicitações de suporte', none: 'Nenhuma',
+  },
+  confirm: {
+    title: 'Confirmar sua identidade', checking: 'Confirmando…',
+    ok: 'Pronto, confirmamos que é você. A equipe do Mycen já pode ajudar com sua conta: vamos escrever para o seu e-mail.',
+    used: 'Este link já foi usado. Se precisar de algo mais, responda o e-mail da equipe.',
+    expired: 'Este link venceu. Responda o e-mail da equipe e enviamos outro.',
+    invalid: 'Este link não é válido. Confira se está completo ou escreva para team@mycen.id.',
+    failed: 'Não conseguimos confirmar agora. Tente de novo daqui a pouco.', back: 'Ir para o Mycen',
+  },
 }
 export default pt
