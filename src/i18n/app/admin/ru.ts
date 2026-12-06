@@ -12,6 +12,7 @@ const ru: AdminDict = {
   layout: { brand: 'Mycen', admin: 'Админ', openMenu: 'Открыть меню', closeMenu: 'Закрыть меню', signOut: 'Выйти', nav: 'Внутренняя панель' },
   nav: {
     reservations: "Зарезервированные имена",
+    support: "Поддержка",
     overview: 'Обзор', requests: 'Заявки', reports: 'Жалобы', verifications: 'Верификация', errors: 'Ошибки',
     product: 'Продукт', businesses: 'Заведения', metrics: 'Метрики', plans: 'Тарифы', system: 'Система',
     flags: 'Флаги функций', landing: 'Лендинг', testimonials: 'Отзывы', tester: 'Тестер', status: 'Статус',

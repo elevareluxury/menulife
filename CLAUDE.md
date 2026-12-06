@@ -27,8 +27,8 @@ Rumbo de Identity: `docs/identity/` (auditoría Fase 0, 13 decisiones aprobadas 
 - Usernames reservados: tabla `reserved_usernames` y `src/lib/reservedUsernames.ts` (mantener sincronizados).
 - El visitante anónimo **nunca** lee tablas: usa las RPC `get_public_profile`, `get_public_project`, `get_profile_contact_card`,
   `track_profile_event`, `check_username`, `report_profile`, `public_sitemap`, `report_client_error`, `submit_profile_message`,
-  `track_product_event` (sin sesión, sólo `signup_started`), `subscribe_profile`, `get_site_flags`, `get_poll_results` y
-  `vote_profile_poll`.
+  `track_product_event` (sin sesión, sólo `signup_started`), `subscribe_profile`, `get_site_flags`, `get_poll_results`,
+  `vote_profile_poll` y `submit_support_request` (formulario de `/soporte`).
 - Proyectos (Fase 5): `content_objects` (type='project') + `content_blocks`. Son de la identidad y se publican por su cuenta
   (`publish_project` → `published_snapshot`; Studio no puede escribir el snapshot ni pasar a "publicado" directo).
   Los módulos `project`/`portfolio` guardan sólo ids en `content`; `get_public_profile` les agrega `projects` (tarjetas de lo
@@ -1021,6 +1021,23 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   presupuesto, sin datos internos; marca visto/vencido) y `respond_public_quote(p_token, p_accept)`. Al crear un negocio
   una cuenta común no elige plan, suscripción ni fin de prueba (`restaurants_plan_guard` también en INSERT: toma los
   valores por defecto). Pendiente para abrir Business: la app de mozo escribe con `anon` (rehacer con un JWT de mozo).
+- Soporte, parte 1 (auditoría del panel, `docs/lanzamiento/auditoria-superadmin.md`; `20261213000001_support_inbox.sql`,
+  tests en `support_inbox.test.sql`, `supportMail.test.ts`, `cronRules.test.ts` y `support.spec.ts`): `support_tickets` +
+  `support_messages` (RLS sin políticas; número desde 1001). La persona escribe desde Studio/Life OS → Ajustes → Ayuda
+  (`SupportCard`/`SupportSheet` en `src/modules/support/`, "Tus consultas" con la conversación y responder) o "Pedir
+  revisión" en el aviso de un Space suspendido (`AppealButton`, chunk aparte) → `support_create_ticket` (comprobada, 5 por
+  día) / `support_my_tickets` / `support_reply`; sin sesión, `/soporte` (`PublicSupportForm`, chunk aparte, `publicRpc`) →
+  `submit_support_request` (siempre la misma respuesta, trampa y < 3 s = bot, 3 por visitante/día, 500 por día, tope por
+  IP y permitida con los dos pasos pendientes). Plazo `due_at` en la base (`mycen_support_due`: 24 h; datos 10 días
+  corridos o 5 hábiles). Panel: Super-admin → Soporte (`SupportTab`, `/super-admin/soporte`, 2.º del menú y en la barra
+  del celular, contador `tickets`): `admin_list_tickets` (cursor = número), `admin_ticket_detail` (anota `ticket_viewed`
+  una vez por hora; "sin comprobar" muestra la cuenta del mismo email sin vincularla), `admin_update_ticket`,
+  `admin_add_ticket_note`, `admin_reply_ticket` → Edge Function `support-mail` (sesión del super-admin, Resend con
+  `RESEND_API_KEY`, mail en el idioma de la consulta armado por `supabase/functions/support-mail/mail.ts`) →
+  `admin_mark_support_mail`. Bitácora: `ticket_*`. `cron_alert_digest` suma `support_new` (mail 📩 al equipo).
+  Retención: `mycen_support_housekeeping` (pg_cron diario; 14 días esperando = resuelta, 24 meses resuelta = se borra).
+  Textos en `src/i18n/app/support/` (12 idiomas); privacidad y SGSI actualizados. Partes 2 y 3 (acciones sobre la
+  cuenta, roles, respuestas preparadas) en la auditoría.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

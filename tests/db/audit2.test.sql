@@ -228,6 +228,8 @@ do $$ declare r record; begin
                                    'check_username', 'report_profile', 'public_sitemap', 'public_sitemap_index', 'public_sitemap_page', 'report_client_error',
                                    'submit_profile_message', 'submit_profile_collab', 'track_product_event',
                                    'subscribe_profile', 'life_calendar_feed', 'get_site_flags', 'get_poll_results', 'vote_profile_poll',
+                                   -- formulario de /soporte (20261213000001)
+                                   'submit_support_request',
                                    -- gancho previo de PostgREST (límite por IP, 20261123000001): no devuelve datos
                                    'mycen_pre_request',
                                    -- tareas programadas (20261125000001): sin la llave de mycen_cron_keys no devuelven nada

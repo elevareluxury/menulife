@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const zh: SupportDict = {
+  kinds: {
+    question: '一个问题', account: '我的账户或登录', bug: '有功能无法使用',
+    appeal: '申诉停用', data_access: '我想要一份我的数据', data_erasure: '我想删除我的数据',
+    legal: '版权或其他法律问题',
+  },
+  status: { new: '已收到', open: '处理中', waiting_user: '已回复', resolved: '已解决', closed: '已关闭' },
+  card: {
+    title: '帮助',
+    intro: '有疑问或遇到问题？给我们写信：我们会通过邮件回复，你也可以在这里看到。',
+    write: '联系团队', mine: '你的咨询', ticket: n => `咨询 #${n}`, you: '你', team: 'Mycen 团队',
+    replyLabel: '你的回复', send: '发送', sending: '正在发送…', replied: '好了，已加入对话。',
+    closed: '此咨询已关闭。如需其他帮助，请提交新的咨询。',
+    loadFailed: '无法加载你的咨询。', replyFailed: '发送失败，请稍后再试。',
+  },
+  sheet: {
+    title: '联系团队', appealTitle: '申请复审', kindLabel: '关于什么？',
+    bodyLabel: '告诉我们发生了什么', bodyHint: '10 到 4000 个字符。请勿填写密码或验证码。',
+    appealHint: '告诉我们你为什么认为你的主页没有违反规则。团队成员会人工审核。',
+    replyTo: email => `我们会回复到 ${email}。`, send: '发送', sending: '正在发送…',
+    sent: n => `我们已收到你的咨询 #${n}。我们会通过邮件回复，你也可以在 设置 → 帮助 中查看。`,
+    close: '关闭', done: '完成',
+    errors: {
+      invalid: '请至少写 10 个字符。',
+      rate_limited: '你今天已经提交了多次咨询。请明天再试或写信至 team@mycen.id。',
+      no_email: '你的账户没有可回复的邮箱。请写信至 team@mycen.id。',
+      failed: '发送失败，请稍后再试。',
+    },
+  },
+  appeal: '申请复审',
+  form: {
+    title: '给我们写信',
+    intro: '如果你能登录账户，请在 设置 → 帮助 中联系我们：这样我们能确认是你本人。如果无法登录（例如丢失了两步验证所用的手机），请使用此表单。',
+    emailLabel: '你的邮箱', emailHint: '如有账户，请填写账户邮箱。我们会回复到这里。',
+    trap: '请勿填写此字段',
+    sent: '好了。如果邮箱填写正确，我们会回复到该邮箱。我们绝不会向你索要密码。',
+    errors: {
+      invalid: '请检查邮箱并至少写 10 个字符。',
+      rate_limited: '今天从这里提交的咨询已经很多了。请明天再试或写信至 team@mycen.id。',
+      failed: '发送失败，请稍后再试或写信至 team@mycen.id。',
+    },
+  },
+  admin: {
+    intro: '来自应用（设置 → 帮助）、/soporte 的咨询以及复审申请。你的回复会通过邮件和应用送达对方。',
+    filters: { open: '未处理', mine: '我的', overdue: '已逾期', waiting: '等待对方', resolved: '已解决', all: '全部' },
+    find: '搜索',
+    search: '按编号、邮箱或用户名搜索', empty: '这里没有咨询。', more: '加载更多', loading: '加载中…',
+    loadFailed: '无法加载咨询。', saveFailed: '无法保存，请重试。', back: '返回列表',
+    overdue: '已逾期', due: when => `截止 ${when}`, urgent: '紧急',
+    verified: '已确认：通过该账户的登录会话提交。',
+    unverified: '未确认：通过公开表单提交。在确认是本人之前，不要修改该账户的任何内容。',
+    matched: '存在使用此邮箱的账户（尚未确认是本人）。',
+    noAccount: '未关联账户。', openPerson: '在“用户”中查看', account: '账户',
+    emailConfirmed: '邮箱已确认', emailNotConfirmed: '邮箱未确认', suspended: '有被停用的 Space',
+    tickets: n => `${n} 条咨询`, appealOf: handle => `Space /${handle} 的复审`,
+    reason: r => `停用原因：${r}`, context: '来源', statusLabel: '状态', priorityLabel: '优先级',
+    priority: { normal: '普通', urgent: '紧急' }, assignee: '负责人', unassigned: '未分配', takeIt: '由我处理',
+    authors: { user: '用户', team: '团队', note: '内部备注' },
+    mail: { pending: '正在发送邮件…', sent: '邮件已发送', failed: '邮件发送失败' }, retry: '重试',
+    replyLabel: '回复', replyHint: (email, lang) => `将通过邮件发送至 ${email}，并在应用中显示。请用${lang}书写。`,
+    sendReply: '发送回复', sendResolve: '发送并标记为已解决', noteLabel: '内部备注',
+    noteHint: '仅团队可见。', addNote: '保存备注', count: n => `${n} 条消息`,
+  },
+}
+export default zh

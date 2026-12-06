@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { haptic } from '@/lib/haptics'
 import { createPortal } from 'react-dom'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -21,6 +21,7 @@ import { Button } from './components/ui'
 import { PublishBar } from './components/PublishBar'
 import { useStudioSurface, useStudioTheme } from './lib/useStudioTheme'
 import { useStudioT, type StudioDict } from '@/i18n/app/studio'
+
 import { useAppLang } from '@/i18n/app/store'
 import { langDir } from '@/i18n/app/languages'
 import { useUnreadMessages } from './lib/useUnreadMessages'
@@ -34,6 +35,9 @@ import { useSiteFlags } from '@/lib/siteFlags'
 import { looksLikeEmail } from './lib/useUsernameCheck'
 import { useSwipeNav } from '@/lib/useSwipeNav'
 import { HuellaMark } from '@/components/ui/HuellaMark'
+
+// "Pedir revisión" de un Space suspendido (Soporte): chunk aparte, casi nadie lo ve
+const AppealButton = lazy(() => import('@/modules/support/components/AppealButton'))
 
 type NavKey = keyof StudioDict['nav']
 
@@ -490,6 +494,7 @@ function StudioReady({ userId, initial, switchSpace }: {
                   <p>{t.moderation.suspendedText}</p>
                   {profile.suspension_reason && <p>{t.moderation.suspendedReason(profile.suspension_reason)}</p>}
                   <a href="/terminos#reglas" target="_blank" rel="noopener noreferrer">{t.moderation.rules}</a>
+                  <Suspense fallback={null}><AppealButton profileId={profile.id} /></Suspense>
                 </div>
               )}
               {/* Los proyectos son de la identidad: en su editor no hay Space activo */}

@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const en: SupportDict = {
+  kinds: {
+    question: 'A question', account: 'My account or signing in', bug: 'Something isn’t working',
+    appeal: 'Review of a suspension', data_access: 'I want a copy of my data', data_erasure: 'I want my data deleted',
+    legal: 'Copyright or another legal matter',
+  },
+  status: { new: 'Received', open: 'Under review', waiting_user: 'We replied', resolved: 'Resolved', closed: 'Closed' },
+  card: {
+    title: 'Help',
+    intro: 'Have a question or is something not working? Write to us: we reply by email and you can also see it here.',
+    write: 'Write to the team', mine: 'Your requests', ticket: n => `Request #${n}`, you: 'You', team: 'Mycen team',
+    replyLabel: 'Your reply', send: 'Send', sending: 'Sending…', replied: 'Done, we added it to the conversation.',
+    closed: 'This request is closed. If you need anything else, write a new one.',
+    loadFailed: 'We couldn’t load your requests.', replyFailed: 'It couldn’t be sent. Try again in a while.',
+  },
+  sheet: {
+    title: 'Write to the team', appealTitle: 'Request a review', kindLabel: 'What is it about?',
+    bodyLabel: 'Tell us what’s happening', bodyHint: 'Between 10 and 4000 characters. Never include passwords or codes.',
+    appealHint: 'Tell us why you think your profile doesn’t break the rules. A person on the team will review it.',
+    replyTo: email => `We’ll reply to ${email}.`, send: 'Send', sending: 'Sending…',
+    sent: n => `We received your request #${n}. We’ll reply by email and you’ll see it in Settings → Help.`,
+    close: 'Close', done: 'Done',
+    errors: {
+      invalid: 'Write at least 10 characters.',
+      rate_limited: 'You’ve already sent several requests today. Try tomorrow or email team@mycen.id.',
+      no_email: 'Your account has no email for us to reply to. Write to team@mycen.id.',
+      failed: 'It couldn’t be sent. Try again in a while.',
+    },
+  },
+  appeal: 'Request a review',
+  form: {
+    title: 'Write to us',
+    intro: 'If you can sign in to your account, write to us from Settings → Help: that way we know it’s you. If you can’t sign in (for example, you lost the phone for two-step verification), use this form.',
+    emailLabel: 'Your email', emailHint: 'Your account’s email, if you have one. We’ll reply there.',
+    trap: 'Don’t fill in this field',
+    sent: 'Done. If the email is spelled correctly, we’ll reply there. We will never ask for your password.',
+    errors: {
+      invalid: 'Check the email and write at least 10 characters.',
+      rate_limited: 'We’ve already received several requests from here today. Try tomorrow or email team@mycen.id.',
+      failed: 'It couldn’t be sent. Try again in a while or email team@mycen.id.',
+    },
+  },
+  admin: {
+    intro: 'Requests from the app (Settings → Help), from /soporte and suspension review requests. Your replies reach the person by email and in the app.',
+    filters: { open: 'Open', mine: 'Mine', overdue: 'Overdue', waiting: 'Waiting on the person', resolved: 'Resolved', all: 'All' },
+    find: 'Search',
+    search: 'Search by number, email or username', empty: 'No requests here.', more: 'Load more', loading: 'Loading…',
+    loadFailed: 'Requests couldn’t be loaded.', saveFailed: 'It couldn’t be saved. Try again.', back: 'Back to the list',
+    overdue: 'Overdue', due: when => `Due ${when}`, urgent: 'Urgent',
+    verified: 'Verified: it came from the account’s own session.',
+    unverified: 'Not verified: it came through the public form. Don’t change anything on the account without confirming it’s the person.',
+    matched: 'There is an account with this email (not confirmed to be the person).',
+    noAccount: 'No linked account.', openPerson: 'View in People', account: 'Account',
+    emailConfirmed: 'Email confirmed', emailNotConfirmed: 'Email not confirmed', suspended: 'Has a suspended Space',
+    tickets: n => (n === 1 ? '1 request' : `${n} requests`), appealOf: handle => `Review of the Space /${handle}`,
+    reason: r => `Suspension reason: ${r}`, context: 'From', statusLabel: 'Status', priorityLabel: 'Priority',
+    priority: { normal: 'Normal', urgent: 'Urgent' }, assignee: 'Assigned to', unassigned: 'Unassigned', takeIt: 'Take it',
+    authors: { user: 'Person', team: 'Team', note: 'Internal note' },
+    mail: { pending: 'Sending the email…', sent: 'Email sent', failed: 'The email couldn’t be sent' }, retry: 'Retry',
+    replyLabel: 'Reply', replyHint: (email, lang) => `It reaches ${email} by email and in the app. Write in ${lang}.`,
+    sendReply: 'Send reply', sendResolve: 'Send and mark resolved', noteLabel: 'Internal note',
+    noteHint: 'Only the team sees it.', addNote: 'Save note', count: n => (n === 1 ? '1 message' : `${n} messages`),
+  },
+}
+export default en

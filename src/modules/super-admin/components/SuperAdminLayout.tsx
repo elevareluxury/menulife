@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Store, ClipboardList, BarChart3, LogOut, DollarSign, Activity, ToggleLeft, Globe, FlaskConical, MessageSquareQuote, MoreHorizontal, X, Flag, Bug, TrendingUp, BadgeCheck, Users, History, ChevronDown, HeartPulse, Rocket, AtSign } from 'lucide-react'
+import { LayoutDashboard, Store, ClipboardList, BarChart3, LogOut, DollarSign, Activity, ToggleLeft, Globe, FlaskConical, MessageSquareQuote, MoreHorizontal, X, Flag, Bug, TrendingUp, BadgeCheck, Users, History, ChevronDown, HeartPulse, Rocket, AtSign, LifeBuoy } from 'lucide-react'
 import { brandMarkSvg } from '@/lib/brandMark'
 import { useSiteFlags } from '@/lib/siteFlags'
 import { usePendingCounts, type PendingCounts } from '../lib/adminRpc'
@@ -22,6 +22,7 @@ type NavItem = { label: (t: AdminDict) => string; icon: typeof Store; to: string
 // Mycen primero; las pantallas de Business van en su propio grupo (abierto si Business está prendido)
 const mycenItems: NavItem[] = [
   { label: t => t.nav.overview,      icon: LayoutDashboard,    to: '/super-admin',                end: true  },
+  { label: t => t.nav.support,       icon: LifeBuoy,           to: '/super-admin/soporte',        end: false, badge: 'tickets' },
   { label: t => t.nav.status,        icon: HeartPulse,         to: '/super-admin/estado',         end: false },
   { label: t => t.nav.growth,        icon: Rocket,             to: '/super-admin/crecimiento',    end: false },
   { label: t => t.shell.people,      icon: Users,              to: '/super-admin/personas',       end: false },
@@ -44,7 +45,7 @@ const businessItems: NavItem[] = [
   { label: t => t.nav.tester,     icon: FlaskConical,  to: '/super-admin/tester',        end: false },
 ]
 // Barra de abajo en el celular: lo de todos los días + "Más" (todo el menú)
-const barItems = mycenItems.filter(i => ['/super-admin', '/super-admin/estado', '/super-admin/denuncias', '/super-admin/errores'].includes(i.to))
+const barItems = mycenItems.filter(i => ['/super-admin', '/super-admin/soporte', '/super-admin/estado', '/super-admin/denuncias'].includes(i.to))
 
 
 // Botones de íconos de la barra del celular: 44 px de área táctil (guía del proyecto)

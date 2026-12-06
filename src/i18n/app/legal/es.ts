@@ -8,7 +8,7 @@
 export type LegalBlock = string | { list: string[] }
 export interface LegalSection { id: string; title: string; body: LegalBlock[] }
 
-const UPDATED = "2026-11-22"
+const UPDATED = "2026-12-06"
 
 const es = {
   ui: {
@@ -207,6 +207,7 @@ const es = {
         "**Invitaciones:** si creás tu cuenta desde “Creá tu identidad” en el perfil de otra persona, guardamos qué perfil te trajo y su tipo, para saber cómo crece Mycen. Esa persona no ve tus datos.",
         "**Uso de la app:** para saber si Mycen funciona y cómo crece, guardamos eventos de uso (por ejemplo, que publicaste tu perfil, que abriste “Mi día” o que marcaste un hábito) con tu cuenta, la fecha y datos cortos como la estructura elegida o la cantidad de días. Además, una vez por día anotamos que usaste Mycen, desde qué tipo de dispositivo (navegador, app instalada, iPhone o Android), en qué idioma y la zona horaria del dispositivo (por ejemplo, “America/Argentina/Buenos_Aires”); nunca tu IP ni tu ubicación exacta. Nunca guardamos el contenido de tus tareas, hábitos, notas ni mensajes. No usamos servicios de analítica de terceros.",
         "**Verificación de cuenta:** si pedís el tilde de cuenta verificada, guardamos tu mensaje, el link que nos pases y la respuesta. Los ve sólo el equipo de Mycen para revisarlo; si se aprueba, tu perfil muestra el tilde.",
+        "**Consultas de soporte:** si nos escribís desde Ajustes → Ayuda o desde /soporte, guardamos tu email, tu idioma, el tema, lo que escribís y nuestras respuestas; si escribís desde la app, también la pantalla, el tipo de dispositivo, la versión de Mycen y la zona horaria, para poder ayudarte. Desde /soporte usamos además un identificador seudonimizado que cambia todos los días, sin IP, para evitar abusos. Lo ve sólo el equipo de Mycen, y las respuestas te llegan por mail.",
         "**Errores técnicos:** cuando algo falla, guardamos el mensaje de error, la pantalla, la versión de Mycen y el navegador (por ejemplo, \"Chrome 128 · Android\"), sin IP ni datos personales, para poder arreglarlo.",
         "**Avisos con la app cerrada (web):** si permitís los avisos de Life OS en el navegador, guardamos la dirección de envío que crea tu navegador, sus claves de cifrado, la zona horaria y el nombre del navegador (por ejemplo, “Chrome · Android”), para mandarte tus recordatorios. Se borra cuando desactivás los avisos, cuando el navegador da de baja la suscripción o al eliminar tu cuenta.",
         "**Protección contra abusos:** para frenar ataques, contamos cuántos pedidos llegan desde cada conexión a las funciones públicas (visitas, mensajes, votos, denuncias). No guardamos la dirección IP: la convertimos en un código que no se puede revertir (un hash con una clave secreta) y lo borramos a los 2 días. Con la sesión iniciada también contamos cuántos cambios hace cada cuenta por hora, con un código de la cuenta que tampoco se puede revertir, y lo borramos a los 2 días.",
@@ -237,7 +238,7 @@ const es = {
       { list: [
         "**Supabase:** base de datos, inicio de sesión y archivos.",
         "**Vercel:** alojamiento de la aplicación y entrega de las páginas.",
-        "**Resend:** envío de los mails de tu cuenta.",
+        "**Resend:** envío de los mails de tu cuenta. También manda las respuestas del equipo a tus consultas de soporte.",
         "**Cloudflare (Turnstile):** la verificación anti-bots del registro, el inicio de sesión y la recuperación de contraseña. Al abrir esas pantallas, Cloudflare recibe datos técnicos de tu navegador (como la dirección IP) sólo para comprobar que no sos un bot.",
         "**Cloudflare R2:** guarda una copia de seguridad diaria de las fotos y los PDF que suben los perfiles, para poder recuperarlos si algo falla. Lo que se borra en Mycen queda en esa copia 30 días y después se elimina.",
         "**Google Web Risk:** revisamos con Google los links públicos de los perfiles y proyectos publicados, para encontrar estafas y virus. Se manda sólo el link; nada tuyo ni de quien visita. Si un link es peligroso, lo revisa el equipo de Mycen.",
@@ -266,6 +267,7 @@ const es = {
         "Los eventos de uso de la app y el registro de los días que usaste Mycen, 25 meses (después se borran solos); si antes eliminás tu cuenta, quedan sin ningún vínculo con vos.",
         "Los avisos del navegador, hasta que los desactives o elimines tu cuenta; el código de conexión para frenar abusos, 2 días; los contactos bloqueados, hasta que la persona dueña los desbloquee o elimine su perfil; y el registro de lo que hace el equipo de Mycen, 3 años.",
         "Las denuncias, mientras exista el perfil denunciado (se borran con él); los pedidos de verificación y las invitaciones, mientras exista la cuenta; los nombres reservados, mientras dure la reserva; y los links marcados como peligrosos, 13 meses.",
+        "Las consultas de soporte, hasta 24 meses después de resueltas (después se borran solas); si eliminás tu cuenta antes, quedan sin vínculo con ella (con tu email, para poder cerrar lo que pediste).",
         "Lo que la ley obligue a conservar (por ejemplo, datos de facturación o la evidencia que pide una autoridad ante un abuso sexual infantil), por el plazo que fije, bloqueado para cualquier otro uso y aunque se pida borrarlo.",
       ] },
     ] },

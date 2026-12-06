@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const fr: SupportDict = {
+  kinds: {
+    question: 'Une question', account: 'Mon compte ou la connexion', bug: 'Quelque chose ne fonctionne pas',
+    appeal: 'Réexamen d’une suspension', data_access: 'Je veux une copie de mes données', data_erasure: 'Je veux supprimer mes données',
+    legal: 'Droit d’auteur ou autre question juridique',
+  },
+  status: { new: 'Reçue', open: 'En cours', waiting_user: 'Nous avons répondu', resolved: 'Résolue', closed: 'Fermée' },
+  card: {
+    title: 'Aide',
+    intro: 'Une question ou quelque chose ne fonctionne pas ? Écrivez-nous : nous répondons par e-mail et vous le voyez aussi ici.',
+    write: 'Écrire à l’équipe', mine: 'Vos demandes', ticket: n => `Demande n° ${n}`, you: 'Vous', team: 'Équipe Mycen',
+    replyLabel: 'Votre réponse', send: 'Envoyer', sending: 'Envoi…', replied: 'C’est fait, nous l’avons ajouté à la conversation.',
+    closed: 'Cette demande est fermée. Si vous avez besoin d’autre chose, écrivez-en une nouvelle.',
+    loadFailed: 'Impossible de charger vos demandes.', replyFailed: 'L’envoi a échoué. Réessayez dans un moment.',
+  },
+  sheet: {
+    title: 'Écrire à l’équipe', appealTitle: 'Demander un réexamen', kindLabel: 'De quoi s’agit-il ?',
+    bodyLabel: 'Racontez-nous ce qui se passe', bodyHint: 'Entre 10 et 4000 caractères. N’indiquez jamais de mot de passe ni de code.',
+    appealHint: 'Expliquez-nous pourquoi votre profil n’enfreint pas les règles selon vous. Une personne de l’équipe l’examinera.',
+    replyTo: email => `Nous répondrons à ${email}.`, send: 'Envoyer', sending: 'Envoi…',
+    sent: n => `Nous avons reçu votre demande n° ${n}. Nous répondrons par e-mail et vous la verrez dans Réglages → Aide.`,
+    close: 'Fermer', done: 'Terminé',
+    errors: {
+      invalid: 'Écrivez au moins 10 caractères.',
+      rate_limited: 'Vous avez déjà envoyé plusieurs demandes aujourd’hui. Réessayez demain ou écrivez à team@mycen.id.',
+      no_email: 'Votre compte n’a pas d’e-mail pour vous répondre. Écrivez à team@mycen.id.',
+      failed: 'L’envoi a échoué. Réessayez dans un moment.',
+    },
+  },
+  appeal: 'Demander un réexamen',
+  form: {
+    title: 'Écrivez-nous',
+    intro: 'Si vous pouvez vous connecter à votre compte, écrivez-nous depuis Réglages → Aide : nous saurons ainsi que c’est vous. Si vous ne pouvez pas vous connecter (par exemple, vous avez perdu le téléphone de la validation en deux étapes), utilisez ce formulaire.',
+    emailLabel: 'Votre e-mail', emailHint: 'Celui de votre compte, si vous en avez un. Nous répondrons à cette adresse.',
+    trap: 'Ne remplissez pas ce champ',
+    sent: 'C’est fait. Si l’e-mail est correct, nous y répondrons. Nous ne vous demanderons jamais votre mot de passe.',
+    errors: {
+      invalid: 'Vérifiez l’e-mail et écrivez au moins 10 caractères.',
+      rate_limited: 'Nous avons déjà reçu plusieurs demandes d’ici aujourd’hui. Réessayez demain ou écrivez à team@mycen.id.',
+      failed: 'L’envoi a échoué. Réessayez dans un moment ou écrivez à team@mycen.id.',
+    },
+  },
+  admin: {
+    intro: 'Demandes reçues depuis l’app (Réglages → Aide), depuis /soporte et demandes de réexamen. Vos réponses arrivent à la personne par e-mail et dans l’app.',
+    filters: { open: 'Ouvertes', mine: 'Les miennes', overdue: 'En retard', waiting: 'En attente de la personne', resolved: 'Résolues', all: 'Toutes' },
+    find: 'Rechercher',
+    search: 'Rechercher par numéro, e-mail ou nom d’utilisateur', empty: 'Aucune demande ici.', more: 'Voir plus', loading: 'Chargement…',
+    loadFailed: 'Impossible de charger les demandes.', saveFailed: 'Impossible d’enregistrer. Réessayez.', back: 'Retour à la liste',
+    overdue: 'En retard', due: when => `Échéance ${when}`, urgent: 'Urgent',
+    verified: 'Vérifiée : envoyée depuis la session du compte.',
+    unverified: 'Non vérifiée : envoyée par le formulaire public. Ne modifiez rien sur le compte sans vérifier qu’il s’agit bien de la personne.',
+    matched: 'Il existe un compte avec cet e-mail (rien ne prouve qu’il s’agit de la personne).',
+    noAccount: 'Aucun compte lié.', openPerson: 'Voir dans Personnes', account: 'Compte',
+    emailConfirmed: 'E-mail confirmé', emailNotConfirmed: 'E-mail non confirmé', suspended: 'A un Space suspendu',
+    tickets: n => (n === 1 ? '1 demande' : `${n} demandes`), appealOf: handle => `Réexamen du Space /${handle}`,
+    reason: r => `Motif de la suspension : ${r}`, context: 'Depuis', statusLabel: 'Statut', priorityLabel: 'Priorité',
+    priority: { normal: 'Normale', urgent: 'Urgente' }, assignee: 'Responsable', unassigned: 'Non attribuée', takeIt: 'La prendre',
+    authors: { user: 'Personne', team: 'Équipe', note: 'Note interne' },
+    mail: { pending: 'Envoi de l’e-mail…', sent: 'E-mail envoyé', failed: 'L’e-mail n’a pas pu être envoyé' }, retry: 'Réessayer',
+    replyLabel: 'Réponse', replyHint: (email, lang) => `Elle arrive à ${email} par e-mail et dans l’app. Écrivez en ${lang}.`,
+    sendReply: 'Envoyer la réponse', sendResolve: 'Envoyer et marquer comme résolue', noteLabel: 'Note interne',
+    noteHint: 'Seule l’équipe la voit.', addNote: 'Enregistrer la note', count: n => (n === 1 ? '1 message' : `${n} messages`),
+  },
+}
+export default fr

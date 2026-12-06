@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { MfaSettingsCard } from '@/modules/auth/components/Mfa'
+import { SupportCard } from '@/modules/support/components/SupportCard'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, ChevronRight, Download, FileSpreadsheet, LogOut, Plus, Settings2, Trash2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -230,6 +231,10 @@ export function LifeSettingsPage() {
 
         <LifeCard>
           <MfaSettingsCard titleStyle={{ ...label, margin: 0 }} />
+        </LifeCard>
+
+        <LifeCard>
+          <SupportCard area="life" titleStyle={{ ...label, margin: 0 }} />
         </LifeCard>
 
         <LifeCard>

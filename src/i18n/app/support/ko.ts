@@ -1,0 +1,67 @@
+import type { SupportDict } from './es'
+
+const ko: SupportDict = {
+  kinds: {
+    question: '질문', account: '계정 또는 로그인', bug: '작동하지 않는 기능',
+    appeal: '정지 재검토', data_access: '내 데이터 사본을 받고 싶어요', data_erasure: '내 데이터를 삭제하고 싶어요',
+    legal: '저작권 또는 기타 법적 문제',
+  },
+  status: { new: '접수됨', open: '검토 중', waiting_user: '답변 완료', resolved: '해결됨', closed: '종료됨' },
+  card: {
+    title: '도움말',
+    intro: '궁금한 점이 있거나 문제가 있나요? 문의해 주세요. 메일로 답변드리며 여기에서도 볼 수 있어요.',
+    write: '팀에 문의하기', mine: '내 문의', ticket: n => `문의 #${n}`, you: '나', team: 'Mycen 팀',
+    replyLabel: '내 답장', send: '보내기', sending: '보내는 중…', replied: '대화에 추가했어요.',
+    closed: '이 문의는 종료되었어요. 다른 도움이 필요하면 새로 문의해 주세요.',
+    loadFailed: '문의를 불러오지 못했어요.', replyFailed: '보내지 못했어요. 잠시 후 다시 시도해 주세요.',
+  },
+  sheet: {
+    title: '팀에 문의하기', appealTitle: '재검토 요청', kindLabel: '어떤 내용인가요?',
+    bodyLabel: '무슨 일인지 알려 주세요', bodyHint: '10~4000자. 비밀번호나 인증 코드는 절대 적지 마세요.',
+    appealHint: '프로필이 규칙을 어기지 않았다고 생각하는 이유를 알려 주세요. 팀원이 직접 검토해요.',
+    replyTo: email => `${email}(으)로 답변드릴게요.`, send: '보내기', sending: '보내는 중…',
+    sent: n => `문의 #${n}을(를) 받았어요. 메일로 답변드리며 설정 → 도움말에서도 볼 수 있어요.`,
+    close: '닫기', done: '완료',
+    errors: {
+      invalid: '10자 이상 적어 주세요.',
+      rate_limited: '오늘 이미 여러 번 문의하셨어요. 내일 다시 시도하거나 team@mycen.id로 메일을 보내 주세요.',
+      no_email: '계정에 답변받을 이메일이 없어요. team@mycen.id로 메일을 보내 주세요.',
+      failed: '보내지 못했어요. 잠시 후 다시 시도해 주세요.',
+    },
+  },
+  appeal: '재검토 요청',
+  form: {
+    title: '문의하기',
+    intro: '계정에 로그인할 수 있다면 설정 → 도움말에서 문의해 주세요. 본인임을 확인할 수 있어요. 로그인할 수 없다면(예: 2단계 인증용 휴대폰을 잃어버린 경우) 이 양식을 사용하세요.',
+    emailLabel: '이메일', emailHint: '계정이 있다면 계정 이메일을 적어 주세요. 그 주소로 답변드려요.',
+    trap: '이 칸은 비워 두세요',
+    sent: '보냈어요. 이메일이 정확하다면 그 주소로 답변드릴게요. 비밀번호는 절대 묻지 않아요.',
+    errors: {
+      invalid: '이메일을 확인하고 10자 이상 적어 주세요.',
+      rate_limited: '오늘 이곳에서 이미 여러 건의 문의를 받았어요. 내일 다시 시도하거나 team@mycen.id로 메일을 보내 주세요.',
+      failed: '보내지 못했어요. 잠시 후 다시 시도하거나 team@mycen.id로 메일을 보내 주세요.',
+    },
+  },
+  admin: {
+    intro: '앱(설정 → 도움말)과 /soporte에서 온 문의, 재검토 요청이에요. 답변은 메일과 앱으로 전달돼요.',
+    filters: { open: '진행 중', mine: '내 담당', overdue: '기한 지남', waiting: '상대 답변 대기', resolved: '해결됨', all: '전체' },
+    find: '검색',
+    search: '번호, 이메일 또는 사용자 이름으로 검색', empty: '문의가 없어요.', more: '더 보기', loading: '불러오는 중…',
+    loadFailed: '문의를 불러오지 못했어요.', saveFailed: '저장하지 못했어요. 다시 시도해 주세요.', back: '목록으로 돌아가기',
+    overdue: '기한 지남', due: when => `기한 ${when}`, urgent: '긴급',
+    verified: '확인됨: 계정 로그인 상태에서 보냈어요.',
+    unverified: '확인 안 됨: 공개 양식으로 보냈어요. 본인임을 확인하기 전에는 계정을 변경하지 마세요.',
+    matched: '이 이메일을 쓰는 계정이 있어요(본인인지는 확인되지 않았어요).',
+    noAccount: '연결된 계정 없음.', openPerson: '사용자에서 보기', account: '계정',
+    emailConfirmed: '이메일 인증됨', emailNotConfirmed: '이메일 미인증', suspended: '정지된 Space가 있어요',
+    tickets: n => `문의 ${n}건`, appealOf: handle => `Space /${handle} 재검토`,
+    reason: r => `정지 사유: ${r}`, context: '보낸 곳', statusLabel: '상태', priorityLabel: '우선순위',
+    priority: { normal: '보통', urgent: '긴급' }, assignee: '담당자', unassigned: '담당자 없음', takeIt: '내가 맡기',
+    authors: { user: '사용자', team: '팀', note: '내부 메모' },
+    mail: { pending: '메일 보내는 중…', sent: '메일 보냄', failed: '메일을 보내지 못했어요' }, retry: '다시 시도',
+    replyLabel: '답변', replyHint: (email, lang) => `${email}(으)로 메일이 가고 앱에도 표시돼요. ${lang}(으)로 작성하세요.`,
+    sendReply: '답변 보내기', sendResolve: '보내고 해결됨으로 표시', noteLabel: '내부 메모',
+    noteHint: '팀만 볼 수 있어요.', addNote: '메모 저장', count: n => `메시지 ${n}개`,
+  },
+}
+export default ko
