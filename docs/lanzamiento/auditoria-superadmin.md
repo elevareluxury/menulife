@@ -226,7 +226,7 @@ más comunes. *Diseño:* acciones `resend_confirmation` y `send_recovery` de la 
 el endpoint estándar de reenvío; verificar en la implementación que el CAPTCHA no lo bloquee). Bitácora
 `auth_email_sent {type}`. Límite: 3 por cuenta y hora.
 
-**P1-3. Exportar los datos de quien no puede entrar.** *Por qué:* GDPR art. 15/20 cuando la persona perdió el acceso.
+**P1-3. Exportar los datos de quien no puede entrar.** ✅ *Hecho (20261217000001).* *Por qué:* GDPR art. 15/20 cuando la persona perdió el acceso.
 *Diseño:* acción `export_account` en `admin-support` que arma el mismo JSON que "Descargar mis datos" (con `readAll`) y
 lo deja en un bucket privado `mycen-exports` con link firmado de 7 días que se manda **al email de la cuenta** (nunca al
 que escribió desde otro mail). El diario privado entra (es dato personal de la persona) pero el equipo no lo ve: el
@@ -237,7 +237,7 @@ archivo no se abre en el panel. Bitácora `account_exported`; se borra solo a lo
 el panel elige el idioma de la persona y deja editar antes de mandar. Notas: `support_account_notes (user_id, body ≤ 2000,
 author, created_at)` con `admin_add_account_note` / listado en la ficha (bitácora `account_note_added`).
 
-**P1-5. Denuncias que cumplan "notice and action" (DSA art. 16) y derechos de autor.** *Por qué:* el aviso tiene que
+**P1-5. Denuncias que cumplan "notice and action" (DSA art. 16) y derechos de autor.** ✅ *Hecho (20261217000001).* *Por qué:* el aviso tiene que
 poder incluir explicación, link exacto, nombre y email del denunciante (salvo abuso infantil) y una declaración de buena
 fe; si deja email hay que avisarle la decisión (art. 16.5). DMCA exige firma y declaración bajo pena de perjurio y
 contranotificación. *Diseño:* `report_profile` acepta `p_contact_email` opcional y motivos `copyright` y `privacy`
@@ -245,7 +245,7 @@ contranotificación. *Diseño:* `report_profile` acepta `p_contact_email` opcion
 obligatorios: obra, link, titular, declaración). Al resolver una denuncia con email, la Edge Function manda el
 resultado (plantilla en 12 idiomas). Contranotificación = apelación con kind `copyright_counter`.
 
-**P1-6. Pedidos de autoridades y retención "por pedido legal".** *Por qué:* `mycen_legal_holds.reason` ya admite
+**P1-6. Pedidos de autoridades y retención "por pedido legal".** ✅ *Hecho (20261217000001).* *Por qué:* `mycen_legal_holds.reason` ya admite
 `legal_request` pero no hay RPC ni registro. Policía, juzgados y autoridades de datos piden información o conservación;
 hay que registrar qué se pidió, qué se entregó y cuándo. *Diseño:* tabla `legal_requests` (autoridad, país, tipo
 preservación|datos|retiro, referencia, recibido, plazo, estado, cuentas afectadas, qué se entregó, notas) +
@@ -269,7 +269,7 @@ la persona sigue entrando, mandando denuncias, mensajes y usando la app (bots, s
 en `admin-support` con la API de administración (`ban_duration`), motivo por regla, bitácora `account_banned`; se ve en
 la ficha (`banned_until`).
 
-**P1-10. Cambiar o liberar un username.** *Por qué:* marcas y suplantación. *Diseño:* `admin_rename_username(p_profile_id,
+**P1-10. Cambiar o liberar un username.** ✅ *Hecho (20261217000001).* *Por qué:* marcas y suplantación. *Diseño:* `admin_rename_username(p_profile_id,
 p_new, p_ticket_id)` reutilizando `mycen_validate_username` y la historia de usernames; bitácora `username_changed`.
 
 ### P2 — más adelante

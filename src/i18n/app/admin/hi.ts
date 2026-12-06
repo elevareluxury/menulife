@@ -5,6 +5,7 @@ const hi: AdminDict = {
   nav: {
     reservations: "आरक्षित नाम",
     support: "सहायता",
+    legal: "कानूनी अनुरोध",
     overview: 'सारांश', requests: 'अनुरोध', reports: 'शिकायतें', verifications: 'सत्यापन', errors: 'त्रुटियाँ',
     product: 'प्रोडक्ट', businesses: 'व्यवसाय', metrics: 'मेट्रिक्स', plans: 'प्लान', system: 'सिस्टम',
     flags: 'फ़ीचर फ़्लैग', landing: 'लैंडिंग', testimonials: 'प्रशंसापत्र', tester: 'टेस्टर', status: 'स्थिति',

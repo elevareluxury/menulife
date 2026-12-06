@@ -7,7 +7,7 @@ import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_
 // admin_support_can) y la Edge Function admin-support lo hace. Sacar los dos pasos y borrar piden escribir el email de
 // la cuenta; bloquear pide confirmar. Todo queda en la Actividad del equipo con el número de la consulta.
 
-type Action = 'identity_check' | 'login_link' | 'recovery' | 'reset_mfa' | 'ban' | 'unban' | 'delete_account'
+type Action = 'identity_check' | 'login_link' | 'recovery' | 'reset_mfa' | 'ban' | 'unban' | 'delete_account' | 'export_account'
 interface SupportState {
   identity_verified_at: string | null
   identity_check_pending: boolean
@@ -64,7 +64,7 @@ export function SupportActions({ ticketId, accountEmail, version, onChanged }: {
       const mailFailed = body.mail && body.mail !== 'sent'
       setMessage(mailFailed
         ? { ok: false, text: a.reasons[body.mail!] ?? a.reasons.failed }
-        : { ok: true, text: action === 'delete_account' ? a.deleted(body.files_removed ?? 0) : body.mail === 'sent' ? a.sentMail : a.done })
+        : { ok: true, text: action === 'delete_account' ? a.deleted(body.files_removed ?? 0) : action === 'export_account' ? a.exported : body.mail === 'sent' ? a.sentMail : a.done })
       setConfirming(null); setTyped('')
       onChanged()
       return
@@ -74,10 +74,11 @@ export function SupportActions({ ticketId, accountEmail, version, onChanged }: {
   }
 
   const needsEmail = confirming === 'reset_mfa' || confirming === 'delete_account'
-  const warning = confirming === 'delete_account' ? a.deleteWarning : confirming === 'ban' ? a.banWarning : confirming === 'reset_mfa' ? a.mfaWarning : null
+  const warning = confirming === 'delete_account' ? a.deleteWarning : confirming === 'ban' ? a.banWarning : confirming === 'reset_mfa' ? a.mfaWarning
+    : confirming === 'export_account' ? a.exportHint : null
   const label: Record<Action, string> = {
     identity_check: a.identityCheck, login_link: a.loginLink, recovery: a.recovery, reset_mfa: a.resetMfa,
-    ban: a.ban, unban: a.unban, delete_account: a.deleteAccount,
+    ban: a.ban, unban: a.unban, delete_account: a.deleteAccount, export_account: a.exportAccount,
   }
   const ok = (x: Action) => st.can[x] === 'ok'
   const buttons: { action: Action; danger?: boolean; confirm?: boolean }[] = [
@@ -87,6 +88,7 @@ export function SupportActions({ ticketId, accountEmail, version, onChanged }: {
     ...(ok('reset_mfa') && (acc?.mfa_factors ?? 0) > 0 ? [{ action: 'reset_mfa' as const, confirm: true }] : []),
     ...(ok('ban') && !acc?.banned ? [{ action: 'ban' as const, danger: true, confirm: true }] : []),
     ...(ok('unban') && acc?.banned ? [{ action: 'unban' as const }] : []),
+    ...(ok('export_account') ? [{ action: 'export_account' as const, confirm: true }] : []),
     ...(ok('delete_account') ? [{ action: 'delete_account' as const, danger: true, confirm: true }] : []),
   ]
   // Por qué no aparecen las acciones fuertes (sin comprobar, retención, negocio, cuenta del equipo)

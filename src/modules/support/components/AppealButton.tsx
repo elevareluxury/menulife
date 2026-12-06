@@ -20,7 +20,7 @@ export default function AppealButton({ profileId, rule, detail }: { profileId: s
         </p>
       )}
       <button type="button" className="my-secondary" onClick={() => setOpen(true)}>{t.appeal}</button>
-      <SupportSheet open={open} onClose={() => setOpen(false)} area="studio" email={email} appealProfileId={profileId} />
+      <SupportSheet open={open} onClose={() => setOpen(false)} area="studio" email={email} appealProfileId={profileId} counterNotice={rule === 'copyright'} />
     </>
   )
 }

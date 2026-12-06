@@ -5,6 +5,7 @@ const en: AdminDict = {
   nav: {
     reservations: "Reserved names",
     support: "Support",
+    legal: "Legal requests",
     overview: 'Overview', requests: 'Requests', reports: 'Reports', verifications: 'Verifications', errors: 'Errors',
     product: 'Product', businesses: 'Businesses', metrics: 'Metrics', plans: 'Plans', system: 'System',
     flags: 'Feature flags', landing: 'Landing', testimonials: 'Testimonials', tester: 'Tester', status: 'Status',

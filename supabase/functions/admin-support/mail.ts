@@ -191,3 +191,70 @@ export function buildSuspensionMail(input: { locale: unknown; handle: string; ru
     + `</div></body></html>`
   return { subject: c.subject, text, html }
 }
+
+// Diseño compartido de los mails nuevos: párrafos escapados, botón opcional (sólo https) y el pie del idioma
+function layout(lang: MailLocale, paragraphs: string[], button?: { label: string; link: string | null }) {
+  const dir = lang === 'ar' ? 'rtl' : 'ltr'
+  const btn = button?.link
+    ? `<p style="margin:20px 0"><a href="${esc(button.link)}" style="display:inline-block;background:#2A2420;color:#FBF6EF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px">${esc(button.label)}</a></p>`
+    : ''
+  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;background:#FBF6EF;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2A2420">`
+    + `<div style="max-width:560px;margin:0 auto;padding:28px 20px">`
+    + `<p style="margin:0 0 18px;font-weight:700;font-size:18px">mycen.</p>`
+    + `<div style="background:#FFFFFF;border-radius:14px;padding:18px 20px;font-size:15.5px;line-height:1.6">`
+    + paragraphs.map((p, i) => `<p style="margin:${i ? '12px' : '0'} 0 0">${esc(p)}</p>`).join('') + btn + `</div>`
+    + `<p style="margin:18px 0 0;color:#6B5F57;font-size:13px;line-height:1.5">${esc(P[lang].footer)}</p>`
+    + `</div></body></html>`
+  const text = `${paragraphs.join('\n\n')}\n\n${button?.link ? `${button.label}: ${button.link}\n\n` : ''}—\n${P[lang].footer}\n`
+  return { text, html }
+}
+
+// ─── Copia de los datos de quien no puede entrar (GDPR art. 15/20): link firmado de 7 días al email de la cuenta ───
+const X: Record<MailLocale, { subject: string; body: string; button: string; note: string }> = {
+  es: { subject: 'Tu copia de los datos de Mycen', body: 'A pedido tuyo armamos una copia de todos los datos de tu cuenta de Mycen (perfiles, módulos, mensajes, suscriptores y Life OS) en un archivo JSON.', button: 'Descargar mis datos', note: 'El link vale 7 días; después el archivo se borra. Nadie del equipo lo abre.' },
+  en: { subject: 'Your copy of your Mycen data', body: 'At your request, we put together a copy of all the data in your Mycen account (profiles, modules, messages, subscribers and Life OS) in a JSON file.', button: 'Download my data', note: 'The link is valid for 7 days; after that the file is deleted. Nobody on the team opens it.' },
+  pt: { subject: 'Sua cópia dos dados do Mycen', body: 'A seu pedido, montamos uma cópia de todos os dados da sua conta do Mycen (perfis, módulos, mensagens, inscritos e Life OS) em um arquivo JSON.', button: 'Baixar meus dados', note: 'O link vale por 7 dias; depois o arquivo é apagado. Ninguém da equipe o abre.' },
+  fr: { subject: 'Votre copie de vos données Mycen', body: 'À votre demande, nous avons préparé une copie de toutes les données de votre compte Mycen (profils, modules, messages, abonnés et Life OS) dans un fichier JSON.', button: 'Télécharger mes données', note: 'Le lien est valable 7 jours ; ensuite le fichier est supprimé. Personne de l’équipe ne l’ouvre.' },
+  de: { subject: 'Deine Kopie deiner Mycen-Daten', body: 'Auf deinen Wunsch haben wir eine Kopie aller Daten deines Mycen-Kontos (Profile, Module, Nachrichten, Abonnenten und Life OS) als JSON-Datei erstellt.', button: 'Meine Daten herunterladen', note: 'Der Link ist 7 Tage gültig; danach wird die Datei gelöscht. Niemand aus dem Team öffnet sie.' },
+  it: { subject: 'La tua copia dei dati di Mycen', body: 'Su tua richiesta abbiamo preparato una copia di tutti i dati del tuo account Mycen (profili, moduli, messaggi, iscritti e Life OS) in un file JSON.', button: 'Scarica i miei dati', note: 'Il link vale 7 giorni; poi il file viene eliminato. Nessuno del team lo apre.' },
+  zh: { subject: '你的 Mycen 数据副本', body: '应你的要求，我们已将你 Mycen 账户中的全部数据（主页、模块、消息、订阅者和 Life OS）整理成一个 JSON 文件。', button: '下载我的数据', note: '链接 7 天内有效，之后文件会被删除。团队中没有人会打开它。' },
+  ja: { subject: 'Mycen のデータのコピー', body: 'ご依頼により、Mycen アカウントのすべてのデータ（プロフィール、モジュール、メッセージ、購読者、Life OS）を JSON ファイルにまとめました。', button: 'データをダウンロード', note: 'リンクの有効期限は 7 日間で、その後ファイルは削除されます。チームの誰も開きません。' },
+  ko: { subject: 'Mycen 데이터 사본', body: '요청하신 대로 Mycen 계정의 모든 데이터(프로필, 모듈, 메시지, 구독자, Life OS)를 JSON 파일로 준비했습니다.', button: '내 데이터 다운로드', note: '링크는 7일 동안 유효하며, 그 후 파일은 삭제됩니다. 팀의 누구도 파일을 열지 않습니다.' },
+  hi: { subject: 'आपके Mycen डेटा की कॉपी', body: 'आपके अनुरोध पर हमने आपके Mycen खाते का सारा डेटा (प्रोफ़ाइल, मॉड्यूल, संदेश, सब्सक्राइबर और Life OS) एक JSON फ़ाइल में तैयार किया है।', button: 'मेरा डेटा डाउनलोड करें', note: 'लिंक 7 दिन तक मान्य है; उसके बाद फ़ाइल मिटा दी जाती है। टीम में कोई इसे नहीं खोलता।' },
+  ar: { subject: 'نسختك من بياناتك على Mycen', body: 'بناءً على طلبك، جهّزنا نسخة من كل بيانات حسابك على Mycen (الملفات الشخصية والوحدات والرسائل والمشتركين وLife OS) في ملف JSON.', button: 'تنزيل بياناتي', note: 'الرابط صالح لمدة 7 أيام، وبعدها يُحذف الملف. لا يفتحه أحد من الفريق.' },
+  ru: { subject: 'Копия ваших данных Mycen', body: 'По вашей просьбе мы подготовили копию всех данных вашего аккаунта Mycen (профили, модули, сообщения, подписчики и Life OS) в файле JSON.', button: 'Скачать мои данные', note: 'Ссылка действует 7 дней, после этого файл удаляется. Никто из команды его не открывает.' },
+}
+
+export function buildExportMail(input: { locale: unknown; link: string; number?: number }) {
+  const lang = mailLocale(input.locale)
+  const c = X[lang]
+  const ref = input.number ? ` [Mycen #${Math.trunc(input.number)}]` : ''
+  const { text, html } = layout(lang, [c.body, c.note], { label: c.button, link: safeMailLink(input.link) })
+  return { subject: `${c.subject}${ref}`, text, html }
+}
+
+// ─── Resultado de una denuncia (DSA art. 16.5): a quien dejó su email al denunciar ───
+export type ReportOutcome = 'actioned' | 'dismissed'
+const R: Record<MailLocale, { subject: string; intro: (handle: string) => string; actioned: string; dismissed: string; appeal: string }> = {
+  es: { subject: 'Revisamos tu denuncia', intro: h => `Gracias por avisarnos sobre mycen.id/${h}. Una persona del equipo de Mycen revisó tu denuncia.`, actioned: 'Encontramos que incumple nuestras reglas y tomamos medidas: el perfil ya no se puede ver.', dismissed: 'No encontramos que incumpla nuestras reglas de contenido, así que el perfil sigue visible.', appeal: 'Si no estás de acuerdo, respondé este mail contando por qué y lo volvemos a mirar.' },
+  en: { subject: 'We reviewed your report', intro: h => `Thanks for telling us about mycen.id/${h}. A person on the Mycen team reviewed your report.`, actioned: 'We found that it breaks our rules and took action: the profile can no longer be viewed.', dismissed: 'We didn’t find that it breaks our content rules, so the profile remains visible.', appeal: 'If you disagree, reply to this email explaining why and we’ll take another look.' },
+  pt: { subject: 'Analisamos sua denúncia', intro: h => `Obrigado por nos avisar sobre mycen.id/${h}. Uma pessoa da equipe do Mycen analisou sua denúncia.`, actioned: 'Constatamos que viola nossas regras e tomamos medidas: o perfil não pode mais ser visto.', dismissed: 'Não constatamos que viole nossas regras de conteúdo, então o perfil continua visível.', appeal: 'Se não concordar, responda este e-mail explicando o motivo e vamos analisar de novo.' },
+  fr: { subject: 'Nous avons examiné votre signalement', intro: h => `Merci de nous avoir signalé mycen.id/${h}. Une personne de l’équipe Mycen a examiné votre signalement.`, actioned: 'Nous avons constaté qu’il enfreint nos règles et avons agi : le profil n’est plus visible.', dismissed: 'Nous n’avons pas constaté qu’il enfreint nos règles de contenu ; le profil reste donc visible.', appeal: 'Si vous n’êtes pas d’accord, répondez à cet e-mail en expliquant pourquoi et nous l’examinerons à nouveau.' },
+  de: { subject: 'Wir haben deine Meldung geprüft', intro: h => `Danke für deinen Hinweis zu mycen.id/${h}. Eine Person aus dem Mycen-Team hat deine Meldung geprüft.`, actioned: 'Wir haben festgestellt, dass es gegen unsere Regeln verstößt, und Maßnahmen ergriffen: Das Profil ist nicht mehr sichtbar.', dismissed: 'Wir haben keinen Verstoß gegen unsere Inhaltsregeln festgestellt, daher bleibt das Profil sichtbar.', appeal: 'Wenn du nicht einverstanden bist, antworte auf diese E-Mail und erkläre warum – wir sehen es uns noch einmal an.' },
+  it: { subject: 'Abbiamo esaminato la tua segnalazione', intro: h => `Grazie per averci segnalato mycen.id/${h}. Una persona del team di Mycen ha esaminato la tua segnalazione.`, actioned: 'Abbiamo rilevato che viola le nostre regole e siamo intervenuti: il profilo non è più visibile.', dismissed: 'Non abbiamo rilevato violazioni delle nostre regole sui contenuti, quindi il profilo resta visibile.', appeal: 'Se non sei d’accordo, rispondi a questa email spiegando il motivo e lo esamineremo di nuovo.' },
+  zh: { subject: '我们已审核你的举报', intro: h => `感谢你告诉我们 mycen.id/${h} 的情况。Mycen 团队的工作人员已审核了你的举报。`, actioned: '我们发现它违反了我们的规则并已采取措施：该主页已无法查看。', dismissed: '我们没有发现它违反我们的内容规则，因此该主页仍然可见。', appeal: '如果你不同意，请回复此邮件说明理由，我们会再次审核。' },
+  ja: { subject: '通報を確認しました', intro: h => `mycen.id/${h} についてお知らせいただきありがとうございます。Mycen チームの担当者が通報を確認しました。`, actioned: 'ルール違反が確認されたため対応しました。このプロフィールは表示されなくなりました。', dismissed: 'コンテンツのルールに違反しているとは確認できなかったため、プロフィールは引き続き表示されます。', appeal: 'ご納得いただけない場合は、このメールに理由をご返信ください。もう一度確認します。' },
+  ko: { subject: '신고를 검토했습니다', intro: h => `mycen.id/${h}에 대해 알려 주셔서 감사합니다. Mycen 팀 담당자가 신고를 검토했습니다.`, actioned: '규칙 위반이 확인되어 조치했습니다. 이 프로필은 더 이상 볼 수 없습니다.', dismissed: '콘텐츠 규칙 위반을 확인하지 못해 프로필은 계속 표시됩니다.', appeal: '동의하지 않으시면 이 메일에 이유를 적어 회신해 주세요. 다시 검토하겠습니다.' },
+  hi: { subject: 'हमने आपकी रिपोर्ट की समीक्षा की', intro: h => `mycen.id/${h} के बारे में बताने के लिए धन्यवाद। Mycen टीम के एक व्यक्ति ने आपकी रिपोर्ट की समीक्षा की।`, actioned: 'हमने पाया कि यह हमारे नियमों का उल्लंघन करता है और कार्रवाई की: प्रोफ़ाइल अब नहीं दिखती।', dismissed: 'हमें यह हमारे कंटेंट नियमों का उल्लंघन करता नहीं मिला, इसलिए प्रोफ़ाइल दिखती रहेगी।', appeal: 'अगर आप सहमत नहीं हैं, तो इस ईमेल का जवाब देकर कारण बताएँ, हम फिर से देखेंगे।' },
+  ar: { subject: 'راجعنا بلاغك', intro: h => `شكرًا لإبلاغنا عن mycen.id/${h}. راجع أحد أعضاء فريق Mycen بلاغك.`, actioned: 'وجدنا أنه يخالف قواعدنا واتخذنا إجراءً: لم يعد بالإمكان عرض الملف الشخصي.', dismissed: 'لم نجد أنه يخالف قواعد المحتوى لدينا، لذلك يبقى الملف الشخصي ظاهرًا.', appeal: 'إذا كنت لا توافق، فرد على هذه الرسالة موضحًا السبب وسنراجعه مرة أخرى.' },
+  ru: { subject: 'Мы рассмотрели вашу жалобу', intro: h => `Спасибо, что сообщили нам о mycen.id/${h}. Сотрудник команды Mycen рассмотрел вашу жалобу.`, actioned: 'Мы установили, что профиль нарушает наши правила, и приняли меры: он больше не виден.', dismissed: 'Мы не обнаружили нарушения наших правил о контенте, поэтому профиль остаётся видимым.', appeal: 'Если вы не согласны, ответьте на это письмо и объясните почему — мы посмотрим ещё раз.' },
+}
+
+export function buildReportOutcomeMail(input: { locale: unknown; handle: string; outcome: unknown }) {
+  const lang = mailLocale(input.locale)
+  const c = R[lang]
+  const handle = String(input.handle ?? '').replace(/[^\p{L}\p{N}/_.-]/gu, '').slice(0, 80)
+  const outcome: ReportOutcome = input.outcome === 'actioned' ? 'actioned' : 'dismissed'
+  const { text, html } = layout(lang, [c.intro(handle), c[outcome], c.appeal])
+  return { subject: c.subject, text, html }
+}

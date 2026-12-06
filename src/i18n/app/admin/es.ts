@@ -14,6 +14,7 @@ const es = {
   nav: {
     reservations: "Nombres reservados",
     support: "Soporte",
+    legal: "Pedidos legales",
     overview: 'Resumen',
     requests: 'Solicitudes',
     reports: 'Denuncias',

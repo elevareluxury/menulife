@@ -5,6 +5,7 @@ const ar: AdminDict = {
   nav: {
     reservations: "الأسماء المحجوزة",
     support: "الدعم",
+    legal: "الطلبات القانونية",
     overview: 'نظرة عامة', requests: 'الطلبات', reports: 'البلاغات', verifications: 'التوثيق', errors: 'الأخطاء',
     product: 'المنتج', businesses: 'الأنشطة التجارية', metrics: 'المقاييس', plans: 'الخطط', system: 'النظام',
     flags: 'مفاتيح الميزات', landing: 'الصفحة الرئيسية', testimonials: 'آراء المستخدمين', tester: 'الاختبار', status: 'الحالة',

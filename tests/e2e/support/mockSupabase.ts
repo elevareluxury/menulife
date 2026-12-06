@@ -689,8 +689,12 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       return { status: 'ok', results: results() }
     }
     case 'report_profile': {
-      const reasons = ['spam', 'scam', 'impersonation', 'hate', 'violence', 'sexual', 'illegal', 'other']
+      // Como la base (20261217000001): derechos de autor exige nombre, email, declaración y detalle
+      const reasons = ['spam', 'scam', 'impersonation', 'hate', 'violence', 'sexual', 'illegal', 'copyright', 'privacy', 'other']
       if (!reasons.includes(String(args.p_reason))) return 'invalid'
+      const email = args.p_contact_email ? String(args.p_contact_email).trim().toLowerCase() : null
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return 'invalid'
+      if (args.p_reason === 'copyright' && (!email || !args.p_contact_name || !args.p_good_faith || String(args.p_details ?? '').trim().length < 20)) return 'invalid'
       const { p } = findSpace(state, String(args.p_username ?? ''))
       if (!p || p.status !== 'published' || p.visibility === 'private' || spaceSuspended(state, p)) return 'not_found'
       if (isOwner) return 'own_profile'
@@ -700,6 +704,8 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         id: `rep-${Math.random().toString(36).slice(2, 8)}`, profile_id: p.id, content_object_id: null,
         reason: args.p_reason, details: args.p_details ?? null, reporter_hash: 'mock-visitor', status: 'open',
         resolution_note: null, resolved_at: null, created_at: new Date().toISOString(),
+        contact_email: email, contact_name: args.p_contact_name ?? null, good_faith: !!args.p_good_faith,
+        report_locale: args.p_locale ?? null, outcome_notified_at: null,
       })
       return 'ok'
     }
@@ -775,7 +781,69 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
     case 'admin_get_legal_hold': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
       const h = (state.tables.mycen_legal_holds ?? []).find(x => x.user_id === args.p_user_id)
-      return h ? { reason: h.reason, created_at: h.created_at, report_id: h.report_id } : null
+      const req = (state.tables.legal_requests ?? []).find(x => x.id === h?.request_id)
+      return h ? { reason: h.reason, created_at: h.created_at, report_id: h.report_id, request_id: h.request_id ?? null,
+        external_ref: h.external_ref ?? null, request_number: req?.number ?? null } : null
+    }
+    // ── Pedidos legales, retención por pedido, avisos a quien denunció y cambiar username (20261217000001) ──
+    case 'admin_save_legal_request': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const d = (args.p ?? {}) as Record<string, unknown>
+      const authority = String(d.authority ?? '').trim()
+      const kinds = ['preservation', 'data', 'removal', 'emergency', 'other']
+      if (authority.length < 2 || !kinds.includes(String(d.kind))) throw Object.assign(new Error('INVALID'), { code: '22023' })
+      const list = (state.tables.legal_requests ??= [])
+      const status = String(d.status ?? 'open')
+      const now = new Date().toISOString()
+      const fields = { authority, country: d.country || null, kind: d.kind, reference: d.reference || null,
+        received_at: d.received_at || now.slice(0, 10), due_at: d.due_at || null, status,
+        user_ids: Array.isArray(d.user_ids) ? d.user_ids : [], delivered: d.delivered || null, notes: d.notes || null,
+        updated_at: now, closed_at: status === 'open' ? null : now }
+      let row = args.p_id ? list.find(x => x.id === args.p_id) : undefined
+      if (row) Object.assign(row, fields)
+      else { row = { id: `lr-${list.length + 1}`, number: list.length + 1, created_at: now, ...fields }; list.push(row) }
+      audit(state, args.p_id ? 'legal_request_updated' : 'legal_request_created', 'legal_requests', String(row.id), { number: row.number })
+      return { id: row.id, number: row.number }
+    }
+    case 'admin_list_legal_requests': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const f = String(args.p_status ?? 'open')
+      return (state.tables.legal_requests ?? []).filter(r => f === 'all' || (f === 'open') === (r.status === 'open'))
+        .sort((a, b) => Number(b.number) - Number(a.number)).map(r => ({
+          ...r, accounts: (r.user_ids as string[]).map(id => ({ user_id: id, email: id === OWNER_ID ? 'ana@example.com' : null,
+            handle: null, held: (state.tables.mycen_legal_holds ?? []).some(h => h.user_id === id) })),
+        }))
+    }
+    case 'admin_set_legal_hold': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const holds = (state.tables.mycen_legal_holds ??= [])
+      if (!holds.some(h => h.user_id === args.p_user_id)) {
+        holds.push({ user_id: args.p_user_id, reason: 'legal_request', request_id: args.p_request_id, created_at: new Date().toISOString() })
+      }
+      audit(state, 'legal_hold_set', 'auth.users', String(args.p_user_id), {})
+      return { held: true }
+    }
+    case 'admin_set_hold_reference': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const h = (state.tables.mycen_legal_holds ?? []).find(x => x.user_id === args.p_user_id)
+      if (!h) throw new Error('NOT_FOUND')
+      h.external_ref = String(args.p_ref ?? '').trim() || null
+      audit(state, 'legal_hold_reference', 'auth.users', String(args.p_user_id), {})
+      return null
+    }
+    case 'admin_rename_username': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const p = state.tables.profiles.find(x => x.id === args.p_profile_id)
+      if (!p) return { ok: false, reason: 'not_found' }
+      const next = String(args.p_new ?? '').trim().toLowerCase()
+      if (!p.username) return { ok: false, reason: 'no_username' }
+      if (next === p.username) return { ok: false, reason: 'same' }
+      if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(next) || next.includes('--')) return { ok: false, reason: 'invalid' }
+      if (state.tables.profiles.some(x => x.username === next)) return { ok: false, reason: 'taken' }
+      const old = p.username
+      p.username = next
+      audit(state, 'username_changed', 'profiles', String(p.id), { old, new: next, released: !!args.p_release_old })
+      return { ok: true, old, new: next }
     }
     case 'admin_release_legal_hold': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
@@ -1077,7 +1145,7 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         can: {
           identity_check: t.verified ? 'already_verified' : acc ? 'ok' : 'no_account',
           login_link: acc ? 'ok' : 'no_account', recovery: acc ? 'ok' : 'no_account',
-          reset_mfa: strong, ban: strong, unban: strong, delete_account: strong,
+          reset_mfa: strong, ban: strong, unban: strong, delete_account: strong, export_account: strong,
         },
       }
     }

@@ -38,8 +38,9 @@ mensajes o links. Se revisa una vez por año junto con el SGSI (`sgsi/06-operaci
 - Qué poner: el link del perfil o del proyecto (`mycen.id/...`), la fecha y la hora en que se vio, el id de la cuenta
   (lo da Personas) y qué se hizo (suspensión y retención). **No adjuntar el material**: la autoridad lo pide con una
   orden y Mycen lo entrega desde la retención.
-- Anotar en un registro interno (fuera del repo, con acceso restringido) el número de denuncia que da cada organismo,
-  la fecha y quién la hizo.
+- Anotar el número de denuncia que da cada organismo en Personas → la cuenta → retención → "Número de la denuncia
+  externa" (`admin_set_hold_reference`, queda en la Actividad con la fecha y quién). Si después llega un pedido de la
+  autoridad, cargarlo en Super-admin → Pedidos legales.
 
 ## 3. Conservar la evidencia
 

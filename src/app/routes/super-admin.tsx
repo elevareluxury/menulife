@@ -18,6 +18,7 @@ import { ProductTab }        from '@/modules/super-admin/pages/ProductTab'
 import { VerificationsTab }  from '@/modules/super-admin/pages/VerificationsTab'
 import { HomeTab }           from '@/modules/super-admin/pages/HomeTab'
 import { PeopleTab }         from '@/modules/super-admin/pages/PeopleTab'
+import { LegalTab }          from '@/modules/super-admin/pages/LegalTab'
 import { ActivityTab }       from '@/modules/super-admin/pages/ActivityTab'
 import { EstadoTab }         from '@/modules/super-admin/pages/EstadoTab'
 import { CrecimientoTab }    from '@/modules/super-admin/pages/CrecimientoTab'
@@ -56,6 +57,7 @@ export function SuperAdminPage() {
         <Route index                    element={<HomeTab />} />
         <Route path="soporte"           element={<SupportTab />} />
         <Route path="personas"          element={<PeopleTab />} />
+        <Route path="legal"             element={<LegalTab />} />
         <Route path="actividad"         element={<ActivityTab />} />
         <Route path="estado"            element={<EstadoTab />} />
         <Route path="crecimiento"       element={<CrecimientoTab />} />
