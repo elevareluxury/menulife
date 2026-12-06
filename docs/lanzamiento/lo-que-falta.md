@@ -337,7 +337,7 @@ Palabras que aparecen mucho:
   - Pasos: decidilo y contáselo a Claude.
   - Detalle: [`00-plan.md`](00-plan.md) sección 4, "Pendientes"
 
-- [ ] **Prueba final en producción (el día de salida)**
+- [x] **Prueba final en producción (el día de salida)** — hecha el 06/12/2026 (todo bien; Apple postergado: no hay cuenta de Apple Developer)
   - Pasos: con el celular, en ventana privada: landing en tu idioma, en English y en árabe → "Elegí tu nombre" →
     registro → mail → onboarding → "Publicar perfil" → abrirlo desde otro celular y compartirlo por WhatsApp → en Studio
     un link, una foto y un video → en Life OS una tarea, un hábito y un gasto → salir, entrar con Google, "¿Olvidaste tu
@@ -469,7 +469,7 @@ Va después de la prueba final de la web: la app se construye desde la versión 
     `https://mycen.id/.well-known/assetlinks.json` tu huella.
   - Detalle: [`../app/README.md`](../app/README.md) paso 2
 
-- [ ] **Entrar con Apple**
+- [ ] **Entrar con Apple** — postergado (06/12/2026): falta la cuenta de Apple Developer; la web sale sin Apple
   - Qué es: Apple lo exige si la app ofrece Google; sin Apple, el iPhone sólo muestra email.
   - Pasos: Apple Developer → Certificates, IDs & Profiles → Identifiers → `id.mycen.app`: prender **Sign in with Apple**
     y **Associated Domains**. Crear un **Services ID** (ej. `id.mycen.web`) con dominio `<tu-proyecto>.supabase.co` y
