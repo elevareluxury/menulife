@@ -2,6 +2,7 @@
 -- MYCEN · Limpiar perfiles de prueba antes del lanzamiento
 -- =============================================================================
 -- Cómo usarlo (Supabase → SQL Editor):
+--   (valenlife es un perfil real y es el que usa Super-admin → Estado para comprobar las páginas: no tocarlo.)
 --   1. Correr sólo el PASO 1 (consultas de lectura: no cambian nada). Revisar la lista con calma.
 --   2. Decidir, perfil por perfil: despublicar (recomendado, se puede deshacer) o borrar la cuenta entera
 --      (no se puede deshacer). Las cuentas con un negocio de Business NO se borran desde acá.
@@ -19,7 +20,7 @@
 -- 1a. Spaces candidatos: los conocidos + los que por el nombre parecen de prueba. Muestra todos los Spaces
 --     de cada cuenta candidata. Agregar o sacar usernames de "conocidos" si hace falta.
 with conocidos(username) as (
-  values ('test-restaurant'), ('cocosss'), ('cocoshow'), ('luca-koko'), ('valenlife'), ('defiestaenelmar'),
+  values ('test-restaurant'), ('cocosss'), ('cocoshow'), ('luca-koko'), ('defiestaenelmar'),
          ('claudio-produccion'), ('rocco-cafe'), ('valentinaresiliolife-gmail-com')
 ),
 candidatos as (
