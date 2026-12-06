@@ -712,6 +712,17 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   `admin_set_status_setting` (queda en la actividad). Se revisa sola cada minuto con la pestaña visible. Migración
   `20261115000001_admin_system_status.sql` (también la serie de `admin_overview` en una pasada + índices por fecha),
   tests en `admin_status.test.sql`, `health.test.ts` y `admin-status.spec.ts`.
+  Más chequeos antes de abrir (`20261212000001_status_more_checks.sql`, tests en `status_more_checks.test.sql`): filas
+  en 5 grupos (`GROUPS`/`ROW_GROUP`: Web, Seguridad de la web, Tareas automáticas, Uso y moderación, Base y archivos),
+  cada una con "Qué hacer" en amarillo/rojo (`status.more` del diccionario). `?deep=1` suma, en paralelo y con tope:
+  páginas principales (`KEY_PAGES`), cabeceras de "/" (HSTS ≥ 1 año con includeSubDomains y preload, CSP con
+  `script-src 'self'` sin `'unsafe-inline'`, nosniff: `headerProblems`), robots/security.txt (aviso 30 días antes de
+  `Expires`)/manifest/favicon, hasta 10 partes del sitemap (`pickSitemapParts`), `/api/profile` con caché de la CDN y
+  Supabase Auth (`/auth/v1/health` y `/settings`: confirmar el mail, registros, Google). El `/api/health` sin `deep` no
+  cambió. De la base: cada tarea de pg_cron esperada (`EXPECTED_JOBS`), fotos del panel (`admin_snapshot_info`, > 2 h),
+  última llamada de las tareas de GitHub (`mycen_cron_runs`, la anotan `cron_alert_digest`/`cron_recent_links`; > 6 h),
+  denuncias abiertas > 24 h y consultas lentas sólo de la gente (`slow_panel` aparte = `isPanelQuery`). Vista previa:
+  amarillo desde 3 s (arranque en frío), rojo desde 8. Tareas, fotos, GitHub, denuncias y security.txt no pasan de amarillo.
 - Crecimiento (panel del equipo, después del Estado): `/super-admin/crecimiento` (`CrecimientoTab`, 3.º del menú de
   Mycen). "Usé Mycen hoy": `useMarkActive` (`src/lib/activity.ts`, en `LifeShell` y `StudioShell`) llama una vez por
   día UTC y zona a `mycen_mark_active(area, platform, lang, tz)` → `user_activity_days` (una fila por persona y día;

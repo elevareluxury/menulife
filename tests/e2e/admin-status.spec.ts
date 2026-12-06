@@ -9,11 +9,23 @@ function adminState(): MockState {
   return createState({ super_admins: [{ id: 'sa-1', user_id: OWNER_ID }], profiles: [profileRow()] })
 }
 
-const ALL_OK = [
+const SECURE_HEADERS = {
+  hsts: 'max-age=63072000; includeSubDomains; preload', csp: "default-src 'self'; script-src 'self' 'sha256-x'", nosniff: 'nosniff',
+}
+const item = (path: string) => ({ path, ok: true, status: 200, ms: 120 })
+const ALL_OK: Record<string, unknown>[] = [
   { id: 'og', ok: true, status: 200, ms: 320 }, { id: 'og_image', ok: true, status: 200, ms: 410 },
   { id: 'sitemap', ok: true, status: 200, ms: 90, count: 40 }, { id: 'youtube_latest', ok: true, status: 200, ms: 300 },
   { id: 'media_cover', ok: true, status: 200, ms: 500 }, { id: 'calendar', ok: true, status: 404, ms: 80 },
+  { id: 'pages', ok: true, status: 200, ms: 400, items: ['/', '/login', '/register', '/terminos', '/privacidad'].map(item) },
+  { id: 'headers', ok: true, status: 200, ms: 100, headers: SECURE_HEADERS },
+  { id: 'files', ok: true, status: 200, ms: 100, expires: '2099-01-01T00:00:00.000Z', items: ['/robots.txt', '/.well-known/security.txt', '/manifest.webmanifest', '/favicon.ico'].map(item) },
+  { id: 'sitemap_parts', ok: true, status: 200, ms: 200, total: 14, items: ['/sitemap-static.xml', '/sitemap-p-1.xml', '/sitemap-j-1.xml'].map(item) },
+  { id: 'profile_cdn', ok: true, status: 200, ms: 90, cdn: { cache: 'public, s-maxage=30, stale-while-revalidate=600', vercel: 'HIT', json: true } },
+  { id: 'auth', ok: true, status: 200, ms: 150, auth: { health: true, autoconfirm: false, disable_signup: false, google: true } },
 ]
+const withCheck = (id: string, over: Record<string, unknown>) => ALL_OK.map(c => (c.id === id ? { ...c, ...over } : c))
+const recentSnapshots = () => [{ name: 'status_heavy', days: 0, computed_at: new Date(Date.now() - 15 * 60_000).toISOString(), duration_ms: 50, error: null, error_at: null }]
 
 /** El servidor de Vite no corre api/: /api/health se responde acá. Devuelve las consultas que llegaron. */
 async function mockHealth(context: BrowserContext, opts: { db?: 'ok' | 'down'; checks?: typeof ALL_OK | null } = {}) {
@@ -38,15 +50,31 @@ const row = (page: Page, id: string) => page.getByTestId(`status-row-${id}`)
 test('todo en verde: semáforo, filas y chequeo profundo con la sesión del equipo', async ({ page, context }) => {
   const state = adminState()
   state.statusSettings = { backup_checked_at: new Date().toISOString() }
+  state.snapshots = recentSnapshots()
   await installSupabaseMock(context, state, { signedIn: true })
   const seen = await mockHealth(context)
   await page.goto('/super-admin/estado')
   await expect(page.getByRole('heading', { level: 1, name: 'Estado del sistema' })).toBeVisible()
   await expect(page.getByTestId('status-overall')).toHaveAttribute('data-level', 'ok')
   await expect(page.getByTestId('status-overall')).toContainText('Todo funciona')
-  for (const id of ['database', 'profile', 'preview', 'sitemap', 'media', 'calendar', 'reminders', 'errors', 'signups', 'size', 'slow', 'storage', 'backup']) {
+  for (const id of ['database', 'profile', 'preview', 'sitemap', 'media', 'calendar', 'reminders', 'errors', 'signups', 'size', 'slow', 'storage', 'backup',
+    'profile_cdn', 'pages', 'sitemap_parts', 'files', 'headers', 'security_txt', 'auth', 'job_purge', 'job_rate', 'job_snapshots',
+    'snapshots', 'monitor_alerts', 'monitor_links', 'moderation']) {
     await expect(row(page, id), id).toHaveAttribute('data-level', 'ok')
   }
+  // Agrupadas: cada grupo con su semáforo
+  for (const g of ['web', 'security', 'jobs', 'usage', 'data']) await expect(page.getByTestId(`status-group-${g}`), g).toHaveAttribute('data-level', 'ok')
+  await expect(page.getByTestId('status-group-security').getByRole('heading', { level: 2 })).toHaveText('Seguridad de la web')
+  await expect(row(page, 'pages')).toContainText('Las 5 páginas abren')
+  await expect(row(page, 'sitemap_parts')).toContainText('Revisadas 3 de 14')
+  await expect(row(page, 'sitemap_parts')).toContainText('hasta 10 partes')
+  await expect(row(page, 'headers')).toContainText('HSTS con preload')
+  await expect(row(page, 'job_snapshots')).toContainText('Corrió bien hace 20 min')
+  await expect(row(page, 'monitor_links')).toContainText('Última pasada hace 70 min')
+  // Las consultas del panel van aparte y no cuentan para el semáforo
+  await expect(row(page, 'slow')).toContainText('1 consultas del panel (normal, no cuentan): la más lenta tarda 803 ms')
+  // En verde no se muestra "Qué hacer"
+  await expect(page.getByTestId('status-fix-headers')).toHaveCount(0)
   await expect(row(page, 'profile')).toContainText('mycen.id/ana')
   await expect(row(page, 'sitemap')).toContainText('40 direcciones')
   // Sin dato de versión en local: no se marca como problema
@@ -89,13 +117,67 @@ test('problemas: base caída, vista previa rota, recordatorios atrasados y una t
   await expect(sec.getByText('reserved_usernames')).toBeVisible()
 })
 
+test('más chequeos: HSTS sin preload en rojo con "qué hacer"; tareas, fotos, GitHub y denuncias sólo en amarillo', async ({ page, context }) => {
+  const state = adminState()
+  state.statusSettings = { backup_checked_at: new Date().toISOString() }
+  const old = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+  state.snapshots = [{ name: 'status_heavy', days: 0, computed_at: old(5), duration_ms: 50, error: null, error_at: null }]
+  state.tables.profile_reports = [{ id: 'r1', profile_id: 'p1', reason: 'scam', status: 'open', created_at: old(30) }]
+  state.systemStatus = {
+    cron_runs: { alert_digest: old(9), link_scan: null },
+    slow_queries: [{ query: 'select * from life_brain_items where user_id = $1 order by created_at', calls: 400, mean_ms: 950, total_ms: 380000 }],
+  }
+  await installSupabaseMock(context, state, { signedIn: true })
+  await mockHealth(context, {
+    checks: withCheck('headers', { headers: { ...SECURE_HEADERS, hsts: 'max-age=63072000; includeSubDomains' } })
+      .map(c => (c.id === 'auth' ? { ...c, auth: { health: true, autoconfirm: true, disable_signup: false, google: true } } : c))
+      .map(c => (c.id === 'files' ? { ...c, expires: new Date(Date.now() + 10 * 86_400_000).toISOString() } : c)),
+  })
+  await page.goto('/super-admin/estado')
+  await expect(row(page, 'headers')).toHaveAttribute('data-level', 'bad')
+  await expect(row(page, 'headers')).toContainText('HSTS sin preload')
+  await expect(page.getByTestId('status-fix-headers')).toContainText('vercel.json')
+  await expect(page.getByTestId('status-group-security')).toHaveAttribute('data-level', 'bad')
+  await expect(row(page, 'auth')).toHaveAttribute('data-level', 'warn')
+  await expect(row(page, 'auth')).toContainText('sin confirmar el mail')
+  await expect(row(page, 'security_txt')).toHaveAttribute('data-level', 'warn')
+  await expect(row(page, 'security_txt')).toContainText(/Vence en (9|10) días/)
+  await expect(row(page, 'snapshots')).toHaveAttribute('data-level', 'warn')
+  await expect(row(page, 'snapshots')).toContainText('con más de 2 h')
+  await expect(row(page, 'monitor_alerts')).toContainText('hace 9 h: GitHub no la está corriendo')
+  await expect(row(page, 'monitor_links')).toContainText('Nunca llamó a la base')
+  await expect(row(page, 'moderation')).toHaveAttribute('data-level', 'warn')
+  await expect(row(page, 'moderation')).toContainText('1 de 1 denuncias abiertas')
+  await expect(row(page, 'slow')).toHaveAttribute('data-level', 'warn')
+  await expect(row(page, 'slow')).toContainText('La más lenta: select * from life_brain_items')
+  // Lo de tareas y moderación no pasa de amarillo; el grupo de Seguridad sí está en rojo por las cabeceras
+  await expect(page.getByTestId('status-group-jobs')).toHaveAttribute('data-level', 'warn')
+  await expect(page.getByTestId('status-group-usage')).toHaveAttribute('data-level', 'warn')
+  await expect(page.getByTestId('status-overall')).toHaveAttribute('data-level', 'bad')
+})
+
+test('sólo cosas informativas (tareas, denuncias, security.txt) no ponen la pantalla en rojo', async ({ page, context }) => {
+  const state = adminState()
+  state.statusSettings = { backup_checked_at: new Date().toISOString() }
+  state.snapshots = recentSnapshots()
+  state.tables.profile_reports = [{ id: 'r1', profile_id: 'p1', reason: 'spam', status: 'open', created_at: new Date(Date.now() - 50 * 3_600_000).toISOString() }]
+  state.systemStatus = { cron_runs: { alert_digest: null, link_scan: null } }
+  await installSupabaseMock(context, state, { signedIn: true })
+  await mockHealth(context, { checks: withCheck('files', { expires: '2020-01-01T00:00:00.000Z' }) })
+  await page.goto('/super-admin/estado')
+  await expect(row(page, 'security_txt')).toContainText('Ya venció')
+  await expect(page.getByTestId('status-overall')).toHaveAttribute('data-level', 'warn')
+})
+
 test('sin chequeo profundo, esas filas quedan "sin datos"; ajustes y backup quedan en la actividad', async ({ page, context }) => {
   const state = adminState()
   await installSupabaseMock(context, state, { signedIn: true })
   await mockHealth(context, { checks: null })
   await page.goto('/super-admin/estado')
   await expect(page.getByText(/no respondieron/)).toBeVisible()
-  for (const id of ['preview', 'sitemap', 'media', 'calendar']) await expect(row(page, id)).toHaveAttribute('data-level', 'unknown')
+  for (const id of ['preview', 'sitemap', 'media', 'calendar', 'pages', 'headers', 'files', 'security_txt', 'sitemap_parts', 'profile_cdn', 'auth']) {
+    await expect(row(page, id)).toHaveAttribute('data-level', 'unknown')
+  }
 
   await row(page, 'backup').getByRole('button', { name: 'Las revisé hoy' }).click()
   await expect(row(page, 'backup')).toHaveAttribute('data-level', 'ok')
