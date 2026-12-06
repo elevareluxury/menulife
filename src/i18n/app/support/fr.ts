@@ -104,5 +104,15 @@ const fr: SupportDict = {
     confirmUnsuspend: name => `Lever la suspension de ${name} ? Sa page sera de nouveau visible.`,
     confirmVerify: 'Attribuer la coche de compte vérifié à ce compte ?', confirmUnverify: 'Retirer la coche de compte vérifié de ce compte ?',
   },
+  rules: {
+    label: 'Règle enfreinte', detail: 'Détail', pick: 'Choisissez la règle',
+    names: {
+      spam: 'Spam ou contenu trompeur', scam: 'Arnaque ou fraude', impersonation: 'Usurpation d’identité',
+      hate: 'Haine ou harcèlement', violence: 'Violence ou menaces', sexual: 'Contenu sexuel', illegal: 'Contenu illégal',
+      copyright: 'Droit d’auteur', privacy: 'Données privées d’une autre personne', other: 'Autre règle de contenu',
+    },
+    noticeSent: 'Nous l’avons prévenue par e-mail.', noticeCsam: 'Aucun avis : il y a une conservation pour abus sexuel sur mineur.',
+    noticeFailed: 'L’e-mail d’avis n’a pas pu être envoyé.',
+  },
 }
 export default fr

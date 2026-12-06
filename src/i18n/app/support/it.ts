@@ -104,5 +104,15 @@ const it: SupportDict = {
     confirmUnsuspend: name => `Rimuovere la sospensione di ${name}? La pagina tornerà visibile.`,
     confirmVerify: 'Dare la spunta di account verificato a questo account?', confirmUnverify: 'Togliere la spunta di account verificato a questo account?',
   },
+  rules: {
+    label: 'Regola violata', detail: 'Dettaglio', pick: 'Scegli la regola',
+    names: {
+      spam: 'Spam o contenuti ingannevoli', scam: 'Truffa o frode', impersonation: 'Furto d’identità',
+      hate: 'Odio o molestie', violence: 'Violenza o minacce', sexual: 'Contenuti sessuali', illegal: 'Contenuti illegali',
+      copyright: 'Diritto d’autore', privacy: 'Dati privati di un’altra persona', other: 'Altra regola sui contenuti',
+    },
+    noticeSent: 'L’abbiamo avvisata via email.', noticeCsam: 'Nessun avviso: c’è una conservazione per abuso sessuale su minori.',
+    noticeFailed: 'Non è stato possibile inviare l’avviso via email.',
+  },
 }
 export default it

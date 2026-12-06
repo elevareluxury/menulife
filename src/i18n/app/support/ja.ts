@@ -104,5 +104,15 @@ const ja: SupportDict = {
     confirmUnsuspend: name => `${name} の停止を解除しますか？ページが再び表示されます。`,
     confirmVerify: 'このアカウントに認証済みマークを付けますか？', confirmUnverify: 'このアカウントの認証済みマークを外しますか？',
   },
+  rules: {
+    label: '違反したルール', detail: '詳細', pick: 'ルールを選択',
+    names: {
+      spam: 'スパムや誤解を招く内容', scam: '詐欺', impersonation: 'なりすまし',
+      hate: 'ヘイトや嫌がらせ', violence: '暴力や脅迫', sexual: '性的なコンテンツ', illegal: '違法なコンテンツ',
+      copyright: '著作権', privacy: '他人の個人情報', other: 'その他のコンテンツのルール',
+    },
+    noticeSent: 'メールでお知らせしました。', noticeCsam: '通知しません：児童の性的虐待に関する法的保全があります。',
+    noticeFailed: '通知メールを送信できませんでした。',
+  },
 }
 export default ja

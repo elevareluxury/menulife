@@ -1063,6 +1063,14 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   `message_report_*`, `testimonial_insert|update|delete`, `site_config_*` (`mycen_audit_change` con `TG_OP`).
   `mycen_purge_expired` borra denuncias, mensajes denunciados y verificaciones resueltos hace más de 2 años (salvo
   retención legal). Roles del equipo (P1-1) quedan para cuando se sume otra persona.
+- Suspensión con regla (DSA art. 17, auditoría P0-3; `20261216000001_suspension_rules.sql`, tests en
+  `suspension_rules.test.sql`, `adminSupportMail.test.ts`, `admin-console.spec.ts`, `moderation.spec.ts` y `support.spec.ts`):
+  `profiles.suspension_rule` (spam, scam, impersonation, hate, violence, sexual, illegal, copyright, privacy, other; la
+  protege `mycen_suspension_guard` y no sube la revisión). `admin_set_suspension(perfil, suspendido, detalle, regla)`
+  (firma vieja borrada; sin regla = 'other'), `admin_resolve_report` usa el motivo de la denuncia. Personas pide la regla
+  (`RULES`) antes de suspender. Después del panel, `sendSuspensionNotice` → `admin-support` acción
+  `suspension_notice` → `admin_suspension_notice` (email, idioma, regla, detalle; nunca con retención `csam`) →
+  `buildSuspensionMail` (12 idiomas). Studio: `AppealButton` muestra la regla traducida (`support.rules`) y el detalle.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

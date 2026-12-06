@@ -104,5 +104,15 @@ const ko: SupportDict = {
     confirmUnsuspend: name => `${name}의 정지를 해제할까요? 페이지가 다시 보여요.`,
     confirmVerify: '이 계정에 인증 표시를 붙일까요?', confirmUnverify: '이 계정의 인증 표시를 뗄까요?',
   },
+  rules: {
+    label: '위반한 규칙', detail: '세부 내용', pick: '규칙 선택',
+    names: {
+      spam: '스팸 또는 오해를 부르는 콘텐츠', scam: '사기', impersonation: '사칭',
+      hate: '혐오 또는 괴롭힘', violence: '폭력 또는 위협', sexual: '성적인 콘텐츠', illegal: '불법 콘텐츠',
+      copyright: '저작권', privacy: '다른 사람의 개인 정보', other: '기타 콘텐츠 규칙',
+    },
+    noticeSent: '메일로 알렸어요.', noticeCsam: '알리지 않아요: 아동 성학대 관련 법적 보존이 있어요.',
+    noticeFailed: '알림 메일을 보내지 못했어요.',
+  },
 }
 export default ko

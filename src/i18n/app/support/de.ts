@@ -104,5 +104,15 @@ const de: SupportDict = {
     confirmUnsuspend: name => `Sperre von ${name} aufheben? Die Seite ist wieder sichtbar.`,
     confirmVerify: 'Diesem Konto den Verifiziert-Haken geben?', confirmUnverify: 'Den Verifiziert-Haken von diesem Konto entfernen?',
   },
+  rules: {
+    label: 'Verletzte Regel', detail: 'Details', pick: 'Regel auswählen',
+    names: {
+      spam: 'Spam oder irreführende Inhalte', scam: 'Betrug', impersonation: 'Identitätsanmaßung',
+      hate: 'Hass oder Belästigung', violence: 'Gewalt oder Drohungen', sexual: 'Sexuelle Inhalte', illegal: 'Illegale Inhalte',
+      copyright: 'Urheberrecht', privacy: 'Private Daten einer anderen Person', other: 'Andere Inhaltsregel',
+    },
+    noticeSent: 'Wir haben sie per E-Mail benachrichtigt.', noticeCsam: 'Keine Benachrichtigung: Es besteht eine Aufbewahrung wegen sexuellen Kindesmissbrauchs.',
+    noticeFailed: 'Die Benachrichtigung per E-Mail konnte nicht gesendet werden.',
+  },
 }
 export default de

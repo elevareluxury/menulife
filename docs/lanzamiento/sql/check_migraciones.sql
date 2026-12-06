@@ -95,7 +95,9 @@ with checks(migracion, aplicada) as (values
   ('20261214000001_support_account_actions',         to_regclass('public.mycen_erasure_log') is not null
                                                       and exists (select 1 from pg_proc where proname = 'admin_account_detail' and prosrc like '%account_viewed%')),
   ('20261215000001_support_order',                   to_regclass('public.support_account_notes') is not null
-                                                      and to_regprocedure('public.admin_list_reports(text, timestamptz, integer)') is not null)
+                                                      and to_regprocedure('public.admin_list_reports(text, timestamptz, integer)') is not null),
+  ('20261216000001_suspension_rules',                exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'suspension_rule')
+                                                      and exists (select 1 from pg_proc where proname = 'admin_suspension_notice'))
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks

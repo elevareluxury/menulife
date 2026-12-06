@@ -104,5 +104,15 @@ const hi: SupportDict = {
     confirmUnsuspend: name => `${name} का निलंबन हटाएँ? उनका पेज फिर से दिखेगा।`,
     confirmVerify: 'इस खाते को सत्यापित का निशान दें?', confirmUnverify: 'इस खाते से सत्यापित का निशान हटाएँ?',
   },
+  rules: {
+    label: 'तोड़ा गया नियम', detail: 'विवरण', pick: 'नियम चुनें',
+    names: {
+      spam: 'स्पैम या भ्रामक सामग्री', scam: 'घोटाला या धोखाधड़ी', impersonation: 'किसी और की पहचान अपनाना',
+      hate: 'नफ़रत या उत्पीड़न', violence: 'हिंसा या धमकी', sexual: 'यौन सामग्री', illegal: 'गैरकानूनी सामग्री',
+      copyright: 'कॉपीराइट', privacy: 'किसी और का निजी डेटा', other: 'सामग्री का कोई और नियम',
+    },
+    noticeSent: 'हमने ईमेल से सूचना भेज दी।', noticeCsam: 'सूचना नहीं भेजी जाती: बाल यौन शोषण से जुड़ी कानूनी रोक है।',
+    noticeFailed: 'सूचना ईमेल नहीं भेजा जा सका।',
+  },
 }
 export default hi

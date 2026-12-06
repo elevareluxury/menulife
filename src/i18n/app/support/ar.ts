@@ -104,5 +104,15 @@ const ar: SupportDict = {
     confirmUnsuspend: name => `رفع الإيقاف عن ${name}؟ ستظهر صفحته من جديد.`,
     confirmVerify: 'منح هذا الحساب علامة التوثيق؟', confirmUnverify: 'إزالة علامة التوثيق من هذا الحساب؟',
   },
+  rules: {
+    label: 'القاعدة المخالفة', detail: 'التفاصيل', pick: 'اختر القاعدة',
+    names: {
+      spam: 'رسائل مزعجة أو محتوى مضلل', scam: 'احتيال', impersonation: 'انتحال الهوية',
+      hate: 'كراهية أو تحرش', violence: 'عنف أو تهديد', sexual: 'محتوى جنسي', illegal: 'محتوى غير قانوني',
+      copyright: 'حقوق النشر', privacy: 'بيانات خاصة لشخص آخر', other: 'قاعدة محتوى أخرى',
+    },
+    noticeSent: 'أبلغناه بالبريد الإلكتروني.', noticeCsam: 'لا يُرسل إشعار: يوجد احتفاظ قانوني متعلق بالاعتداء الجنسي على الأطفال.',
+    noticeFailed: 'تعذّر إرسال إشعار البريد.',
+  },
 }
 export default ar

@@ -33,7 +33,7 @@ tabla y a la política de privacidad (12 idiomas) **antes** de usarse.
 |---|---|---|---|---|
 | Supabase | Base de datos, acceso, archivos | Todos los de la cuenta | SOC 2 Tipo II; infraestructura AWS (ISO 27001) | Sí (supabase.com/legal/dpa) |
 | Vercel | Web y funciones `api/` | Pedidos HTTP (sin guardar IP en Mycen) | SOC 2 Tipo II, ISO 27001 | Sí (vercel.com/legal/dpa) |
-| Resend | Mails de la cuenta y respuestas de Soporte (Edge Function `support-mail`) | Email y contenido del mail | SOC 2 Tipo II | Sí |
+| Resend | Mails de la cuenta, respuestas de Soporte (`support-mail`) y avisos de soporte y de suspensión (`admin-support`) | Email y contenido del mail | SOC 2 Tipo II | Sí |
 | Cloudflare (Turnstile) | Anti-bots en registro y acceso | Señales del navegador durante la verificación | SOC 2 Tipo II, ISO 27001 | Sí |
 | Cloudflare (R2) | Copia diaria de fotos y PDF de los perfiles | Los archivos públicos de `profile-media` y `profile-files` (lo borrado se guarda 30 días) | SOC 2 Tipo II, ISO 27001 | Sí |
 | Google (OAuth) / Apple (Sign in) | Iniciar sesión | Nombre, email, foto (sólo si la persona elige) | ISO 27001 | Términos del proveedor |

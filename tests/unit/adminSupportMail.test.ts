@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildActionMail, MAIL_LOCALES, mailLocale, safeMailLink } from '../../supabase/functions/admin-support/mail'
+import { buildActionMail, buildSuspensionMail, MAIL_LOCALES, mailLocale, safeMailLink, SUSPENSION_RULES } from '../../supabase/functions/admin-support/mail'
 import { APP_LANGS } from '../../src/i18n/app/languages'
 
 // Mails de las acciones de soporte (Edge Function admin-support): idioma de la cuenta, link sólo https y escapado, y el
@@ -32,6 +32,29 @@ describe('buildActionMail', () => {
     expect(buildActionMail('login', { locale: 'ar', link: 'https://mycen.id' }).html).toContain('dir="rtl"')
     for (const l of MAIL_LOCALES) for (const k of ['identity', 'login', 'recovery', 'mfa_removed'] as const) {
       expect(buildActionMail(k, { locale: l, link: 'https://mycen.id' }).subject.length).toBeGreaterThan(2)
+    }
+  })
+})
+
+describe('buildSuspensionMail', () => {
+  it('dice el perfil, la regla en el idioma de la persona, el detalle y cómo pedir revisión', () => {
+    const m = buildSuspensionMail({ locale: 'es', handle: 'ana', rule: 'scam', detail: 'Vende seguidores' })
+    expect(m.subject).toBe('Suspendimos tu perfil de Mycen')
+    expect(m.text).toContain('mycen.id/ana')
+    expect(m.text).toContain('estafa o fraude')
+    expect(m.text).toContain('Detalle: Vende seguidores')
+    expect(m.text).toContain('Pedir revisión')
+  })
+  it('regla desconocida = otra regla; sin detalle no lo muestra; escapa todo', () => {
+    const m = buildSuspensionMail({ locale: 'en', handle: 'ana<x>', rule: 'inventada', detail: '<b>x</b>' })
+    expect(m.text).toContain('another content rule')
+    expect(m.html).not.toContain('<b>x</b>')
+    expect(m.text).toContain('mycen.id/anax')
+    expect(buildSuspensionMail({ locale: 'en', handle: 'ana', rule: 'spam' }).text).not.toContain('Details:')
+  })
+  it('12 idiomas con las 10 reglas', () => {
+    for (const l of MAIL_LOCALES) for (const r of SUSPENSION_RULES) {
+      expect(buildSuspensionMail({ locale: l, handle: 'ana', rule: r }).text.length).toBeGreaterThan(40)
     }
   })
 })

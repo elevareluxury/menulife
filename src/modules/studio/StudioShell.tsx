@@ -492,9 +492,12 @@ function StudioReady({ userId, initial, switchSpace }: {
                 <div className="st-card st-suspended" role="alert">
                   <strong>{t.moderation.suspendedTitle}</strong>
                   <p>{t.moderation.suspendedText}</p>
-                  {profile.suspension_reason && <p>{t.moderation.suspendedReason(profile.suspension_reason)}</p>}
+                  {/* Sin regla (suspensiones viejas), el motivo como texto; con regla, la regla traducida + el detalle */}
+                  {!profile.suspension_rule && profile.suspension_reason && <p>{t.moderation.suspendedReason(profile.suspension_reason)}</p>}
                   <a href="/terminos#reglas" target="_blank" rel="noopener noreferrer">{t.moderation.rules}</a>
-                  <Suspense fallback={null}><AppealButton profileId={profile.id} /></Suspense>
+                  <Suspense fallback={null}>
+                    <AppealButton profileId={profile.id} rule={profile.suspension_rule ?? null} detail={profile.suspension_reason ?? null} />
+                  </Suspense>
                 </div>
               )}
               {/* Los proyectos son de la identidad: en su editor no hay Space activo */}

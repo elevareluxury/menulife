@@ -229,7 +229,7 @@ const fr: LegalDict = {
       { list: [
         "**Supabase :** base de données, connexion et fichiers.",
         "**Vercel :** hébergement de l’application et diffusion des pages.",
-        "**Resend :** envoi des e-mails de votre compte. Il envoie aussi les réponses de l’équipe à vos demandes d’assistance.",
+        "**Resend :** envoi des e-mails de votre compte. Il envoie aussi les réponses de l’équipe à vos demandes d’assistance. Si l’équipe suspend un profil, elle envoie aussi à son propriétaire un avis indiquant la règle enfreinte et comment demander un réexamen.",
         "**Cloudflare (Turnstile) :** la vérification anti-robots de l’inscription, de la connexion et de la récupération du mot de passe. Lorsque vous ouvrez ces écrans, Cloudflare reçoit des données techniques de votre navigateur (comme l’adresse IP) uniquement pour vérifier que vous n’êtes pas un robot.",
         "**Cloudflare R2 :** conserve une sauvegarde quotidienne des photos et des PDF envoyés par les profils, pour pouvoir les récupérer en cas de problème. Ce qui est supprimé dans Mycen reste 30 jours dans cette sauvegarde, puis est effacé.",
         "**Google Web Risk :** nous vérifions avec Google les liens publics des profils et projets publiés, pour repérer les arnaques et les virus. Seul le lien est envoyé ; rien sur vous ni sur vos visiteurs. Si un lien est dangereux, l’équipe Mycen l’examine.",

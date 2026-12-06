@@ -95,7 +95,8 @@ for m in \
   20261212000001_status_more_checks \
   20261213000001_support_inbox \
   20261214000001_support_account_actions \
-  20261215000001_support_order; do
+  20261215000001_support_order \
+  20261216000001_suspension_rules; do
   "${PSQL[@]}" -f "supabase/migrations/$m.sql" >/dev/null
 done
 

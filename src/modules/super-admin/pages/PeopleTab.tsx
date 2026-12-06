@@ -3,8 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAdminT } from '@/i18n/app/admin'
 import { useSupportT, type SupportKind, type SupportStatus } from '@/i18n/app/support'
 import { useAdminFormat } from '../lib/adminFormat'
-import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_COLOR } from '../lib/adminRpc'
+import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, sendSuspensionNotice, TEXT, WARN_COLOR } from '../lib/adminRpc'
 import { removeAccountFiles } from '@/lib/accountFiles'
+
+// Reglas por las que se suspende (= profiles_suspension_rule_check, 20261216000001)
+const RULES = ['spam', 'scam', 'impersonation', 'hate', 'violence', 'sexual', 'illegal', 'copyright', 'privacy', 'other'] as const
 
 // Personas (auditoría del panel): buscar una cuenta por email, usuario o nombre y ver su ficha — Spaces, verificación,
 // suspensión, denuncias, mensajes, suscriptores y cuántas cosas tiene en Life OS (nunca su contenido). Desde la ficha
@@ -134,6 +137,9 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
   const key = `${userId}#${reload}`
   const [state, setState] = useState<{ key: string; data: AccountDetail | null; failed: boolean; held: boolean } | null>(null)
   const [reasons, setReasons] = useState<Record<string, string>>({})
+  const [rules, setRules] = useState<Record<string, string>>({})
+  const [notice, setNotice] = useState<string | null>(null)
+  const tsr = useSupportT().rules
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [purgeStep, setPurgeStep] = useState<'idle' | 'confirm' | 'done'>('idle')
@@ -180,8 +186,19 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
     setBusy(true); setError(null)
     const { error: e } = await adminRpc(fn, args)
     setBusy(false)
-    if (e) { setError(t.common.actionFailed); return }
+    if (e) { setError(t.common.actionFailed); return false }
     setReload(n => n + 1)
+    return true
+  }
+
+  // Suspender con la regla (obligatoria) y avisarle por mail a la persona (DSA art. 17)
+  async function suspend(spaceId: string, label: string) {
+    const rule = rules[spaceId]
+    if (!rule || !window.confirm(so.confirmSuspend(label))) return
+    const ok = await act('admin_set_suspension', { p_profile_id: spaceId, p_suspended: true, p_reason: reasons[spaceId]?.trim() || null, p_rule: rule })
+    if (!ok) return
+    const r = await sendSuspensionNotice(spaceId)
+    setNotice(r === 'sent' ? tsr.noticeSent : r === 'csam' ? tsr.noticeCsam : tsr.noticeFailed)
   }
 
   const d = state?.key === key ? state.data : null
@@ -205,6 +222,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
               <AccountNotes userId={d.user_id} />
 
               {error && <p role="alert" style={{ color: WARN_COLOR }}>{error}</p>}
+              {notice && <p role="status" style={{ color: MUTED, fontSize: 13.5 }}>{notice}</p>}
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0 18px' }}>
                 <button type="button" style={BTN} disabled={busy || d.spaces.length === 0}
@@ -244,11 +262,16 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                     </div>
                   ) : (
                     <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>
+                      <select style={INPUT} aria-label={tsr.label} value={rules[s.id] ?? ''}
+                        onChange={e => setRules(r => ({ ...r, [s.id]: e.target.value }))}>
+                        <option value="">{tsr.pick}</option>
+                        {RULES.map(code => <option key={code} value={code}>{tsr.names[code]}</option>)}
+                      </select>
                       <input style={INPUT} maxLength={300} aria-label={p.reasonLabel} placeholder={p.reasonLabel}
                         value={reasons[s.id] ?? ''} onChange={e => setReasons(r => ({ ...r, [s.id]: e.target.value }))} />
                       <div>
-                        <button type="button" style={{ ...BTN, borderColor: `${WARN_COLOR}66`, color: WARN_COLOR }} disabled={busy}
-                          onClick={() => { if (window.confirm(so.confirmSuspend(s.handle ? `/${s.handle}` : s.display_name))) void act('admin_set_suspension', { p_profile_id: s.id, p_suspended: true, p_reason: reasons[s.id]?.trim() || null }) }}>
+                        <button type="button" style={{ ...BTN, borderColor: `${WARN_COLOR}66`, color: WARN_COLOR }} disabled={busy || !rules[s.id]}
+                          onClick={() => { void suspend(s.id, s.handle ? `/${s.handle}` : s.display_name) }}>
                           {p.suspend}
                         </button>
                       </div>

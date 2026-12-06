@@ -40,3 +40,12 @@ export function usePendingCounts(refreshKey: string): PendingCounts | null {
   }, [refreshKey])
   return counts
 }
+
+/** Aviso por mail de una suspensión (Edge Function admin-support; la base decide y nunca avisa con retención por abuso infantil) */
+export async function sendSuspensionNotice(profileId: string): Promise<'sent' | 'csam' | 'failed'> {
+  const { data, error } = await adminFunction<{ status?: string; reason?: string }>('admin-support', { action: 'suspension_notice', profile_id: profileId })
+  if (!error && data?.status === 'done') return 'sent'
+  let reason: string | undefined
+  try { reason = ((await (error as { context?: { json?: () => Promise<{ reason?: string }> } } | null)?.context?.json?.()) ?? {}).reason } catch { reason = undefined }
+  return reason === 'csam' ? 'csam' : 'failed'
+}
