@@ -1,10 +1,14 @@
 // Soporte (docs/lanzamiento/auditoria-superadmin.md, PR 1): manda por Resend la respuesta del equipo a una consulta.
 // La llama Super-admin → Soporte con la sesión del super-admin; la base decide (admin_support_mail exige super-admin
 // con aal2 y que el mensaje sea una respuesta sin mandar) y después se anota sent/failed (admin_mark_support_mail).
-// No usa la service role. Secretos de Supabase: RESEND_API_KEY (obligatorio) y SUPPORT_FROM (opcional, por defecto
-// "Mycen <team@mycen.id>"). SUPABASE_URL y SUPABASE_ANON_KEY los pone Supabase.
+// Chat de soporte (20261218000001): si la persona tenía el chat abierto (lo ve en vivo), el mail no sale ('skipped');
+// si no, además del mail le llega un push a sus dispositivos (los de Life OS, con la service role sólo para leerlos).
+// Secretos de Supabase: RESEND_API_KEY, SUPPORT_FROM (opcional, "Mycen <team@mycen.id>") y, para el push,
+// VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY (los mismos de life-reminders; sin ellos no hay push). SUPABASE_URL,
+// SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los pone Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { buildSupportMail } from './mail.ts'
+import webpush from 'npm:web-push@3.6.7'
+import { buildSupportMail, supportPush } from './mail.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -38,13 +42,20 @@ async function run(req: Request): Promise<Response> {
   })
   const info = await caller.rpc('admin_support_mail', { p_message_id: messageId })
   if (info.error) return json({ error: 'forbidden' }, 403)
-  const data = info.data as { to: string; number: number; locale: string; body: string } | null
+  const data = info.data as { to: string; number: number; locale: string; body: string; user_id?: string | null; area?: string; user_active?: boolean } | null
   if (!data) return json({ status: 'already_sent' })
+
+  // Lo está viendo en el chat: ni mail ni push
+  if (data.user_active) {
+    await caller.rpc('admin_skip_support_mail', { p_message_id: messageId })
+    return json({ status: 'skipped' })
+  }
+  const push = data.user_id ? await sendPush(data.user_id, supportPush({ locale: data.locale, body: data.body, area: data.area, number: data.number })) : 0
 
   const key = Deno.env.get('RESEND_API_KEY')
   if (!key) {
     await caller.rpc('admin_mark_support_mail', { p_message_id: messageId, p_ok: false, p_error: 'no_resend_key' })
-    return json({ status: 'failed', error: 'no_resend_key' })
+    return json({ status: 'failed', error: 'no_resend_key', push })
   }
 
   const mail = buildSupportMail({ number: data.number, locale: data.locale, body: data.body })
@@ -64,8 +75,37 @@ async function run(req: Request): Promise<Response> {
   if (!res || !res.ok) {
     const error = res ? `resend_${res.status}` : 'resend_unreachable'
     await caller.rpc('admin_mark_support_mail', { p_message_id: messageId, p_ok: false, p_error: error })
-    return json({ status: 'failed', error })
+    return json({ status: 'failed', error, push })
   }
   await caller.rpc('admin_mark_support_mail', { p_message_id: messageId, p_ok: true })
-  return json({ status: 'sent' })
+  return json({ status: 'sent', push })
+}
+
+/** Push a los dispositivos de la cuenta (como life-reminders). Sin claves VAPID o sin dispositivos, 0. */
+async function sendPush(userId: string, payload: { title: string; body: string; url: string; tag: string }): Promise<number> {
+  const pub = Deno.env.get('VAPID_PUBLIC_KEY')?.trim().replace(/=+$/, '')
+  const priv = Deno.env.get('VAPID_PRIVATE_KEY')?.trim().replace(/=+$/, '')
+  const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!pub || !priv || !service) return 0
+  try {
+    webpush.setVapidDetails('mailto:team@mycen.id', pub, priv)
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, service, { auth: { persistSession: false } })
+    const { data } = await db.from('life_push_subscriptions').select('id, endpoint, p256dh, auth').eq('user_id', userId).limit(10)
+    let sent = 0
+    const gone: string[] = []
+    await Promise.all((data ?? []).map(async (s: { id: string; endpoint: string; p256dh: string; auth: string }) => {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify(payload), { TTL: 86_400, urgency: 'high' })
+        sent++
+      } catch (e) {
+        const status = (e as { statusCode?: number }).statusCode
+        if (status === 404 || status === 410) gone.push(s.id)
+      }
+    }))
+    if (gone.length) await db.from('life_push_subscriptions').delete().in('id', gone)
+    return sent
+  } catch {
+    return 0
+  }
 }

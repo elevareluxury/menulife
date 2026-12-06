@@ -6,6 +6,8 @@ import { useAdminFormat } from '../lib/adminFormat'
 import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_COLOR } from '../lib/adminRpc'
 import { SupportActions } from '../components/SupportActions'
 import { MacroPicker } from '../components/MacroPicker'
+import { watchSignals } from '@/modules/support/lib/supportChat'
+import { FEATURES } from '@/lib/features'
 
 // Soporte (auditoría del panel, PR 1): bandeja de consultas que llegan desde la app (Ajustes → Ayuda), desde /soporte
 // y los pedidos de revisión de una suspensión. La respuesta se guarda (admin_reply_ticket) y la manda por mail la Edge
@@ -22,7 +24,7 @@ interface ListItem {
 }
 interface Message {
   id: string; author: 'user' | 'team' | 'note'; body: string; created_at: string
-  email_status: 'pending' | 'sent' | 'failed' | null; email_error: string | null; author_email: string | null
+  email_status: 'pending' | 'sent' | 'failed' | 'skipped' | null; email_error: string | null; author_email: string | null
 }
 interface Detail {
   id: string; number: number; kind: SupportKind; status: SupportStatus; priority: 'normal' | 'urgent'; locale: string
@@ -51,7 +53,7 @@ function useLangName() {
   }, [locale])
 }
 
-function TicketList({ onOpen }: { onOpen: (id: string) => void }) {
+function TicketList({ onOpen, live }: { onOpen: (id: string) => void; live: number }) {
   const ta = useAdminT()
   const t = useSupportT()
   const s = t.admin
@@ -62,6 +64,16 @@ function TicketList({ onOpen }: { onOpen: (id: string) => void }) {
   const [q, setQ] = useState('')
   const key = `${filter}#${q}`
   const [result, setResult] = useState<{ key: string; items: ListItem[]; cursor: number | null; failed: boolean } | null>(null)
+  // Chat en vivo (20261218000001): las consultas con mensajes sin leer llevan un punto; se vuelve a pedir con cada señal
+  const [unread, setUnread] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    if (!FEATURES.supportChat) return
+    let alive = true
+    void Promise.resolve(adminRpc('admin_support_unread')).then(({ data }) => {
+      if (alive && Array.isArray(data)) setUnread(new Set(data as string[]))
+    })
+    return () => { alive = false }
+  }, [live])
   const [loadingMore, setLoadingMore] = useState(false)
 
   const fetchPage = useCallback(async (after: number | null) => {
@@ -73,10 +85,11 @@ function TicketList({ onOpen }: { onOpen: (id: string) => void }) {
   useEffect(() => {
     let alive = true
     void fetchPage(null).then(r => {
-      if (alive) setResult({ key, items: r?.items ?? [], cursor: r?.next_cursor ?? null, failed: !r })
+      // Una actualización en vivo no borra la lista si falla
+      if (alive) setResult(prev => !r && prev && prev.key === key ? prev : { key, items: r?.items ?? [], cursor: r?.next_cursor ?? null, failed: !r })
     })
     return () => { alive = false }
-  }, [fetchPage, key])
+  }, [fetchPage, key, live])
 
   async function more() {
     if (!result || result.cursor === null) return
@@ -115,6 +128,8 @@ function TicketList({ onOpen }: { onOpen: (id: string) => void }) {
                       padding: '14px 16px', cursor: 'pointer', fontFamily: 'inherit', minHeight: 44,
                     }}>
                       <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', alignItems: 'center' }}>
+                        {unread.has(it.id) && <span role="img" aria-label={t.chat.unreadMark} data-testid="support-unread-dot"
+                          style={{ width: 10, height: 10, borderRadius: 999, background: '#60A5FA', flex: 'none' }} />}
                         <strong>#{it.number}</strong>
                         <span>{t.kinds[it.kind]}</span>
                         <span style={{ color: MUTED, fontSize: 13 }}>{t.status[it.status]}</span>
@@ -142,7 +157,7 @@ function TicketList({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
-function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
+function TicketDetail({ id, onBack, live }: { id: string; onBack: () => void; live: number }) {
   const t = useSupportT()
   const s = t.admin
   const { dateTime } = useAdminFormat()
@@ -162,12 +177,14 @@ function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
     let alive = true
     void Promise.resolve(adminRpc('admin_ticket_detail', { p_ticket_id: id })).then(({ data, error: err }) => {
       if (!alive) return
-      setDetail(err ? null : (data as Detail | null))
+      setDetail(prev => err && prev ? prev : err ? null : (data as Detail | null))
       const done = waiters.current.splice(0)
       done.forEach(f => f())
+      // Abierta = leída por el equipo (la persona ve "Visto")
+      if (!err && FEATURES.supportChat) void Promise.resolve(adminRpc('admin_mark_ticket_read', { p_ticket_id: id }))
     })
     return () => { alive = false }
-  }, [id, reload])
+  }, [id, reload, live])
   useEffect(() => {
     void Promise.resolve(adminRpc('admin_support_team')).then(({ data }) => {
       if (Array.isArray(data)) setTeam(data as { user_id: string; email: string }[])
@@ -293,7 +310,7 @@ function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
             <p style={{ margin: 0, color: MUTED, fontSize: 12.5 }}>
               {s.authors[m.author]}{m.author_email && <> · {m.author_email}</>} · {dateTime(m.created_at)}
               {m.author === 'team' && m.email_status && <> · <span style={{ color: m.email_status === 'sent' ? OK_COLOR : m.email_status === 'failed' ? WARN_COLOR : MUTED }}>
-                {s.mail[m.email_status]}{m.email_error && ` (${m.email_error})`}</span></>}
+                {m.email_status === 'skipped' ? t.chat.mailSkipped : s.mail[m.email_status]}{m.email_error && ` (${m.email_error})`}</span></>}
             </p>
             <p style={{ margin: '6px 0 0', color: TEXT, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', unicodeBidi: 'plaintext' }}>{m.body}</p>
             {m.author === 'team' && (m.email_status === 'failed' || m.email_status === 'pending') && (
@@ -338,13 +355,27 @@ export function SupportTab() {
   const t = useSupportT()
   const [params, setParams] = useSearchParams()
   const open = params.get('t')
+  // En vivo (chat de soporte): cada señal nueva vuelve a pedir la lista o la ficha; con Soporte abierto, el equipo
+  // figura "en línea" para la persona (admin_support_heartbeat cada minuto)
+  const [live, setLive] = useState(0)
+  useEffect(() => {
+    if (!FEATURES.supportChat) return
+    const beat = () => { if (document.visibilityState === 'visible') void Promise.resolve(adminRpc('admin_support_heartbeat')) }
+    beat()
+    const timer = setInterval(beat, 60_000)
+    const stop = watchSignals(null, () => setLive(n => n + 1), 15_000)
+    return () => { clearInterval(timer); stop() }
+  }, [])
   return (
     <div style={{ maxWidth: 900 }}>
-      <h1 style={{ margin: '0 0 4px', fontSize: 24, fontWeight: 800, color: TEXT }}>{ta.nav.support}</h1>
+      <h1 style={{ margin: '0 0 4px', fontSize: 24, fontWeight: 800, color: TEXT, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        {ta.nav.support}
+        {FEATURES.supportChat && <span style={{ ...pill(OK_COLOR), fontSize: 11.5 }} data-testid="support-live">● {t.chat.live}</span>}
+      </h1>
       <p style={{ margin: '0 0 16px', fontSize: 13.5, color: MUTED }}>{t.admin.intro}</p>
       {open
-        ? <TicketDetail key={open} id={open} onBack={() => setParams({})} />
-        : <TicketList onOpen={id => setParams({ t: id })} />}
+        ? <TicketDetail key={open} id={open} live={live} onBack={() => setParams({})} />
+        : <TicketList live={live} onOpen={id => setParams({ t: id })} />}
     </div>
   )
 }

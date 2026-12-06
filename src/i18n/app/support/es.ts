@@ -301,6 +301,33 @@ const es = {
       failed: 'No se pudo cambiar.',
     } as Record<string, string>,
   },
+  chat: {
+    open: 'Chat con el equipo',
+    unread: (n: number) => `${n === 1 ? '1 mensaje sin leer' : `${n} mensajes sin leer`}`,
+    title: 'Chat con el equipo de Mycen',
+    online: 'El equipo está en línea: te responde en minutos.',
+    offline: 'Te respondemos por acá y por mail, en menos de 24 horas.',
+    empty: 'Contanos qué pasa o en qué te ayudamos. Nunca te vamos a pedir tu contraseña.',
+    label: 'Tu mensaje',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    seen: 'Visto',
+    resolved: 'Esta consulta está resuelta. Si escribís, se vuelve a abrir.',
+    you: 'Vos',
+    team: 'Equipo de Mycen',
+    loading: 'Cargando…',
+    loadFailed: 'No pudimos cargar el chat. Probá de nuevo en un rato.',
+    errors: {
+      invalid: 'Escribí un mensaje.',
+      rate_limited: 'Mandaste muchos mensajes seguidos. Esperá un rato o escribí a team@mycen.id.',
+      no_email: 'Tu cuenta no tiene un email para responderte. Escribinos a team@mycen.id.',
+      failed: 'No se pudo enviar. Probá de nuevo.',
+    },
+    live: 'En vivo',
+    unreadMark: 'Mensajes sin leer',
+    fromChat: 'Desde el chat',
+    mailSkipped: 'Sin mail: lo vio en el chat',
+  },
 }
 
 export type SupportDict = typeof es

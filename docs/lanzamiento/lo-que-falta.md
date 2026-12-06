@@ -107,6 +107,15 @@ Palabras que aparecen mucho:
     llega a la casilla de esa consulta. Si dice "No se pudo mandar el mail (no_resend_key)", falta el secreto.
   - Detalle: [`soporte.md`](soporte.md) → "La bandeja de Soporte"
 
+- [ ] **Prender el push del chat de soporte** (después de aplicar `20261218000001_support_chat.sql`)
+  - Qué es: cuando respondés desde Soporte y la persona no tiene el chat abierto, además del mail le llega un aviso al
+    celular (si activó las notificaciones de Mycen). Si lo tiene abierto, lo ve en vivo y no sale el mail.
+  - Pasos: los secretos `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` de Supabase → Edge Functions → Secrets (los mismos de los
+    recordatorios de Life OS) y volver a publicar `support-mail` (GitHub → Actions → "Publicar funciones de Supabase").
+    Realtime ya viene prendido en Supabase; la migración suma la tabla `support_signals` a la publicación.
+  - Cómo sé que anduvo: Super-admin → Soporte dice "● En vivo"; con el chat abierto en otro celular, tu respuesta aparece
+    sola y abajo dice "Sin mail: lo vio en el chat".
+
 - [ ] **Publicar las acciones de soporte** (después de aplicar `20261214000001_support_account_actions.sql`)
   - Qué es: la función `admin-support` que manda los links (comprobar identidad, entrar, cambiar la contraseña), saca
     los dos pasos, bloquea el acceso y borra cuentas a pedido desde Super-admin → Soporte.

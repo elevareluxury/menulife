@@ -45,3 +45,20 @@ export function buildSupportMail(input: { number: number; locale: unknown; body:
     + `</div></body></html>`
   return { subject, text, html }
 }
+
+// ─── Push del chat de soporte (20261218000001): cuando la persona no tenía el chat abierto ───
+const PUSH_TITLE: Record<SupportLocale, string> = {
+  es: 'El equipo de Mycen te respondió', en: 'The Mycen team replied', pt: 'A equipe do Mycen respondeu',
+  fr: 'L’équipe Mycen vous a répondu', de: 'Das Mycen-Team hat geantwortet', it: 'Il team di Mycen ti ha risposto',
+  zh: 'Mycen 团队回复了你', ja: 'Mycen チームから返信が届きました', ko: 'Mycen 팀이 답변했습니다',
+  hi: 'Mycen टीम ने जवाब दिया', ar: 'ردّ فريق Mycen عليك', ru: 'Команда Mycen ответила',
+}
+
+/** Título en el idioma de la consulta, el comienzo de la respuesta y la pantalla donde se abre el chat */
+export function supportPush(input: { locale: unknown; body: string; area: unknown; number: number }) {
+  const lang = supportLocale(input.locale)
+  const text = String(input.body ?? '').replace(/\s+/g, ' ').trim()
+  const body = text.length > 120 ? `${text.slice(0, 119)}…` : text
+  const url = input.area === 'life' ? '/life?ayuda=1' : '/studio?ayuda=1'
+  return { title: PUSH_TITLE[lang], body, url, tag: `support-${Math.trunc(input.number)}` }
+}

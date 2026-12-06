@@ -28,6 +28,9 @@ export const FEATURES = {
   eventsModule:   true,
   // Portfolio profesional (medidas, audiencia, marcas, prensa, créditos, representación). Apagado, Studio no los ofrece.
   portfolioModules: true,
+  // Chat de soporte en la app (V1.1, pedido directo; prendido): botón con contador en Mi día e Inicio de Studio, la
+  // conversación en vivo (support_signals por Realtime) y el panel de Soporte en vivo. Apagado, queda Ajustes → Ayuda.
+  supportChat:    true,
 } as const
 
 export type FeatureName = keyof typeof FEATURES

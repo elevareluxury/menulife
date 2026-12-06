@@ -23,6 +23,9 @@ export interface MockState {
   /** Fotos del panel (admin_snapshot_info) y si "Actualizar ahora" no llega a tiempo */
   snapshots?: { name: string; days: number; computed_at: string | null; duration_ms: number | null; error: string | null; error_at: string | null }[]
   snapshotRefreshFails?: boolean
+  /** Chat de soporte: si el equipo figura en línea y cuántos latidos mandó el panel */
+  supportTeamOnline?: boolean
+  supportHeartbeats?: number
   /** Interruptores del sitio (get_site_flags / admin_set_site_flag) */
   siteFlags?: { business: boolean; signups?: boolean; messages?: boolean; subscriptions?: boolean; polls?: boolean }
   /** Estado del sistema: lo que cambia sobre la respuesta de admin_system_status y los hallazgos del autochequeo */
@@ -1064,6 +1067,61 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       if (t.status !== 'new') t.status = 'open'
       return 'ok'
     }
+    // ── Chat de soporte (20261218000001): la consulta activa, no leídos y presencia del equipo ──
+    case 'support_chat_state':
+    case 'support_chat_thread': {
+      if (!isOwner) throw new Error('NOT_AUTHENTICATED')
+      const week = Date.now() - 7 * 86_400_000
+      const t = supportTickets(state).filter(x => x.user_id === OWNER_ID && (['new', 'open', 'waiting_user'].includes(String(x.status))
+        || (x.status === 'resolved' && Date.parse(String(x.resolved_at ?? x.updated_at)) > week)))
+        .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0]
+      const online = !!state.supportTeamOnline
+      if (fn === 'support_chat_state') {
+        const unread = supportMessages(state).filter(m => m.author === 'team' && supportTickets(state).some(x => x.id === m.ticket_id
+          && x.user_id === OWNER_ID && String(m.created_at) > String(x.user_read_at ?? ''))).length
+        return { unread, active: !!t, online }
+      }
+      if (!t) return { ticket: null, messages: [], online }
+      t.user_read_at = new Date().toISOString()
+      return {
+        ticket: { id: t.id, number: t.number, status: t.status, kind: t.kind }, team_read_at: t.team_read_at ?? null, online,
+        messages: supportMessages(state).filter(m => m.ticket_id === t.id && m.author !== 'note')
+          .map(m => ({ id: m.id, author: m.author, body: m.body, created_at: m.created_at })),
+      }
+    }
+    case 'support_chat_send': {
+      if (!isOwner) throw new Error('NOT_AUTHENTICATED')
+      const body = String(args.p_body ?? '').trim()
+      if (!body || body.length > 4000) return { status: 'invalid' }
+      const now = new Date().toISOString()
+      let t = supportTickets(state).find(x => x.user_id === OWNER_ID && ['new', 'open', 'waiting_user'].includes(String(x.status)))
+      if (!t) {
+        t = newTicket(state, { user_id: OWNER_ID, email: 'ana@example.com', kind: 'question', verified: true,
+          context: { ...(args.p_context as Row ?? {}), channel: 'chat' } }, body)
+      } else {
+        supportMessages(state).push({ id: `sm-${supportMessages(state).length + 1}`, ticket_id: t.id, author: 'user', body, created_at: now, email_status: null, email_error: null, author_id: OWNER_ID })
+        if (t.status !== 'new') t.status = 'open'
+      }
+      t.user_read_at = now
+      t.updated_at = now
+      return { status: 'ok', id: t.id, number: t.number }
+    }
+    case 'admin_support_unread': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      return supportTickets(state).filter(t => t.status !== 'closed' && supportMessages(state).some(m => m.ticket_id === t.id
+        && m.author === 'user' && String(m.created_at) > String(t.team_read_at ?? ''))).map(t => t.id)
+    }
+    case 'admin_mark_ticket_read': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id)
+      if (t) t.team_read_at = new Date().toISOString()
+      return null
+    }
+    case 'admin_support_heartbeat': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      state.supportHeartbeats = (state.supportHeartbeats ?? 0) + 1
+      return null
+    }
     case 'submit_support_request': {
       const email = String(args.p_email ?? '').trim().toLowerCase(), kind = String(args.p_kind ?? ''), body = String(args.p_body ?? '').trim()
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !SUPPORT_KINDS.includes(kind) || kind === 'appeal' || body.length < 10 || body.length > 4000) return 'invalid'
@@ -1476,6 +1534,8 @@ export function mockAccessToken(aal: 'aal1' | 'aal2' = 'aal2', amr: string[] = a
 
 export async function installSupabaseMock(context: BrowserContext, state: MockState,
   opts: { signedIn?: boolean; userMetadata?: Record<string, unknown>; appMetadata?: Record<string, unknown>; aal?: 'aal1' | 'aal2' } = {}) {
+  // Realtime (chat de soporte): la conexión se acepta y no contesta; la app cae a preguntar cada tanto, como sin red
+  await context.routeWebSocket(/\/realtime\/v1\//, ws => { ws.onMessage(() => undefined) })
   if (opts.signedIn) {
     const session = {
       access_token: mockAccessToken(opts.aal ?? 'aal2'), refresh_token: 'mock-refresh', token_type: 'bearer', expires_in: 3600,

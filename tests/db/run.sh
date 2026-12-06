@@ -97,7 +97,8 @@ for m in \
   20261214000001_support_account_actions \
   20261215000001_support_order \
   20261216000001_suspension_rules \
-  20261217000001_notice_legal_export_rename; do
+  20261217000001_notice_legal_export_rename \
+  20261218000001_support_chat; do
   "${PSQL[@]}" -f "supabase/migrations/$m.sql" >/dev/null
 done
 
