@@ -20,8 +20,9 @@ mismo: si se cambia un plazo, se cambian los dos en el mismo PR.
 | Copia del email para buscar en el panel (`mycen_private.account_emails`) | Mientras exista la cuenta | Cascada al borrar la cuenta; sigue al email si cambia (trigger) |
 | Contadores de pedidos por IP y por cuenta (`mycen_rate_hits`, hash de la IP o de la cuenta con sal) | **2 días** | pg_cron `mycen-rate-hits-purge` cada hora |
 | Archivos de una cuenta borrada | Se borran al borrar la cuenta (fotos y PDF) | `removeAccountFiles` antes de `delete_my_account`; el equipo puede borrarlos desde Personas |
-| Denuncias (`profile_reports`, `profile_message_reports`) | Mientras exista el perfil denunciado | Cascada al borrar el perfil |
-| Pedidos de verificación e invitaciones (`verification_requests`, `referrals`) | Mientras exista la cuenta | Cascada al borrar la cuenta |
+| Denuncias (`profile_reports`, `profile_message_reports`) | Mientras exista el perfil denunciado; las resueltas, **2 años** (salvo retención legal) | Cascada al borrar el perfil; `mycen_purge_expired()` borra las resueltas hace más de 2 años |
+| Pedidos de verificación e invitaciones (`verification_requests`, `referrals`) | Mientras exista la cuenta; las verificaciones resueltas, **2 años** | Cascada al borrar la cuenta; `mycen_purge_expired()` borra las verificaciones resueltas hace más de 2 años |
+| Notas internas de una cuenta (`support_account_notes`) | Mientras exista la cuenta | Cascada al borrar la cuenta; el equipo las borra desde Personas |
 | Consultas de soporte (`support_tickets`, `support_messages`) | **24 meses** después de resuelta o cerrada; si espera a la persona 14 días, se da por resuelta | pg_cron `mycen-support-housekeeping` (diario, `mycen_support_housekeeping()`); al borrar la cuenta, `user_id` queda vacío y se conserva el email para cerrar el pedido |
 | Links para comprobar identidad (`support_identity_tokens`, sólo el hash) | **24 h** de validez; se borran 7 días después de vencer | `mycen_support_housekeeping()` (pg_cron diario) |
 | Constancias de borrado hecho por el equipo (`mycen_erasure_log`: hashes con sal, sin datos personales) | **3 años** | `mycen_support_housekeeping()` |

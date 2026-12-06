@@ -96,5 +96,13 @@ const hi: SupportDict = {
     invalid: 'यह लिंक मान्य नहीं है। देखें कि यह पूरा है, या team@mycen.id पर लिखें।',
     failed: 'अभी पुष्टि नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।', back: 'Mycen पर जाएँ',
   },
+  order: {
+    macro: 'तैयार जवाब', macroPick: 'एक चुनें…', macroHint: 'यह व्यक्ति की भाषा में लोड होता है; भेजने से पहले जाँच लें।',
+    notesTitle: 'आंतरिक नोट', notesHint: 'सिर्फ़ टीम देखती है। ये गतिविधि में दर्ज होते हैं।', noteLabel: 'नया नोट',
+    noteAdd: 'नोट सहेजें', noteDelete: 'हटाएँ', notesEmpty: 'कोई नोट नहीं।', more: 'और देखें',
+    confirmSuspend: name => `${name} को निलंबित करें? उनका पेज किसी को नहीं दिखेगा।`,
+    confirmUnsuspend: name => `${name} का निलंबन हटाएँ? उनका पेज फिर से दिखेगा।`,
+    confirmVerify: 'इस खाते को सत्यापित का निशान दें?', confirmUnverify: 'इस खाते से सत्यापित का निशान हटाएँ?',
+  },
 }
 export default hi

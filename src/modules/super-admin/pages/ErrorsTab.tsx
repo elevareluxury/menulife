@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAdminT } from '@/i18n/app/admin'
 import { useAdminFormat } from '../lib/adminFormat'
+import { LoadMore } from '../components/LoadMore'
 
 // Registro de errores propio (Lanzamiento L5): lo que falla en los navegadores, agrupado por huella.
 // Todo pasa por RPC que exigen ser super-admin; las tablas no se leen directo.
@@ -161,6 +162,9 @@ export function ErrorsTab() {
           </li>
         ))}
       </ul>
+      {current && <LoadMore key={key} fn="admin_list_errors" args={{ p_status: filter }} items={current.errors}
+        cursor={(x: AppError) => x.last_seen}
+        onMore={more => setResult(prev => prev && prev.key === key ? { ...prev, errors: [...prev.errors, ...more] } : prev)} />}
     </div>
   )
 }

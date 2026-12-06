@@ -96,5 +96,13 @@ const ko: SupportDict = {
     invalid: '올바르지 않은 링크예요. 링크가 온전한지 확인하거나 team@mycen.id로 연락해 주세요.',
     failed: '지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.', back: 'Mycen으로 가기',
   },
+  order: {
+    macro: '자주 쓰는 답변', macroPick: '선택…', macroHint: '상대의 언어로 불러와요. 보내기 전에 확인하세요.',
+    notesTitle: '내부 메모', notesHint: '팀만 볼 수 있으며 활동에 기록돼요.', noteLabel: '새 메모',
+    noteAdd: '메모 저장', noteDelete: '삭제', notesEmpty: '메모가 없어요.', more: '더 보기',
+    confirmSuspend: name => `${name}을(를) 정지할까요? 페이지가 모두에게 보이지 않게 돼요.`,
+    confirmUnsuspend: name => `${name}의 정지를 해제할까요? 페이지가 다시 보여요.`,
+    confirmVerify: '이 계정에 인증 표시를 붙일까요?', confirmUnverify: '이 계정의 인증 표시를 뗄까요?',
+  },
 }
 export default ko

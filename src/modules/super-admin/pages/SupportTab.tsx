@@ -5,6 +5,7 @@ import { useSupportT, type SupportKind, type SupportStatus } from '@/i18n/app/su
 import { useAdminFormat } from '../lib/adminFormat'
 import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_COLOR } from '../lib/adminRpc'
 import { SupportActions } from '../components/SupportActions'
+import { MacroPicker } from '../components/MacroPicker'
 
 // Soporte (auditoría del panel, PR 1): bandeja de consultas que llegan desde la app (Ajustes → Ayuda), desde /soporte
 // y los pedidos de revisión de una suspensión. La respuesta se guarda (admin_reply_ticket) y la manda por mail la Edge
@@ -302,6 +303,7 @@ function TicketDetail({ id, onBack }: { id: string; onBack: () => void }) {
       <section style={CARD} aria-labelledby="reply-label">
         <label id="reply-label" htmlFor="support-reply" style={{ color: TEXT, fontWeight: 700 }}>{s.replyLabel}</label>
         <p style={{ margin: '4px 0 8px', color: MUTED, fontSize: 13 }}>{s.replyHint(detail.email, langName(detail.locale))}</p>
+        <MacroPicker locale={detail.locale} onPick={setReply} />
         <textarea id="support-reply" style={{ ...INPUT, minHeight: 140, resize: 'vertical' }} maxLength={8000}
           value={reply} onChange={e => setReply(e.target.value)} lang={detail.locale} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>

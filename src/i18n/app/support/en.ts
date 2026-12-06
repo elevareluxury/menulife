@@ -96,5 +96,13 @@ const en: SupportDict = {
     invalid: 'This link isn’t valid. Check that it’s complete or write to team@mycen.id.',
     failed: 'We couldn’t confirm it right now. Try again in a while.', back: 'Go to Mycen',
   },
+  order: {
+    macro: 'Canned reply', macroPick: 'Choose one…', macroHint: 'It loads in the person’s language; review it before sending.',
+    notesTitle: 'Internal notes', notesHint: 'Only the team sees them. They’re recorded in Activity.', noteLabel: 'New note',
+    noteAdd: 'Save note', noteDelete: 'Delete', notesEmpty: 'No notes.', more: 'Load more',
+    confirmSuspend: name => `Suspend ${name}? Their page will no longer be visible to anyone.`,
+    confirmUnsuspend: name => `Lift the suspension of ${name}? Their page will be visible again.`,
+    confirmVerify: 'Give this account the verified check mark?', confirmUnverify: 'Remove the verified check mark from this account?',
+  },
 }
 export default en

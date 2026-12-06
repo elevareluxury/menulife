@@ -96,5 +96,13 @@ const zh: SupportDict = {
     invalid: '此链接无效。请检查链接是否完整，或写信至 team@mycen.id。',
     failed: '暂时无法确认，请稍后再试。', back: '前往 Mycen',
   },
+  order: {
+    macro: '预设回复', macroPick: '选择一个…', macroHint: '会以对方的语言载入；发送前请检查。',
+    notesTitle: '内部备注', notesHint: '仅团队可见，并记录在动态中。', noteLabel: '新备注',
+    noteAdd: '保存备注', noteDelete: '删除', notesEmpty: '暂无备注。', more: '加载更多',
+    confirmSuspend: name => `要停用 ${name} 吗？其主页将对所有人隐藏。`,
+    confirmUnsuspend: name => `要解除 ${name} 的停用吗？其主页将重新可见。`,
+    confirmVerify: '要为此账户加上已验证标记吗？', confirmUnverify: '要移除此账户的已验证标记吗？',
+  },
 }
 export default zh

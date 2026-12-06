@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAdminT } from '@/i18n/app/admin'
 import { useAdminFormat } from '../lib/adminFormat'
+import { LoadMore } from '../components/LoadMore'
+import { useSupportT } from '@/i18n/app/support'
 
 // Moderación (Identity Fase 8): denuncias de perfiles y proyectos. Todo pasa por RPC que exigen
 // ser super-admin (super_admins); la tabla de denuncias no se lee directo.
@@ -49,6 +51,7 @@ export function ReportsTab() {
   const { dateTime: fmt } = useAdminFormat()
   const tr = t.reports
   const reasonOf = (reason: string) => (tr.reasons as Record<string, string>)[reason] ?? reason
+  const so = useSupportT().order
   const [filter, setFilter] = useState<'open' | 'resolved'>('open')
   const [reload, setReload] = useState(0)
   const key = `${filter}#${reload}`
@@ -160,7 +163,7 @@ export function ReportsTab() {
                     {tr.dismiss}
                   </button>
                   <button type="button" style={DANGER} disabled={busy !== null}
-                    onClick={() => act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'suspend', p_note: notes[r.id] || reasonOf(r.reason) })}>
+                    onClick={() => { if (window.confirm(so.confirmSuspend(`@${r.profile.handle ?? r.profile.username}`))) void act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'suspend', p_note: notes[r.id] || reasonOf(r.reason) }) }}>
                     {tr.suspend}
                   </button>
                   <button type="button" style={{ ...BTN, borderColor: `${ACCENT}88`, color: ACCENT }} disabled={busy !== null}
@@ -173,6 +176,8 @@ export function ReportsTab() {
           </li>
         ))}
       </ul>
+      {reports && <LoadMore key={key} fn="admin_list_reports" args={{ p_status: filter }} items={reports} cursor={(x: Report) => x.created_at}
+        onMore={more => setResult(prev => prev && prev.key === key ? { ...prev, reports: [...prev.reports, ...more] } : prev)} />}
 
       <MessageReports filter={filter} />
 
@@ -190,13 +195,15 @@ export function ReportsTab() {
                   </p>
                 </div>
                 <button type="button" style={BTN} disabled={busy !== null}
-                  onClick={() => act(p.id, 'admin_set_suspension', { p_profile_id: p.id, p_suspended: false })}>
+                  onClick={() => { if (window.confirm(so.confirmUnsuspend(`@${p.handle ?? p.username}`))) void act(p.id, 'admin_set_suspension', { p_profile_id: p.id, p_suspended: false }) }}>
                   {tr.lift}
                 </button>
               </li>
             ))}
           </ul>
         )}
+      <LoadMore key={`s:${key}`} fn="admin_list_suspended" args={{}} items={suspended} cursor={(x: Suspended) => x.suspended_at}
+        onMore={more => setResult(prev => prev && prev.key === key ? { ...prev, suspended: [...prev.suspended, ...more] } : prev)} />
     </div>
   )
 }
@@ -283,6 +290,9 @@ function MessageReports({ filter }: { filter: 'open' | 'resolved' }) {
           </li>
         ))}
       </ul>
+      {current && <LoadMore key={key} fn="admin_list_message_reports" args={{ p_status: filter }} items={current.items}
+        cursor={(x: MessageReport) => x.created_at}
+        onMore={more => setResult(prev => prev && prev.key === key ? { ...prev, items: [...prev.items, ...more] } : prev)} />}
     </section>
   )
 }

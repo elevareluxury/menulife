@@ -128,6 +128,7 @@ function Badges({ verified, suspended, business, hasProfile, admin }: { verified
 function AccountView({ userId, onBack }: { userId: string; onBack: () => void }) {
   const t = useAdminT()
   const p = t.people
+  const so = useSupportT().order
   const { dateTime, number } = useAdminFormat()
   const [reload, setReload] = useState(0)
   const key = `${userId}#${reload}`
@@ -201,12 +202,13 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                 hasProfile={d.spaces.length > 0} admin={d.is_admin} />
               {d.verification_pending && <p style={{ margin: '8px 0 0', color: '#FCD34D', fontSize: 13 }}>{p.verificationPending}</p>}
               <AccessInfo d={d} />
+              <AccountNotes userId={d.user_id} />
 
               {error && <p role="alert" style={{ color: WARN_COLOR }}>{error}</p>}
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0 18px' }}>
                 <button type="button" style={BTN} disabled={busy || d.spaces.length === 0}
-                  onClick={() => { void act('admin_set_verified', { p_user_id: d.user_id, p_verified: !d.verified_at }) }}>
+                  onClick={() => { if (window.confirm(d.verified_at ? so.confirmUnverify : so.confirmVerify)) void act('admin_set_verified', { p_user_id: d.user_id, p_verified: !d.verified_at }) }}>
                   {d.verified_at ? p.unverify : p.verify}
                 </button>
               </div>
@@ -236,7 +238,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                         {p.suspended} · {dateTime(s.suspended_at)}{s.suspension_reason ? ` · ${s.suspension_reason}` : ''}
                       </p>
                       <button type="button" style={BTN} disabled={busy}
-                        onClick={() => { void act('admin_set_suspension', { p_profile_id: s.id, p_suspended: false, p_reason: null }) }}>
+                        onClick={() => { if (window.confirm(so.confirmUnsuspend(s.handle ? `/${s.handle}` : s.display_name))) void act('admin_set_suspension', { p_profile_id: s.id, p_suspended: false, p_reason: null }) }}>
                         {p.unsuspend}
                       </button>
                     </div>
@@ -246,7 +248,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
                         value={reasons[s.id] ?? ''} onChange={e => setReasons(r => ({ ...r, [s.id]: e.target.value }))} />
                       <div>
                         <button type="button" style={{ ...BTN, borderColor: `${WARN_COLOR}66`, color: WARN_COLOR }} disabled={busy}
-                          onClick={() => { void act('admin_set_suspension', { p_profile_id: s.id, p_suspended: true, p_reason: reasons[s.id]?.trim() || null }) }}>
+                          onClick={() => { if (window.confirm(so.confirmSuspend(s.handle ? `/${s.handle}` : s.display_name))) void act('admin_set_suspension', { p_profile_id: s.id, p_suspended: true, p_reason: reasons[s.id]?.trim() || null }) }}>
                           {p.suspend}
                         </button>
                       </div>
@@ -350,6 +352,57 @@ function AccessInfo({ d }: { d: AccountDetail }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+// Notas internas de la cuenta (Soporte, parte 3): sólo el equipo; cada nota queda en la Actividad
+function AccountNotes({ userId }: { userId: string }) {
+  const so = useSupportT().order
+  const { dateTime } = useAdminFormat()
+  const noteId = useId()
+  const [notes, setNotes] = useState<{ key: string; list: { id: string; body: string; created_at: string; author_email: string | null }[] } | null>(null)
+  const [reload, setReload] = useState(0)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const key = `${userId}#${reload}`
+
+  useEffect(() => {
+    let alive = true
+    void Promise.resolve(adminRpc('admin_list_account_notes', { p_user_id: userId })).then(({ data }) => {
+      if (alive) setNotes({ key, list: Array.isArray(data) ? data as never[] : [] })
+    })
+    return () => { alive = false }
+  }, [userId, key])
+
+  async function run(fn: string, args: Record<string, unknown>) {
+    setBusy(true)
+    const { error } = await adminRpc(fn, args)
+    setBusy(false)
+    if (!error) { setDraft(''); setReload(n => n + 1) }
+  }
+
+  const list = notes && notes.key === key ? notes.list : notes?.list ?? []
+  return (
+    <section style={{ ...CARD, marginTop: 14 }} aria-labelledby="acc-notes" data-testid="account-notes">
+      <h2 id="acc-notes" style={{ margin: '0 0 4px', fontSize: 16, color: TEXT }}>{so.notesTitle}</h2>
+      <p style={{ margin: '0 0 10px', color: MUTED, fontSize: 13 }}>{so.notesHint}</p>
+      {list.length === 0 ? <p style={{ margin: '0 0 10px', color: MUTED, fontSize: 13.5 }}>{so.notesEmpty}</p> : (
+        <ul style={{ listStyle: 'none', margin: '0 0 10px', padding: 0, display: 'grid', gap: 8 }}>
+          {list.map(n => (
+            <li key={n.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'rgba(252,211,77,0.06)', border: '1px solid rgba(252,211,77,0.35)' }}>
+              <p style={{ margin: 0, color: MUTED, fontSize: 12.5 }}>{n.author_email ?? '—'} · {dateTime(n.created_at)}</p>
+              <p style={{ margin: '4px 0 0', color: TEXT, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.body}</p>
+              <button type="button" style={{ ...BTN, marginTop: 6 }} disabled={busy}
+                onClick={() => { void run('admin_delete_account_note', { p_note_id: n.id }) }}>{so.noteDelete}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label htmlFor={noteId} style={{ display: 'block', color: MUTED, fontSize: 13, marginBottom: 4 }}>{so.noteLabel}</label>
+      <textarea id={noteId} style={{ ...INPUT, minHeight: 70, resize: 'vertical' }} maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} />
+      <button type="button" style={{ ...BTN, marginTop: 8 }} disabled={busy || !draft.trim()}
+        onClick={() => { void run('admin_add_account_note', { p_user_id: userId, p_body: draft.trim() }) }}>{so.noteAdd}</button>
     </section>
   )
 }

@@ -703,7 +703,11 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
     case 'admin_list_reports': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
       const open = args.p_status !== 'resolved'
-      return state.tables.profile_reports.filter(r => (r.status === 'open') === open).map(r => {
+      // Como la base (20261215000001): más nuevas primero, desde p_before, de a p_limit (100 por defecto)
+      const before = args.p_before ? String(args.p_before) : null
+      const limit = Math.min(Math.max(Number(args.p_limit ?? 100), 1), 200)
+      return state.tables.profile_reports.filter(r => (r.status === 'open') === open && (!before || String(r.created_at) < before))
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit).map(r => {
         const p = state.tables.profiles.find(x => x.id === r.profile_id)!
         return {
           ...r, project: null,
@@ -1070,6 +1074,27 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
           reset_mfa: strong, ban: strong, unban: strong, delete_account: strong,
         },
       }
+    }
+    // ── Soporte, parte 3 (20261215000001): notas de la cuenta ──
+    case 'admin_add_account_note': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const body = String(args.p_body ?? '').trim()
+      if (!body || body.length > 2000) throw new Error('INVALID')
+      const notes = (state.tables.support_account_notes ??= [])
+      const id = `note-${notes.length + 1}`
+      notes.push({ id, user_id: args.p_user_id, body, created_at: new Date(Date.now() + notes.length).toISOString(), author_email: 'ana@example.com' })
+      audit(state, 'account_note_added', 'account', String(args.p_user_id), {})
+      return id
+    }
+    case 'admin_list_account_notes': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      return (state.tables.support_account_notes ?? []).filter(n => n.user_id === args.p_user_id)
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    }
+    case 'admin_delete_account_note': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      state.tables.support_account_notes = (state.tables.support_account_notes ?? []).filter(n => n.id !== args.p_note_id)
+      return null
     }
     case 'admin_support_team': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')

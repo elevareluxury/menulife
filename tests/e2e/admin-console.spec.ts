@@ -32,6 +32,9 @@ test('resumen de Mycen: cuentas, publicados y lo pendiente con su link', async (
 test('buscar una persona, ver su ficha y suspender su Space (queda en la actividad del equipo)', async ({ page, context }) => {
   const state = adminState()
   await installSupabaseMock(context, state, { signedIn: true })
+  // Suspender y levantar piden confirmación (Soporte, parte 3)
+  const confirms: string[] = []
+  page.on('dialog', d => { confirms.push(d.message()); void d.accept() })
   await page.goto('/super-admin/personas')
   await page.getByRole('searchbox').fill('beto')
   await page.getByRole('button', { name: 'Buscar' }).click()
@@ -53,6 +56,7 @@ test('buscar una persona, ver su ficha y suspender su Space (queda en la activid
   // Volver atrás conserva la búsqueda
   await page.goto('/super-admin/personas?q=beto')
   await expect(page.getByRole('button', { name: /Beto Gómez/ })).toBeVisible()
+  expect(confirms[0]).toContain('¿Suspender')
 })
 
 test('menú: Business agrupado y plegable; en el celular, barra de abajo sin hamburguesa', async ({ page, context }) => {

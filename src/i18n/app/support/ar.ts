@@ -96,5 +96,13 @@ const ar: SupportDict = {
     invalid: 'هذا الرابط غير صالح. تأكد أنه كامل أو راسل team@mycen.id.',
     failed: 'تعذّر التأكيد الآن. حاول مرة أخرى بعد قليل.', back: 'الذهاب إلى Mycen',
   },
+  order: {
+    macro: 'ردّ جاهز', macroPick: 'اختر ردًّا…', macroHint: 'يُحمَّل بلغة الشخص؛ راجعه قبل الإرسال.',
+    notesTitle: 'ملاحظات داخلية', notesHint: 'لا يراها إلا الفريق، وتُسجَّل في النشاط.', noteLabel: 'ملاحظة جديدة',
+    noteAdd: 'حفظ الملاحظة', noteDelete: 'حذف', notesEmpty: 'لا توجد ملاحظات.', more: 'عرض المزيد',
+    confirmSuspend: name => `إيقاف ${name}؟ لن تظهر صفحته لأي أحد.`,
+    confirmUnsuspend: name => `رفع الإيقاف عن ${name}؟ ستظهر صفحته من جديد.`,
+    confirmVerify: 'منح هذا الحساب علامة التوثيق؟', confirmUnverify: 'إزالة علامة التوثيق من هذا الحساب؟',
+  },
 }
 export default ar
