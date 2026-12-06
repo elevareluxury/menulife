@@ -127,9 +127,11 @@ export function RegisterPage() {
         }, captcha.token),
       })
       if (authError) throw authError
-      if (!authData.user) throw new Error('signup without user')
 
-      // Email confirmation required — no session yet
+      // Sin sesión = falta confirmar el email. Supabase respondió OK y mandó el mail: la cuenta quedó creada aunque el
+      // usuario no venga (con confirmación por mail, GoTrue devuelve el usuario sin envolver y supabase-js 2.106 lo
+      // descarta; también pasa con un email ya registrado, que Supabase no revela). Antes esto mostraba "No pudimos
+      // crear tu cuenta" con el mail ya enviado (errores "signup without user" del panel).
       if (!authData.session) {
         // /login muestra "Confirmá tu cuenta" fijo (con "Reenviar el mail"), no un aviso que se va
         rememberPendingConfirm(email)
