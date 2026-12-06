@@ -81,7 +81,7 @@ from restaurants x
 join auth.users u on u.id = x.owner_id
 where x.owner_id in (
   select p.user_id from profiles p
-  where p.username in ('test-restaurant', 'cocosss', 'cocoshow', 'luca-koko', 'valenlife', 'defiestaenelmar',
+  where p.username in ('test-restaurant', 'cocosss', 'cocoshow', 'luca-koko', 'defiestaenelmar',
                        'claudio-produccion', 'rocco-cafe', 'valentinaresiliolife-gmail-com')
 )
 order by u.email;
