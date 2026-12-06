@@ -63,5 +63,38 @@ const it: SupportDict = {
     sendReply: 'Invia risposta', sendResolve: 'Invia e segna come risolta', noteLabel: 'Nota interna',
     noteHint: 'La vede solo il team.', addNote: 'Salva nota', count: n => (n === 1 ? '1 messaggio' : `${n} messaggi`),
   },
+  actions: {
+    title: 'Azioni sull’account', intro: 'Ogni azione resta nell’Attività del team con il numero della richiesta. I link arrivano solo all’email dell’account.',
+    verifiedByMail: when => `Verificata via email il ${when}.`, pending: 'Abbiamo inviato il link di verifica: la persona deve ancora toccarlo.',
+    identityCheck: 'Verifica l’identità via email', loginLink: 'Invia link di accesso', loginHint: 'Utile se l’email di conferma non è arrivata o non riesce ad accedere.',
+    recovery: 'Invia link per cambiare la password', resetMfa: 'Rimuovi la verifica in due passaggi', ban: 'Blocca l’accesso', unban: 'Ripristina l’accesso',
+    deleteAccount: 'Elimina l’account',
+    deleteWarning: 'Elimina l’account, i suoi Space, foto, PDF e tutto Life OS. Non si può annullare. Resta una traccia senza dati personali.',
+    banWarning: 'La persona non potrà accedere finché non ripristini l’accesso. I suoi dati non cambiano.',
+    mfaWarning: 'Poi potrà accedere solo con la password o con Google. Riceve un’email di avviso.',
+    typeEmail: email => `Per confermare, scrivi l’email dell’account: ${email}`, emailLabel: 'Email dell’account', confirm: 'Conferma', cancel: 'Annulla',
+    working: 'In corso…', done: 'Fatto.', sentMail: 'Fatto, abbiamo inviato l’email.', deleted: n => `Account eliminato (${n} file).`,
+    reasons: {
+      not_verified: 'Prima verifica l’identità: la richiesta è arrivata senza sessione.', no_account: 'Non c’è un account con questa email.',
+      account_mismatch: 'L’account non è quello di questa richiesta.', already_verified: 'Già verificata.',
+      is_admin: 'È un account del team: va gestito a mano.', legal_hold: 'Ha una conservazione legale: non si può eliminare.',
+      has_business: 'Ha un’attività su Business: va eliminato a mano.', invalid_action: 'Azione sconosciuta.',
+      email_mismatch: 'L’email non coincide con quella dell’account.', no_resend_key: 'Manca il segreto RESEND_API_KEY in Supabase: l’email non è partita.',
+      link_failed: 'Supabase non è riuscito a creare il link.', ban_failed: 'Supabase non è riuscito a cambiare l’accesso.', failed: 'Non è stato possibile. Riprova.',
+    },
+  },
+  access: {
+    email: 'Email', title: 'Accesso', emailConfirmed: 'Email confermata', emailNotConfirmed: 'Email non confermata', providers: 'Accede con',
+    mfa: 'Verifica in due passaggi', on: 'Attiva', off: 'No', banned: 'Accesso bloccato', language: 'Lingua', timezone: 'Fuso orario',
+    tickets: 'Richieste di assistenza', none: 'Nessuna',
+  },
+  confirm: {
+    title: 'Conferma la tua identità', checking: 'Conferma in corso…',
+    ok: 'Fatto, abbiamo confermato che sei tu. Il team di Mycen può aiutarti con il tuo account: ti scriveremo via email.',
+    used: 'Questo link è già stato usato. Se ti serve altro, rispondi all’email del team.',
+    expired: 'Questo link è scaduto. Rispondi all’email del team e te ne mandiamo un altro.',
+    invalid: 'Questo link non è valido. Controlla che sia completo o scrivi a team@mycen.id.',
+    failed: 'Non siamo riusciti a confermarlo ora. Riprova tra poco.', back: 'Vai a Mycen',
+  },
 }
 export default it

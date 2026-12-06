@@ -107,6 +107,15 @@ Palabras que aparecen mucho:
     llega a la casilla de esa consulta. Si dice "No se pudo mandar el mail (no_resend_key)", falta el secreto.
   - Detalle: [`soporte.md`](soporte.md) → "La bandeja de Soporte"
 
+- [ ] **Publicar las acciones de soporte** (después de aplicar `20261214000001_support_account_actions.sql`)
+  - Qué es: la función `admin-support` que manda los links (comprobar identidad, entrar, cambiar la contraseña), saca
+    los dos pasos, bloquea el acceso y borra cuentas a pedido desde Super-admin → Soporte.
+  - Pasos: GitHub → **Actions** → "Publicar funciones de Supabase" → **Run workflow** → `admin-support` (usa el mismo
+    `RESEND_API_KEY` de Soporte).
+  - Cómo sé que anduvo: en una consulta de prueba, "Mandar link para entrar" dice **"Listo, le mandamos el mail."** y
+    llega el mail con el botón "Entrar a Mycen".
+  - Detalle: [`soporte.md`](soporte.md)
+
 - [x] **Limpiar los perfiles de prueba** — hecho el 06/12/2026: los 6 de prueba (todos con negocio en Business) despublicados; valenlife es real
   - Qué es: que los perfiles de prueba no salgan en Google ni en el sitemap.
   - Pasos: SQL Editor → `docs/lanzamiento/sql/limpiar-perfiles-prueba.sql`: primero sólo el PASO 1 (sólo lee), revisá

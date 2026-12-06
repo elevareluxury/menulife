@@ -5,7 +5,10 @@ do $$ begin
 end $$;
 create schema auth;
 create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now(), last_sign_in_at timestamptz,
-  email_confirmed_at timestamptz);
+  email_confirmed_at timestamptz, banned_until timestamptz, raw_user_meta_data jsonb not null default '{}'::jsonb);
+-- Con qué entra cada cuenta (email, google, apple…), como en Supabase
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null);
 -- Factores de la verificación en dos pasos (como en Supabase: la app no lee la tabla)
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, status text not null,
   factor_type text not null default 'totp');

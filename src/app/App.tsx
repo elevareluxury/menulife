@@ -37,6 +37,7 @@ const DashboardPage = lazy(() => import('./routes/dashboard').then(m => ({ defau
 const DashboardHome = lazy(() => import('./routes/dashboard').then(m => ({ default: m.DashboardHome })))
 const ProfilePublicPage = lazy(() => import('@/modules/profile/pages/ProfilePublicPage').then(m => ({ default: m.ProfilePublicPage })))
 const LegalPage       = lazy(() => import('@/modules/legal/LegalPage').then(m => ({ default: m.LegalPage })))
+const SupportConfirmPage = lazy(() => import('@/modules/support/components/SupportConfirmPage'))
 const ProjectPublicPage = lazy(() => import('@/modules/profile/pages/ProjectPublicPage').then(m => ({ default: m.ProjectPublicPage })))
 const StudioShell     = lazy(() => import('@/modules/studio/StudioShell').then(m => ({ default: m.StudioShell })))
 const StudioOverview  = lazy(() => import('@/modules/studio/pages/OverviewPage').then(m => ({ default: m.OverviewPage })))
@@ -202,6 +203,7 @@ function App() {
           <Route path="/terminos"   element={<LegalPage doc="terms" />} />
           <Route path="/privacidad" element={<LegalPage doc="privacy" />} />
           <Route path="/soporte"    element={<LegalPage doc="support" />} />
+          <Route path="/soporte/confirmar" element={<SupportConfirmPage />} />
           <Route path="/eliminar-cuenta" element={<LegalPage doc="deletion" />} />
           {/* ── Mycen Studio — edición de la identidad (Profile) ── */}
           <Route path="/studio" element={<ErrorBoundary label="studio"><StudioShell /></ErrorBoundary>}>

@@ -28,7 +28,8 @@ Rumbo de Identity: `docs/identity/` (auditoría Fase 0, 13 decisiones aprobadas 
 - El visitante anónimo **nunca** lee tablas: usa las RPC `get_public_profile`, `get_public_project`, `get_profile_contact_card`,
   `track_profile_event`, `check_username`, `report_profile`, `public_sitemap`, `report_client_error`, `submit_profile_message`,
   `track_product_event` (sin sesión, sólo `signup_started`), `subscribe_profile`, `get_site_flags`, `get_poll_results`,
-  `vote_profile_poll` y `submit_support_request` (formulario de `/soporte`).
+  `vote_profile_poll`, `submit_support_request` (formulario de `/soporte`) y `support_confirm_identity` (link del mail de
+  soporte, `/soporte/confirmar`).
 - Proyectos (Fase 5): `content_objects` (type='project') + `content_blocks`. Son de la identidad y se publican por su cuenta
   (`publish_project` → `published_snapshot`; Studio no puede escribir el snapshot ni pasar a "publicado" directo).
   Los módulos `project`/`portfolio` guardan sólo ids en `content`; `get_public_profile` les agrega `projects` (tarjetas de lo
@@ -1036,8 +1037,22 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   `RESEND_API_KEY`, mail en el idioma de la consulta armado por `supabase/functions/support-mail/mail.ts`) →
   `admin_mark_support_mail`. Bitácora: `ticket_*`. `cron_alert_digest` suma `support_new` (mail 📩 al equipo).
   Retención: `mycen_support_housekeeping` (pg_cron diario; 14 días esperando = resuelta, 24 meses resuelta = se borra).
-  Textos en `src/i18n/app/support/` (12 idiomas); privacidad y SGSI actualizados. Partes 2 y 3 (acciones sobre la
-  cuenta, roles, respuestas preparadas) en la auditoría.
+  Textos en `src/i18n/app/support/` (12 idiomas); privacidad y SGSI actualizados. Parte 3 (roles, respuestas
+  preparadas) en la auditoría.
+- Soporte, parte 2 (`20261214000001_support_account_actions.sql`, tests en `support_account_actions.test.sql`,
+  `adminSupportMail.test.ts` y `support-actions.spec.ts`): acciones sobre la cuenta en la ficha de la consulta
+  (`SupportActions`, `admin_ticket_support_state`). La base decide con `admin_support_can(acción, cuenta, consulta)`:
+  links al email de la propia cuenta (`login_link` = magiclink que también confirma, `recovery`) sin comprobar; con la
+  consulta comprobada, `reset_mfa`, `ban`/`unban` y `delete_account`; nunca sobre cuentas del equipo; borrar, sin
+  retención legal ni negocio. Comprobar identidad: Edge Function `admin-support` (service role) guarda sólo el hash del
+  token (`mycen_support_store_identity_token`, sólo `service_role`) y manda `/soporte/confirmar?t=` (`SupportConfirmPage`,
+  `support_confirm_identity` pública: 24 h, un uso, saca el token de la barra) → consulta `verified` +
+  `identity_verified_at` + vinculada a la cuenta del email. `admin_support_authorize` anota `support_<acción>` antes de
+  hacerla; `admin_reset_mfa` y `admin_delete_account` piden escribir el email de la cuenta; borrar deja
+  `mycen_erasure_log` (hashes con sal, 3 años) y la función borra antes fotos y PDF. Mails en 12 idiomas
+  (`supabase/functions/admin-support/mail.ts`). `admin_account_detail` suma email confirmado, proveedores, dos pasos,
+  bloqueo, idioma, zona, retención y consultas (Personas → "Acceso", `AccessInfo`) y anota `account_viewed` una vez
+  por hora. Topes por cuenta: `admin_reset_mfa`/`admin_delete_account` 10 por hora.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAdminT } from '@/i18n/app/admin'
+import { useSupportT, type SupportKind, type SupportStatus } from '@/i18n/app/support'
 import { useAdminFormat } from '../lib/adminFormat'
 import { adminFunction, adminRpc, BTN, CARD, INPUT, MUTED, OK_COLOR, TEXT, WARN_COLOR } from '../lib/adminRpc'
 import { removeAccountFiles } from '@/lib/accountFiles'
@@ -25,6 +26,10 @@ interface SpaceRow {
 interface AccountDetail {
   user_id: string; email: string | null; created_at: string; last_sign_in_at: string | null
   is_admin: boolean; verified_at: string | null; has_business: boolean; verification_pending: boolean
+  // Soporte, parte 2 (20261214000001): para atender sin entrar a Supabase
+  email_confirmed_at?: string | null; banned_until?: string | null; providers?: string[]; mfa_factors?: number
+  locale?: string | null; timezone?: string | null
+  tickets?: { id: string; number: number; kind: SupportKind; status: SupportStatus; created_at: string }[]
   spaces: SpaceRow[]
   life: { tasks: number; captures: number; habits: number; transactions: number; last_activity: string | null }
 }
@@ -195,6 +200,7 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
               <Badges verified={!!d.verified_at} suspended={d.spaces.some(s => s.suspended_at)} business={d.has_business}
                 hasProfile={d.spaces.length > 0} admin={d.is_admin} />
               {d.verification_pending && <p style={{ margin: '8px 0 0', color: '#FCD34D', fontSize: 13 }}>{p.verificationPending}</p>}
+              <AccessInfo d={d} />
 
               {error && <p role="alert" style={{ color: WARN_COLOR }}>{error}</p>}
 
@@ -304,5 +310,46 @@ function AccountView({ userId, onBack }: { userId: string; onBack: () => void })
             </>
           )}
     </div>
+  )
+}
+
+// Acceso y consultas de la cuenta (Soporte, parte 2): sólo lo necesario para atender, nunca secretos
+function AccessInfo({ d }: { d: AccountDetail }) {
+  const ts = useSupportT()
+  const x = ts.access
+  const { dateTime } = useAdminFormat()
+  if (d.providers === undefined) return null
+  const rows: [string, string][] = [
+    [x.email, d.email_confirmed_at ? `${x.emailConfirmed} · ${dateTime(d.email_confirmed_at)}` : x.emailNotConfirmed],
+    [x.providers, d.providers.length ? d.providers.join(', ') : '—'],
+    [x.mfa, (d.mfa_factors ?? 0) > 0 ? x.on : x.off],
+    [x.language, d.locale ?? '—'],
+    [x.timezone, d.timezone ?? '—'],
+  ]
+  return (
+    <section style={{ ...CARD, marginTop: 14 }} aria-labelledby="acc-access" data-testid="account-access">
+      <h2 id="acc-access" style={{ margin: '0 0 8px', fontSize: 16, color: TEXT }}>{x.title}</h2>
+      {d.banned_until && <p style={{ margin: '0 0 8px', color: WARN_COLOR, fontSize: 13.5, fontWeight: 700 }}>{x.banned}</p>}
+      <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt style={{ fontSize: 12, color: MUTED }}>{label}</dt>
+            <dd style={{ margin: 0, fontSize: 14, color: TEXT, overflowWrap: 'anywhere' }}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 style={{ margin: '12px 0 6px', fontSize: 14, color: TEXT }}>{x.tickets}</h3>
+      {!d.tickets?.length ? <p style={{ margin: 0, color: MUTED, fontSize: 13.5 }}>{x.none}</p> : (
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 4 }}>
+          {d.tickets.map(tk => (
+            <li key={tk.id}>
+              <Link to={`/super-admin/soporte?t=${tk.id}`} style={{ color: '#93C5FD', display: 'inline-block', minHeight: 44, padding: '10px 0' }}>
+                #{tk.number} · {ts.kinds[tk.kind]} · {ts.status[tk.status]} · {dateTime(tk.created_at)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

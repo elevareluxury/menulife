@@ -63,5 +63,38 @@ const zh: SupportDict = {
     sendReply: '发送回复', sendResolve: '发送并标记为已解决', noteLabel: '内部备注',
     noteHint: '仅团队可见。', addNote: '保存备注', count: n => `${n} 条消息`,
   },
+  actions: {
+    title: '账户操作', intro: '每项操作都会连同咨询编号记录在“团队动态”中。链接只会发送到该账户的邮箱。',
+    verifiedByMail: when => `已于 ${when} 通过邮件确认。`, pending: '已发送身份确认链接：对方还需点按。',
+    identityCheck: '通过邮件确认身份', loginLink: '发送登录链接', loginHint: '适用于没收到确认邮件或无法登录的情况。',
+    recovery: '发送修改密码链接', resetMfa: '移除两步验证', ban: '封禁登录', unban: '恢复登录',
+    deleteAccount: '删除账户',
+    deleteWarning: '将删除该账户及其 Space、照片、PDF 和全部 Life OS 数据，且无法撤销。会保留一条不含个人数据的记录。',
+    banWarning: '在你恢复之前，对方将无法登录。其数据不会改变。',
+    mfaWarning: '之后对方只需密码或 Google 即可登录，并会收到提醒邮件。',
+    typeEmail: email => `请输入账户邮箱以确认：${email}`, emailLabel: '账户邮箱', confirm: '确认', cancel: '取消',
+    working: '处理中…', done: '完成。', sentMail: '完成，邮件已发送。', deleted: n => `账户已删除（${n} 个文件）。`,
+    reasons: {
+      not_verified: '请先确认身份：该咨询并非登录后提交。', no_account: '没有使用该邮箱的账户。',
+      account_mismatch: '该账户不属于这条咨询。', already_verified: '已确认。',
+      is_admin: '这是团队账户：请手动处理。', legal_hold: '该账户处于法律保全中，无法删除。',
+      has_business: '该账户有 Business 商家：请手动删除。', invalid_action: '未知操作。',
+      email_mismatch: '邮箱与账户邮箱不一致。', no_resend_key: 'Supabase 中缺少 RESEND_API_KEY 密钥：邮件未发出。',
+      link_failed: 'Supabase 无法生成链接。', ban_failed: 'Supabase 无法修改登录状态。', failed: '操作失败，请重试。',
+    },
+  },
+  access: {
+    email: '邮箱', title: '登录', emailConfirmed: '邮箱已确认', emailNotConfirmed: '邮箱未确认', providers: '登录方式',
+    mfa: '两步验证', on: '已开启', off: '否', banned: '已封禁登录', language: '语言', timezone: '时区',
+    tickets: '客服咨询', none: '无',
+  },
+  confirm: {
+    title: '确认你的身份', checking: '正在确认…',
+    ok: '好了，我们已确认是你本人。Mycen 团队现在可以帮助你处理账户：我们会发邮件给你。',
+    used: '此链接已被使用。如需其他帮助，请回复团队的邮件。',
+    expired: '此链接已过期。请回复团队的邮件，我们会再发一个。',
+    invalid: '此链接无效。请检查链接是否完整，或写信至 team@mycen.id。',
+    failed: '暂时无法确认，请稍后再试。', back: '前往 Mycen',
+  },
 }
 export default zh

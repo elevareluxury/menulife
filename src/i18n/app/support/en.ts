@@ -63,5 +63,38 @@ const en: SupportDict = {
     sendReply: 'Send reply', sendResolve: 'Send and mark resolved', noteLabel: 'Internal note',
     noteHint: 'Only the team sees it.', addNote: 'Save note', count: n => (n === 1 ? '1 message' : `${n} messages`),
   },
+  actions: {
+    title: 'Account actions', intro: 'Every action is recorded in Team activity with the request number. Links only go to the account’s email.',
+    verifiedByMail: when => `Verified by email on ${when}.`, pending: 'We sent the identity link: they still need to tap it.',
+    identityCheck: 'Verify identity by email', loginLink: 'Send a log-in link', loginHint: 'Useful if the confirmation email didn’t arrive or they can’t log in.',
+    recovery: 'Send a password-change link', resetMfa: 'Remove two-step verification', ban: 'Block access', unban: 'Restore access',
+    deleteAccount: 'Delete the account',
+    deleteWarning: 'This deletes the account, its Spaces, photos, PDFs and all of Life OS. It can’t be undone. A record without personal data is kept.',
+    banWarning: 'The person won’t be able to log in until you restore access. Their data doesn’t change.',
+    mfaWarning: 'They’ll be able to log in with just their password or Google. They get a notice email.',
+    typeEmail: email => `To confirm, type the account email: ${email}`, emailLabel: 'Account email', confirm: 'Confirm', cancel: 'Cancel',
+    working: 'Working…', done: 'Done.', sentMail: 'Done, we sent the email.', deleted: n => `Account deleted (${n} files).`,
+    reasons: {
+      not_verified: 'Verify their identity first: the request came without a session.', no_account: 'There is no account with this email.',
+      account_mismatch: 'That account doesn’t belong to this request.', already_verified: 'Already verified.',
+      is_admin: 'It’s a team account: handle it manually.', legal_hold: 'It has a legal hold: it can’t be deleted.',
+      has_business: 'It has a Business account: delete it manually.', invalid_action: 'Unknown action.',
+      email_mismatch: 'The email doesn’t match the account’s.', no_resend_key: 'The RESEND_API_KEY secret is missing in Supabase: no email was sent.',
+      link_failed: 'Supabase couldn’t create the link.', ban_failed: 'Supabase couldn’t change access.', failed: 'It couldn’t be done. Try again.',
+    },
+  },
+  access: {
+    email: 'Email', title: 'Access', emailConfirmed: 'Email confirmed', emailNotConfirmed: 'Email not confirmed', providers: 'Logs in with',
+    mfa: 'Two-step verification', on: 'On', off: 'No', banned: 'Access blocked', language: 'Language', timezone: 'Time zone',
+    tickets: 'Support requests', none: 'None',
+  },
+  confirm: {
+    title: 'Confirm your identity', checking: 'Confirming…',
+    ok: 'Done, we confirmed it’s you. The Mycen team can now help you with your account: we’ll write to your email.',
+    used: 'This link has already been used. If you need anything else, reply to the team’s email.',
+    expired: 'This link has expired. Reply to the team’s email and we’ll send you another one.',
+    invalid: 'This link isn’t valid. Check that it’s complete or write to team@mycen.id.',
+    failed: 'We couldn’t confirm it right now. Try again in a while.', back: 'Go to Mycen',
+  },
 }
 export default en

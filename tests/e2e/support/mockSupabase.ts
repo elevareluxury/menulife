@@ -32,6 +32,8 @@ export interface MockState {
   pushStatus?: Row | null
   /** Crecimiento: respuestas de admin_growth_* (si no, unas de ejemplo calculadas sobre el estado) */
   growth?: { overview?: Row; retention?: Row[]; funnel?: Row; adoption?: Row }
+  /** Soporte, parte 2: estado de acceso simulado por cuenta (dos pasos, bloqueo, email sin confirmar) */
+  authFlags?: Record<string, { mfa?: number; banned?: boolean; unconfirmed?: boolean }>
   /** Ajustes del Estado del sistema (admin_set_status_setting) */
   statusSettings?: Record<string, string>
   /**
@@ -1036,6 +1038,39 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
         })),
       }
     }
+    // ── Soporte, parte 2 (20261214000001) ──
+    case 'support_confirm_identity': {
+      const tok = String(args.p_token ?? '')
+      if (!/^[A-Za-z0-9_-]{32,128}$/.test(tok)) return 'invalid'
+      const k = (state.tables.support_identity_tokens ?? []).find(x => x.token === tok)
+      if (!k) return 'invalid'
+      if (k.used_at) return 'used'
+      if (Date.parse(String(k.expires_at)) < Date.now()) return 'expired'
+      k.used_at = new Date().toISOString()
+      const t = supportTickets(state).find(x => x.id === k.ticket_id)
+      if (t) { t.verified = true; t.identity_verified_at = k.used_at; t.user_id ??= mockAccounts(state).find(a => a.email === t.email)?.user_id ?? null }
+      return 'ok'
+    }
+    case 'admin_ticket_support_state': {
+      if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
+      const t = supportTickets(state).find(x => x.id === args.p_ticket_id)
+      if (!t) return null
+      const acc = mockAccounts(state).find(a => a.user_id === t.user_id || (!t.user_id && a.email === t.email))
+      const flags = (state.authFlags ??= {})[acc?.user_id ?? ''] ?? {}
+      const isAdmin = !!acc && state.tables.super_admins.some(x => x.user_id === acc.user_id)
+      const strong = !acc ? 'no_account' : !t.verified ? 'not_verified' : isAdmin ? 'is_admin' : 'ok'
+      return {
+        identity_verified_at: t.identity_verified_at ?? null,
+        identity_check_pending: (state.tables.support_identity_tokens ?? []).some(k => k.ticket_id === t.id && !k.used_at),
+        account: acc ? { user_id: acc.user_id, email_confirmed: flags.unconfirmed ? false : true, banned: !!flags.banned,
+          mfa_factors: flags.mfa ?? 0, is_admin: isAdmin, legal_hold: false, has_business: false } : null,
+        can: {
+          identity_check: t.verified ? 'already_verified' : acc ? 'ok' : 'no_account',
+          login_link: acc ? 'ok' : 'no_account', recovery: acc ? 'ok' : 'no_account',
+          reset_mfa: strong, ban: strong, unban: strong, delete_account: strong,
+        },
+      }
+    }
     case 'admin_support_team': {
       if (!isOwner || !state.tables.super_admins.some(a => a.user_id === OWNER_ID)) throw new Error('NOT_ADMIN')
       return [{ user_id: OWNER_ID, email: 'ana@example.com' }]
@@ -1126,6 +1161,10 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
           subscribers: state.tables.profile_subscribers.filter(m => m.profile_id === p.id).length,
         })),
         life: { tasks: 3, captures: 2, habits: 1, transactions: 4, last_activity: a.created_at },
+        email_confirmed_at: (state.authFlags?.[a.user_id]?.unconfirmed) ? null : a.created_at,
+        banned_until: state.authFlags?.[a.user_id]?.banned ? '2126-01-01T00:00:00Z' : null,
+        providers: ['email'], mfa_factors: state.authFlags?.[a.user_id]?.mfa ?? 0, locale: 'es', timezone: 'America/Argentina/Buenos_Aires',
+        tickets: supportTickets(state).filter(t => t.user_id === a.user_id).map(t => ({ id: t.id, number: t.number, kind: t.kind, status: t.status, created_at: t.created_at })),
       }
     }
     case 'admin_list_audit': {

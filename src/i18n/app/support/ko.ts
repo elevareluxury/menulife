@@ -63,5 +63,38 @@ const ko: SupportDict = {
     sendReply: '답변 보내기', sendResolve: '보내고 해결됨으로 표시', noteLabel: '내부 메모',
     noteHint: '팀만 볼 수 있어요.', addNote: '메모 저장', count: n => `메시지 ${n}개`,
   },
+  actions: {
+    title: '계정 작업', intro: '모든 작업은 문의 번호와 함께 팀 활동에 기록됩니다. 링크는 계정 이메일로만 보내집니다.',
+    verifiedByMail: when => `${when}에 이메일로 확인됨.`, pending: '본인 확인 링크를 보냈어요. 아직 누르지 않았어요.',
+    identityCheck: '이메일로 본인 확인', loginLink: '로그인 링크 보내기', loginHint: '인증 메일을 받지 못했거나 로그인할 수 없을 때 유용해요.',
+    recovery: '비밀번호 변경 링크 보내기', resetMfa: '2단계 인증 해제', ban: '로그인 차단', unban: '로그인 복구',
+    deleteAccount: '계정 삭제',
+    deleteWarning: '계정과 Space, 사진, PDF, Life OS 전체가 삭제되며 되돌릴 수 없어요. 개인 정보가 없는 기록만 남아요.',
+    banWarning: '복구할 때까지 로그인할 수 없어요. 데이터는 바뀌지 않아요.',
+    mfaWarning: '이후 비밀번호나 Google만으로 로그인할 수 있어요. 알림 메일이 발송돼요.',
+    typeEmail: email => `확인하려면 계정 이메일을 입력하세요: ${email}`, emailLabel: '계정 이메일', confirm: '확인', cancel: '취소',
+    working: '처리 중…', done: '완료했어요.', sentMail: '완료했어요. 메일을 보냈어요.', deleted: n => `계정을 삭제했어요(파일 ${n}개).`,
+    reasons: {
+      not_verified: '먼저 본인 확인을 하세요. 로그인 없이 온 문의예요.', no_account: '이 이메일을 쓰는 계정이 없어요.',
+      account_mismatch: '이 문의의 계정이 아니에요.', already_verified: '이미 확인됐어요.',
+      is_admin: '팀 계정이에요. 직접 처리하세요.', legal_hold: '법적 보존 중이라 삭제할 수 없어요.',
+      has_business: 'Business 사업장이 있어요. 직접 삭제하세요.', invalid_action: '알 수 없는 작업이에요.',
+      email_mismatch: '계정 이메일과 일치하지 않아요.', no_resend_key: 'Supabase에 RESEND_API_KEY가 없어 메일이 발송되지 않았어요.',
+      link_failed: 'Supabase가 링크를 만들지 못했어요.', ban_failed: 'Supabase가 로그인 상태를 바꾸지 못했어요.', failed: '실패했어요. 다시 시도해 주세요.',
+    },
+  },
+  access: {
+    email: '이메일', title: '로그인', emailConfirmed: '이메일 인증됨', emailNotConfirmed: '이메일 미인증', providers: '로그인 방식',
+    mfa: '2단계 인증', on: '켜짐', off: '아니요', banned: '로그인 차단됨', language: '언어', timezone: '시간대',
+    tickets: '고객 지원 문의', none: '없음',
+  },
+  confirm: {
+    title: '본인 확인', checking: '확인하는 중…',
+    ok: '본인임을 확인했어요. 이제 Mycen 팀이 계정 문제를 도와드릴 수 있어요. 이메일로 연락드릴게요.',
+    used: '이미 사용된 링크예요. 다른 도움이 필요하면 팀의 메일에 답장해 주세요.',
+    expired: '만료된 링크예요. 팀의 메일에 답장하시면 새 링크를 보내드릴게요.',
+    invalid: '올바르지 않은 링크예요. 링크가 온전한지 확인하거나 team@mycen.id로 연락해 주세요.',
+    failed: '지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.', back: 'Mycen으로 가기',
+  },
 }
 export default ko
