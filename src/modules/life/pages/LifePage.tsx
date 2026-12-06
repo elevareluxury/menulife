@@ -30,6 +30,7 @@ import { useToday } from '../hooks/useToday'
 import { getHabitIcon } from '../lib/lifePalette'
 import { useInsights } from '../hooks/useInsights'
 import { InstallAppButton } from '@/components/ui/InstallAppButton'
+import { SupportChatButton } from '@/modules/support/components/SupportChat'
 import { InsightCard } from '../components/InsightCard'
 import { colors, font, fontDisplay, radius, shadow, fadeInUp, stagger, tint, ink } from '../design-system'
 import { FEATURES } from '@/lib/features'
@@ -526,6 +527,7 @@ export function LifePage() {
               </button>
             )}
             <InstallAppButton iconOnly style={iconBtn} />
+            <SupportChatButton area="life" style={iconBtn} />
             <button type="button" onClick={() => setLangOpen(true)} aria-label={t.home.language} title={t.home.language}
               style={iconBtn}>
               <Globe size={16} aria-hidden="true" />

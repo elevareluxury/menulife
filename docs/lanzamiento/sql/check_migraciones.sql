@@ -99,7 +99,9 @@ with checks(migracion, aplicada) as (values
   ('20261216000001_suspension_rules',                exists (select 1 from information_schema.columns where table_name = 'profiles' and column_name = 'suspension_rule')
                                                       and exists (select 1 from pg_proc where proname = 'admin_suspension_notice')),
   ('20261217000001_notice_legal_export_rename',      to_regclass('public.legal_requests') is not null
-                                                      and to_regprocedure('public.admin_rename_username(uuid, text, boolean)') is not null)
+                                                      and to_regprocedure('public.admin_rename_username(uuid, text, boolean)') is not null),
+  ('20261218000001_support_chat',                    to_regclass('public.support_signals') is not null
+                                                      and to_regprocedure('public.support_chat_send(text, jsonb)') is not null)
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks

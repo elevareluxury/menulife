@@ -4,6 +4,7 @@ import { useAppLang } from '@/i18n/app/store'
 import { langLocale } from '@/i18n/app/languages'
 import { useAuthStore } from '@/store/authStore'
 import { SupportSheet } from './SupportSheet'
+import { SupportChatButton } from './SupportChat'
 import { BODY_MAX, loadMyTickets, replyTicket, type MyTicket } from '../lib/supportApi'
 
 // "Ayuda" en Studio → Ajustes y Life OS → Ajustes: escribir al equipo y ver las consultas con sus respuestas.
@@ -83,7 +84,10 @@ export function SupportCard({ area, titleClassName, titleStyle }: { area: 'studi
     <section aria-labelledby="support-card-title" data-testid="support-card" style={{ display: 'grid', gap: 10 }}>
       <h2 id="support-card-title" className={titleClassName} style={titleStyle ?? { margin: 0, fontSize: 16 }}>{t.card.title}</h2>
       <p style={{ margin: 0, fontSize: 14, color: 'var(--my-muted)' }}>{t.card.intro}</p>
-      <button type="button" className="my-secondary" onClick={() => setOpen(true)}>{t.card.write}</button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <SupportChatButton area={area} label className="my-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, width: 'auto' }} />
+        <button type="button" className="my-secondary" onClick={() => setOpen(true)}>{t.card.write}</button>
+      </div>
       {tickets === null && <p role="alert" style={{ margin: 0, fontSize: 13.5, color: 'var(--my-danger)' }}>{t.card.loadFailed}</p>}
       {tickets && tickets.length > 0 && (
         <div>

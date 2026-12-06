@@ -9,6 +9,7 @@ import { useCopy } from '../lib/useCopy'
 import { useStudioT } from '@/i18n/app/studio'
 import { useEverywhereT } from '@/i18n/app/share/everywhere'
 import { InstallAppButton } from '@/components/ui/InstallAppButton'
+import { SupportChatButton } from '@/modules/support/components/SupportChat'
 import { useCanAddToHome } from '@/hooks/useInstallPWA'
 import { Huella } from '@/design'
 import { huellaSeed } from '@/lib/huella'
@@ -41,7 +42,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={o.title} subtitle={o.subtitle} actions={canAddToHome ? <InstallAppButton className="st-btn st-btn-ghost st-btn-sm" /> : undefined} />
+      <PageHeader title={o.title} subtitle={o.subtitle} actions={<>{canAddToHome && <InstallAppButton className="st-btn st-btn-ghost st-btn-sm" />}<SupportChatButton area="studio" label className="st-btn st-btn-ghost st-btn-sm" /></>} />
 
       <section className="st-card">
         {/* El perfil arriba de todo: foto (o la huella), nombre, qué hace y su dirección, sobre su huella */}

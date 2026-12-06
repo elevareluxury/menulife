@@ -1088,6 +1088,20 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   carpetas de más de 7 días se borran en cada llamada de `admin-support`. Username: `admin_rename_username(perfil, nuevo,
   liberar)` desde Personas (`RenameUsername`); sin liberar, el anterior redirige. Textos del panel en `support.dsa|legal|
   hold|rename` (12 idiomas); privacidad y SGSI actualizados.
+- Chat de soporte en la app (V1.1, `FEATURES.supportChat`; `20261218000001_support_chat.sql`, tests en
+  `support_chat.test.sql`, `supportMail.test.ts` y `support-chat.spec.ts`): `SupportChatButton` (contador de no leídos;
+  Mi día, Inicio de Studio y Ajustes → Ayuda) abre `SupportChatSheet` (`src/modules/support/components/SupportChat.tsx`)
+  → `support_chat_thread` (la consulta activa o resuelta hace < 7 días; marca `user_read_at`) / `support_chat_send`
+  (sigue esa consulta o crea una `question` con `context.channel = 'chat'`; mensajes de 1 carácter; 60 por hora y 300
+  por día) / `support_chat_state` (no leídos, activa, equipo en línea). En vivo: `support_signals` (una fila por
+  consulta, sin contenido; RLS: la propia o el equipo con aal2; en la publicación `supabase_realtime`) con
+  `watchSignals` (`lib/supportChat.ts`; sin Realtime pregunta cada 8–60 s y al volver a la pestaña). Panel: Soporte "En
+  vivo" (`admin_support_heartbeat` cada minuto = "el equipo está en línea" < 3 min), punto de no leídos
+  (`admin_support_unread`), abrir marca `team_read_at` (`admin_mark_ticket_read`; la persona ve "Visto"). `support-mail`:
+  si la persona tenía el chat abierto (< 2 min) no manda el mail (`admin_skip_support_mail`, 'skipped' = "Sin mail: lo
+  vio en el chat"); si no, además le manda un push a sus dispositivos (`supportPush`, VAPID de life-reminders) que abre
+  `/studio?ayuda=1` o `/life?ayuda=1`. Ojo: un `adminRpc(...)` sin `await`/`then` no se ejecuta (usar
+  `void Promise.resolve(adminRpc(...))`). El mock acepta el WebSocket de Realtime sin contestar (`routeWebSocket`).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

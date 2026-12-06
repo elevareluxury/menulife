@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildSupportMail, SUPPORT_LOCALES, supportLocale } from '../../supabase/functions/support-mail/mail'
+import { buildSupportMail, SUPPORT_LOCALES, supportLocale, supportPush } from '../../supabase/functions/support-mail/mail'
 import { APP_LANGS } from '../../src/i18n/app/languages'
 
 // Mail de una respuesta de soporte (Edge Function support-mail): número en el asunto, idioma de la consulta y el texto
@@ -27,5 +27,15 @@ describe('buildSupportMail', () => {
   it('tiene los 12 idiomas de la app', () => {
     expect([...SUPPORT_LOCALES].sort()).toEqual([...APP_LANGS].sort())
     for (const l of SUPPORT_LOCALES) expect(supportLocale(l)).toBe(l)
+  })
+})
+
+describe('supportPush (chat de soporte)', () => {
+  it('título en el idioma de la consulta, el comienzo de la respuesta y abre el chat donde escribió', () => {
+    const p = supportPush({ locale: 'pt', body: 'Olá!\n\nResponda   aqui', area: 'life', number: 1042 })
+    expect(p).toEqual({ title: 'A equipe do Mycen respondeu', body: 'Olá! Responda aqui', url: '/life?ayuda=1', tag: 'support-1042' })
+    expect(supportPush({ locale: 'xx', body: 'a'.repeat(300), area: 'otra', number: 1 }).url).toBe('/studio?ayuda=1')
+    expect(supportPush({ locale: 'es', body: 'a'.repeat(300), area: 'studio', number: 1 }).body).toHaveLength(120)
+    for (const l of SUPPORT_LOCALES) expect(supportPush({ locale: l, body: 'x', area: 'studio', number: 1 }).title.length).toBeGreaterThan(5)
   })
 })

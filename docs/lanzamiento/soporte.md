@@ -83,6 +83,11 @@ días. Con una retención por abuso sexual infantil no se puede.
 Por defecto la anterior redirige a la nueva; "Liberar la dirección anterior" la deja libre para otra persona (sin
 redirección). Para darle la dirección a una marca, reservala en Nombres reservados con el email de la marca.
 
+**Chat en la app**: la persona toca el globito (Mi día, Inicio de Studio o Ajustes → Ayuda) y escribe; llega a
+Soporte como una consulta "Una duda" con `channel=chat` y un punto azul hasta que la abrís. Con Soporte abierto, figurás
+"en línea" y la persona lo ve; la conversación se actualiza sola de los dos lados y ve "Visto" cuando la abriste. Si
+tenía el chat abierto al responder, no sale el mail; si no, le llega el mail y un aviso al celular.
+
 Para que salgan los mails: secreto `RESEND_API_KEY` en Supabase → Edge Functions → Secrets y publicar `support-mail` y
 `admin-support` (GitHub → Actions → "Publicar funciones de Supabase").
 
