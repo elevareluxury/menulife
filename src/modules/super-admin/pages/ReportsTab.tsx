@@ -4,6 +4,7 @@ import { useAdminT } from '@/i18n/app/admin'
 import { useAdminFormat } from '../lib/adminFormat'
 import { LoadMore } from '../components/LoadMore'
 import { useSupportT } from '@/i18n/app/support'
+import { sendSuspensionNotice } from '../lib/adminRpc'
 
 // Moderación (Identity Fase 8): denuncias de perfiles y proyectos. Todo pasa por RPC que exigen
 // ser super-admin (super_admins); la tabla de denuncias no se lee directo.
@@ -81,9 +82,20 @@ export function ReportsTab() {
     setBusy(id); setActionError(null)
     const { error: e } = await rpc(fn, args)
     setBusy(null)
-    if (e) { setActionError(t.common.actionFailed); return }
+    if (e) { setActionError(t.common.actionFailed); return false }
     setReload(n => n + 1)
+    return true
   }, [t])
+  const tsr = useSupportT().rules
+  const [notice, setNotice] = useState<string | null>(null)
+  // Suspender desde una denuncia: la regla es su motivo; después se le avisa por mail a la persona
+  const suspendFromReport = useCallback(async (r: Report) => {
+    if (!window.confirm(so.confirmSuspend(`@${r.profile.handle ?? r.profile.username}`))) return
+    const ok = await act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'suspend', p_note: notes[r.id]?.trim() || null })
+    if (!ok) return
+    const sent = await sendSuspensionNotice(r.profile.id)
+    setNotice(sent === 'sent' ? tsr.noticeSent : sent === 'csam' ? tsr.noticeCsam : tsr.noticeFailed)
+  }, [act, notes, so, tsr])
 
   // Abuso sexual infantil: suspende la cuenta entera, cierra sus denuncias y retiene la evidencia (admin_csam_action)
   const csam = useCallback(async (r: Report) => {
@@ -122,6 +134,7 @@ export function ReportsTab() {
         </section>
       )}
       {error && <p role="alert" style={{ color: ACCENT }}>{error}</p>}
+      {notice && <p role="status" style={{ color: MUTED, fontSize: 13.5 }}>{notice}</p>}
       {reports === null && <p role="status" style={{ color: MUTED }}>{t.common.loading}</p>}
       {reports?.length === 0 && !error && (
         <div style={CARD}><p style={{ margin: 0, color: MUTED }}>{filter === 'open' ? tr.noneOpen : tr.noneResolved}</p></div>
@@ -163,7 +176,7 @@ export function ReportsTab() {
                     {tr.dismiss}
                   </button>
                   <button type="button" style={DANGER} disabled={busy !== null}
-                    onClick={() => { if (window.confirm(so.confirmSuspend(`@${r.profile.handle ?? r.profile.username}`))) void act(r.id, 'admin_resolve_report', { p_report_id: r.id, p_action: 'suspend', p_note: notes[r.id] || reasonOf(r.reason) }) }}>
+                    onClick={() => { void suspendFromReport(r) }}>
                     {tr.suspend}
                   </button>
                   <button type="button" style={{ ...BTN, borderColor: `${ACCENT}88`, color: ACCENT }} disabled={busy !== null}

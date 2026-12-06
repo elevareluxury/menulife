@@ -2,11 +2,12 @@
 // del super-admin; antes de hacer nada, la base decide y lo anota (admin_support_authorize / admin_reset_mfa /
 // admin_support_can + admin_delete_account, todas con mycen_assert_admin y aal2). Lo que necesita permisos del servidor
 // (mandar links de acceso, bloquear, borrar archivos, guardar el token de comprobar identidad) lo hace con service role.
-// Acciones: identity_check, login_link, recovery, reset_mfa, ban, unban, delete_account.
+// Acciones: identity_check, login_link, recovery, reset_mfa, ban, unban, delete_account y suspension_notice (aviso de
+// suspensión con la regla, sin consulta: admin_suspension_notice decide y nunca avisa con retención por abuso infantil).
 // Secretos de Supabase: RESEND_API_KEY, SUPPORT_FROM (opcional), SITE_URL (opcional, https://mycen.id).
 // SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los pone Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { buildActionMail, type SupportMailKind } from './mail.ts'
+import { buildActionMail, buildSuspensionMail, type SupportMailKind } from './mail.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -81,12 +82,32 @@ async function run(req: Request): Promise<Response> {
   const ticketId = typeof body?.ticket_id === 'string' ? body.ticket_id : ''
   const userId = typeof body?.user_id === 'string' && UUID.test(body.user_id) ? body.user_id : null
   const confirmEmail = typeof body?.confirm_email === 'string' ? body.confirm_email : ''
-  if (!ACTIONS.includes(action) || !UUID.test(ticketId)) return json({ error: 'invalid_request' }, 400)
-
   const url = Deno.env.get('SUPABASE_URL')!
   const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
     auth: { persistSession: false }, global: { headers: { Authorization: auth } },
   })
+
+  // Aviso de suspensión: sin consulta, la base decide (y lo anota) con la sesión del super-admin
+  if (body?.action === 'suspension_notice') {
+    const profileId = typeof body?.profile_id === 'string' ? body.profile_id : ''
+    if (!UUID.test(profileId)) return json({ error: 'invalid_request' }, 400)
+    const info = await caller.rpc('admin_suspension_notice', { p_profile_id: profileId })
+    if (info.error) return json({ error: 'forbidden' }, 403)
+    const d = info.data as { ok: boolean; reason?: string; email?: string; locale?: string; handle?: string; rule?: string; detail?: string | null }
+    if (!d.ok) return json({ status: 'refused', reason: d.reason }, 409)
+    const key = Deno.env.get('RESEND_API_KEY')
+    if (!key) return json({ status: 'failed', reason: 'no_resend_key' }, 502)
+    const mail = buildSuspensionMail({ locale: d.locale, handle: d.handle ?? '', rule: d.rule, detail: d.detail })
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: Deno.env.get('SUPPORT_FROM') || 'Mycen <team@mycen.id>', to: [d.email], reply_to: 'team@mycen.id',
+        subject: mail.subject, text: mail.text, html: mail.html }),
+    }).catch(() => null)
+    return res && res.ok ? json({ status: 'done', mail: 'sent' }) : json({ status: 'failed', reason: res ? `resend_${res.status}` : 'resend_unreachable' }, 502)
+  }
+
+  if (!ACTIONS.includes(action) || !UUID.test(ticketId)) return json({ error: 'invalid_request' }, 400)
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
   // Sacar los dos pasos: lo hace la base; acá sólo el aviso a la cuenta

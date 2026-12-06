@@ -55,10 +55,13 @@ test('desde Life OS → Ajustes también, y la hoja pasa axe en los dos temas', 
 })
 
 test('un Space suspendido puede pedir revisión desde el aviso de Studio', async ({ page, context }) => {
-  const state = createState({ profiles: [profileRow({ suspended_at: '2026-12-01T10:00:00Z', suspension_reason: 'spam' })] })
+  const state = createState({ profiles: [profileRow({ suspended_at: '2026-12-01T10:00:00Z', suspension_reason: 'Vende seguidores', suspension_rule: 'scam' })] })
   await installSupabaseMock(context, state, { signedIn: true })
   await page.goto('/studio')
   const notice = page.locator('.st-suspended')
+  // La regla traducida y el detalle (DSA art. 17)
+  await expect(notice.getByTestId('suspension-rule')).toContainText('Regla que incumple: Estafa o fraude')
+  await expect(notice.getByTestId('suspension-rule')).toContainText('Detalle: Vende seguidores')
   await notice.getByRole('button', { name: 'Pedir revisión' }).click()
   const sheet = page.getByRole('dialog', { name: 'Pedir revisión' })
   await expect(sheet.getByRole('combobox')).toHaveCount(0)

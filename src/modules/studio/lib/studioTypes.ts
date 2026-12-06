@@ -45,6 +45,8 @@ export interface StudioProfile {
   /** Moderación (Fase 8): sólo lo cambia un administrador */
   suspended_at?: string | null
   suspension_reason?: string | null
+  /** Regla que incumple (20261216000001): Studio la muestra traducida */
+  suspension_rule?: string | null
 }
 
 export interface ContactCardSettings {

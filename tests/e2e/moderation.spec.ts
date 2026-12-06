@@ -60,7 +60,11 @@ test('el admin revisa la denuncia, suspende el perfil y después levanta la susp
   await expect(report).toContainText('No es Ana')
   await expect(report).toContainText('1 denuncia abierta sobre este perfil')
   await report.getByRole('textbox').fill('Suplanta a otra diseñadora')
+  await page.route('**/functions/v1/admin-support', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', mail: 'sent' }) }))
   await report.getByRole('button', { name: 'Suspender perfil' }).click()
+  await expect(page.getByText('Le avisamos por mail.')).toBeVisible()
+  // La regla es el motivo de la denuncia; lo escrito queda como detalle
+  expect(state.tables.profiles[0].suspension_rule).toBe('impersonation')
 
   await expect(page.getByText('No hay denuncias abiertas.')).toBeVisible()
   const suspended = page.getByRole('list', { name: 'Perfiles suspendidos' })

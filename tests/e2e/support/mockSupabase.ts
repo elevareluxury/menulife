@@ -400,6 +400,9 @@ function senderBlocked(state: MockState, profileId: string, contact: string): bo
   return (state.tables.profile_blocked_senders ?? []).some(b => b.profile_id === profileId && b.contact_key === contactKey(contact))
 }
 
+// Reglas de suspensión (= profiles_suspension_rule_check, 20261216000001)
+const SUSPENSION_RULES = ['spam', 'scam', 'impersonation', 'hate', 'violence', 'sexual', 'illegal', 'copyright', 'privacy', 'other']
+
 // Soporte (20261213000001): consultas y mensajes del mock
 const SUPPORT_KINDS = ['question', 'account', 'bug', 'appeal', 'data_access', 'data_erasure', 'legal']
 const supportTickets = (state: MockState) => (state.tables.support_tickets ??= [])
@@ -730,6 +733,8 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       if (!p) throw new Error('NOT_FOUND')
       p.suspended_at = args.p_suspended ? (p.suspended_at ?? new Date().toISOString()) : null
       p.suspension_reason = args.p_suspended ? (args.p_reason ?? null) : null
+      // = 20261216000001: la regla (desconocida o sin regla = 'other'); levantar la borra
+      p.suspension_rule = args.p_suspended ? (SUSPENSION_RULES.includes(String(args.p_rule)) ? args.p_rule : 'other') : null
       audit(state, args.p_suspended ? 'space_suspended' : 'space_unsuspended', 'profiles', String(p.id), { handle: handleOf(state, p), reason: p.suspension_reason })
       return null
     }
@@ -742,7 +747,8 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       else {
         const p = state.tables.profiles.find(x => x.id === r.profile_id)!
         p.suspended_at = p.suspended_at ?? now
-        p.suspension_reason = args.p_note ?? r.reason
+        p.suspension_reason = args.p_note ?? null
+        p.suspension_rule = SUSPENSION_RULES.includes(String(r.reason)) ? r.reason : 'other'
         state.tables.profile_reports.filter(x => x.profile_id === r.profile_id && x.status === 'open')
           .forEach(x => Object.assign(x, { status: 'actioned', resolution_note: args.p_note ?? null, resolved_at: now }))
       }

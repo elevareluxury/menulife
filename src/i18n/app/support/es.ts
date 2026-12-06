@@ -199,6 +199,19 @@ const es = {
     confirmVerify: '¿Poner el tilde de verificada a esta cuenta?',
     confirmUnverify: '¿Quitar el tilde de verificada a esta cuenta?',
   },
+  rules: {
+    label: 'Regla que incumple',
+    detail: 'Detalle',
+    pick: 'Elegí la regla',
+    names: {
+      spam: 'Spam o contenido engañoso', scam: 'Estafa o fraude', impersonation: 'Suplantación de identidad',
+      hate: 'Odio o acoso', violence: 'Violencia o amenazas', sexual: 'Contenido sexual', illegal: 'Contenido ilegal',
+      copyright: 'Derechos de autor', privacy: 'Datos privados de otra persona', other: 'Otra regla de contenido',
+    } as Record<string, string>,
+    noticeSent: 'Le avisamos por mail.',
+    noticeCsam: 'No se le avisa: hay una retención por abuso sexual infantil.',
+    noticeFailed: 'No se pudo mandar el aviso por mail.',
+  },
 }
 
 export type SupportDict = typeof es

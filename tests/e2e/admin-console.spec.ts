@@ -44,10 +44,21 @@ test('buscar una persona, ver su ficha y suspender su Space (queda en la activid
   await expect(page.getByText('Denuncias abiertas: 1')).toBeVisible()
   await expect(page.getByText(/nunca se muestra acá/)).toBeVisible()
 
+  // La regla es obligatoria (DSA art. 17): sin elegirla no se puede suspender
+  await expect(page.getByRole('button', { name: 'Suspender' })).toBeDisabled()
+  await page.getByRole('combobox', { name: 'Regla que incumple' }).selectOption('spam')
   await page.getByRole('textbox', { name: /Motivo/ }).fill('Spam repetido')
+  const notices: unknown[] = []
+  await page.route('**/functions/v1/admin-support', async route => {
+    notices.push(route.request().postDataJSON())
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', mail: 'sent' }) })
+  })
   await page.getByRole('button', { name: 'Suspender' }).click()
   await expect(page.getByRole('button', { name: 'Levantar suspensión' })).toBeVisible()
+  await expect(page.getByText('Le avisamos por mail.')).toBeVisible()
+  expect(notices).toEqual([{ action: 'suspension_notice', profile_id: 'p-beto' }])
   expect(state.tables.profiles.find(p => p.id === 'p-beto')!.suspension_reason).toBe('Spam repetido')
+  expect(state.tables.profiles.find(p => p.id === 'p-beto')!.suspension_rule).toBe('spam')
 
   await page.goto('/super-admin/actividad')
   await expect(page.getByText('Suspendió un Space')).toBeVisible()

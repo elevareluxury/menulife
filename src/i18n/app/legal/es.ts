@@ -238,7 +238,7 @@ const es = {
       { list: [
         "**Supabase:** base de datos, inicio de sesión y archivos.",
         "**Vercel:** alojamiento de la aplicación y entrega de las páginas.",
-        "**Resend:** envío de los mails de tu cuenta. También manda las respuestas del equipo a tus consultas de soporte.",
+        "**Resend:** envío de los mails de tu cuenta. También manda las respuestas del equipo a tus consultas de soporte. Si el equipo suspende un perfil, también le manda a su dueño un aviso con la regla que incumple y cómo pedir revisión.",
         "**Cloudflare (Turnstile):** la verificación anti-bots del registro, el inicio de sesión y la recuperación de contraseña. Al abrir esas pantallas, Cloudflare recibe datos técnicos de tu navegador (como la dirección IP) sólo para comprobar que no sos un bot.",
         "**Cloudflare R2:** guarda una copia de seguridad diaria de las fotos y los PDF que suben los perfiles, para poder recuperarlos si algo falla. Lo que se borra en Mycen queda en esa copia 30 días y después se elimina.",
         "**Google Web Risk:** revisamos con Google los links públicos de los perfiles y proyectos publicados, para encontrar estafas y virus. Se manda sólo el link; nada tuyo ni de quien visita. Si un link es peligroso, lo revisa el equipo de Mycen.",

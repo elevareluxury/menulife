@@ -104,5 +104,15 @@ const zh: SupportDict = {
     confirmUnsuspend: name => `要解除 ${name} 的停用吗？其主页将重新可见。`,
     confirmVerify: '要为此账户加上已验证标记吗？', confirmUnverify: '要移除此账户的已验证标记吗？',
   },
+  rules: {
+    label: '违反的规则', detail: '详情', pick: '选择规则',
+    names: {
+      spam: '垃圾信息或误导性内容', scam: '诈骗或欺诈', impersonation: '冒充他人',
+      hate: '仇恨或骚扰', violence: '暴力或威胁', sexual: '色情内容', illegal: '违法内容',
+      copyright: '版权', privacy: '他人的隐私数据', other: '其他内容规则',
+    },
+    noticeSent: '已发送邮件通知对方。', noticeCsam: '不发送通知：该账户处于儿童性虐待相关的法律保全中。',
+    noticeFailed: '通知邮件发送失败。',
+  },
 }
 export default zh

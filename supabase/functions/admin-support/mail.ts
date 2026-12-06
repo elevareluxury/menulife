@@ -133,3 +133,61 @@ export function buildActionMail(kind: SupportMailKind, input: { locale: unknown;
     + `</div></body></html>`
   return { subject, text, html }
 }
+
+// ─── Aviso de suspensión (DSA art. 17): qué se restringió, por qué (la regla), el detalle y cómo pedir revisión ───
+export const SUSPENSION_RULES = ['spam', 'scam', 'impersonation', 'hate', 'violence', 'sexual', 'illegal', 'copyright', 'privacy', 'other'] as const
+type Rule = (typeof SUSPENSION_RULES)[number]
+interface SuspensionCopy {
+  subject: string
+  body: (handle: string, rule: string) => string
+  detail: string
+  appeal: string
+  rules: Record<Rule, string>
+}
+const S: Record<MailLocale, SuspensionCopy> = {
+  es: { subject: 'Suspendimos tu perfil de Mycen', body: (h, r) => `Una persona del equipo de Mycen suspendió tu perfil mycen.id/${h} porque incumple esta regla de contenido: ${r}. Mientras tanto no se ve tu página, ni tus proyectos, ni tu tarjeta de contacto. Podés seguir entrando y editando.`, detail: 'Detalle', appeal: 'Si creés que es un error, entrá a Mycen Studio y tocá "Pedir revisión", o respondé este mail. Lo revisa una persona. Reglas: mycen.id/terminos#reglas',
+    rules: { spam: 'spam o contenido engañoso', scam: 'estafa o fraude', impersonation: 'suplantación de identidad', hate: 'odio o acoso', violence: 'violencia o amenazas', sexual: 'contenido sexual', illegal: 'contenido ilegal', copyright: 'derechos de autor', privacy: 'datos privados de otra persona', other: 'otra regla de contenido' } },
+  en: { subject: 'We suspended your Mycen profile', body: (h, r) => `A person on the Mycen team suspended your profile mycen.id/${h} because it breaks this content rule: ${r}. In the meantime your page, projects and contact card aren’t visible. You can still log in and edit.`, detail: 'Details', appeal: 'If you think it’s a mistake, open Mycen Studio and tap "Request a review", or reply to this email. A person will review it. Rules: mycen.id/terminos#reglas',
+    rules: { spam: 'spam or misleading content', scam: 'scam or fraud', impersonation: 'impersonation', hate: 'hate or harassment', violence: 'violence or threats', sexual: 'sexual content', illegal: 'illegal content', copyright: 'copyright', privacy: 'someone else’s private data', other: 'another content rule' } },
+  pt: { subject: 'Suspendemos seu perfil do Mycen', body: (h, r) => `Uma pessoa da equipe do Mycen suspendeu seu perfil mycen.id/${h} porque ele viola esta regra de conteúdo: ${r}. Enquanto isso, sua página, seus projetos e seu cartão de contato não aparecem. Você continua podendo entrar e editar.`, detail: 'Detalhe', appeal: 'Se achar que é um erro, entre no Mycen Studio e toque em "Pedir revisão", ou responda este e-mail. Uma pessoa vai revisar. Regras: mycen.id/terminos#reglas',
+    rules: { spam: 'spam ou conteúdo enganoso', scam: 'golpe ou fraude', impersonation: 'falsa identidade', hate: 'ódio ou assédio', violence: 'violência ou ameaças', sexual: 'conteúdo sexual', illegal: 'conteúdo ilegal', copyright: 'direitos autorais', privacy: 'dados privados de outra pessoa', other: 'outra regra de conteúdo' } },
+  fr: { subject: 'Nous avons suspendu votre profil Mycen', body: (h, r) => `Une personne de l’équipe Mycen a suspendu votre profil mycen.id/${h} car il enfreint cette règle de contenu : ${r}. En attendant, votre page, vos projets et votre carte de contact ne sont plus visibles. Vous pouvez toujours vous connecter et modifier.`, detail: 'Détail', appeal: 'Si vous pensez qu’il s’agit d’une erreur, ouvrez Mycen Studio et touchez « Demander un réexamen », ou répondez à cet e-mail. Une personne l’examinera. Règles : mycen.id/terminos#reglas',
+    rules: { spam: 'spam ou contenu trompeur', scam: 'arnaque ou fraude', impersonation: 'usurpation d’identité', hate: 'haine ou harcèlement', violence: 'violence ou menaces', sexual: 'contenu sexuel', illegal: 'contenu illégal', copyright: 'droit d’auteur', privacy: 'données privées d’une autre personne', other: 'autre règle de contenu' } },
+  de: { subject: 'Wir haben dein Mycen-Profil gesperrt', body: (h, r) => `Eine Person aus dem Mycen-Team hat dein Profil mycen.id/${h} gesperrt, weil es gegen diese Inhaltsregel verstößt: ${r}. Solange sind deine Seite, deine Projekte und deine Kontaktkarte nicht sichtbar. Du kannst dich weiter einloggen und bearbeiten.`, detail: 'Details', appeal: 'Wenn du denkst, dass es ein Fehler ist, öffne Mycen Studio und tippe auf „Überprüfung beantragen" oder antworte auf diese E-Mail. Eine Person prüft es. Regeln: mycen.id/terminos#reglas',
+    rules: { spam: 'Spam oder irreführende Inhalte', scam: 'Betrug', impersonation: 'Identitätsanmaßung', hate: 'Hass oder Belästigung', violence: 'Gewalt oder Drohungen', sexual: 'sexuelle Inhalte', illegal: 'illegale Inhalte', copyright: 'Urheberrecht', privacy: 'private Daten einer anderen Person', other: 'andere Inhaltsregel' } },
+  it: { subject: 'Abbiamo sospeso il tuo profilo Mycen', body: (h, r) => `Una persona del team di Mycen ha sospeso il tuo profilo mycen.id/${h} perché viola questa regola sui contenuti: ${r}. Nel frattempo la tua pagina, i tuoi progetti e il tuo biglietto da visita non sono visibili. Puoi continuare ad accedere e a modificare.`, detail: 'Dettaglio', appeal: 'Se pensi che sia un errore, apri Mycen Studio e tocca "Chiedi una revisione", oppure rispondi a questa email. La esaminerà una persona. Regole: mycen.id/terminos#reglas',
+    rules: { spam: 'spam o contenuti ingannevoli', scam: 'truffa o frode', impersonation: 'furto d’identità', hate: 'odio o molestie', violence: 'violenza o minacce', sexual: 'contenuti sessuali', illegal: 'contenuti illegali', copyright: 'diritto d’autore', privacy: 'dati privati di un’altra persona', other: 'altra regola sui contenuti' } },
+  zh: { subject: '我们已停用你的 Mycen 主页', body: (h, r) => `Mycen 团队成员停用了你的主页 mycen.id/${h}，因为它违反了以下内容规则：${r}。在此期间，你的页面、项目和联系人卡片都不可见。你仍然可以登录并编辑。`, detail: '详情', appeal: '如果你认为这是误判，请打开 Mycen Studio 并点按“申请复审”，或直接回复此邮件。会有工作人员审核。规则：mycen.id/terminos#reglas',
+    rules: { spam: '垃圾信息或误导性内容', scam: '诈骗或欺诈', impersonation: '冒充他人', hate: '仇恨或骚扰', violence: '暴力或威胁', sexual: '色情内容', illegal: '违法内容', copyright: '版权', privacy: '他人的隐私数据', other: '其他内容规则' } },
+  ja: { subject: 'Mycen のプロフィールを停止しました', body: (h, r) => `Mycen チームの担当者が、プロフィール mycen.id/${h} を停止しました。次のコンテンツのルールに違反しているためです：${r}。その間、ページ、プロジェクト、連絡先カードは表示されません。ログインと編集は引き続きできます。`, detail: '詳細', appeal: '誤りだと思われる場合は、Mycen Studio を開いて「再審査を依頼」をタップするか、このメールに返信してください。担当者が確認します。ルール：mycen.id/terminos#reglas',
+    rules: { spam: 'スパムや誤解を招く内容', scam: '詐欺', impersonation: 'なりすまし', hate: 'ヘイトや嫌がらせ', violence: '暴力や脅迫', sexual: '性的なコンテンツ', illegal: '違法なコンテンツ', copyright: '著作権', privacy: '他人の個人情報', other: 'その他のコンテンツのルール' } },
+  ko: { subject: 'Mycen 프로필을 정지했어요', body: (h, r) => `Mycen 팀원이 프로필 mycen.id/${h}을(를) 정지했어요. 다음 콘텐츠 규칙을 어겼기 때문이에요: ${r}. 그동안 페이지, 프로젝트, 연락처 카드는 보이지 않아요. 로그인과 편집은 계속할 수 있어요.`, detail: '세부 내용', appeal: '잘못됐다고 생각하면 Mycen Studio를 열고 "재검토 요청"을 누르거나 이 메일에 답장해 주세요. 팀원이 직접 검토해요. 규칙: mycen.id/terminos#reglas',
+    rules: { spam: '스팸 또는 오해를 부르는 콘텐츠', scam: '사기', impersonation: '사칭', hate: '혐오 또는 괴롭힘', violence: '폭력 또는 위협', sexual: '성적인 콘텐츠', illegal: '불법 콘텐츠', copyright: '저작권', privacy: '다른 사람의 개인 정보', other: '기타 콘텐츠 규칙' } },
+  hi: { subject: 'हमने आपकी Mycen प्रोफ़ाइल निलंबित की', body: (h, r) => `Mycen टीम के एक व्यक्ति ने आपकी प्रोफ़ाइल mycen.id/${h} निलंबित की है, क्योंकि यह सामग्री का यह नियम तोड़ती है: ${r}। इस दौरान आपका पेज, प्रोजेक्ट और संपर्क कार्ड नहीं दिखेंगे। आप लॉग इन और बदलाव करते रह सकते हैं।`, detail: 'विवरण', appeal: 'अगर आपको लगता है कि यह गलती है, तो Mycen Studio खोलें और "समीक्षा का अनुरोध करें" दबाएँ, या इस ईमेल का जवाब दें। एक व्यक्ति इसकी समीक्षा करेगा। नियम: mycen.id/terminos#reglas',
+    rules: { spam: 'स्पैम या भ्रामक सामग्री', scam: 'घोटाला या धोखाधड़ी', impersonation: 'किसी और की पहचान अपनाना', hate: 'नफ़रत या उत्पीड़न', violence: 'हिंसा या धमकी', sexual: 'यौन सामग्री', illegal: 'गैरकानूनी सामग्री', copyright: 'कॉपीराइट', privacy: 'किसी और का निजी डेटा', other: 'सामग्री का कोई और नियम' } },
+  ar: { subject: 'أوقفنا ملفك في Mycen', body: (h, r) => `أوقف شخص من فريق Mycen ملفك mycen.id/${h} لأنه يخالف قاعدة المحتوى هذه: ${r}. خلال ذلك لا تظهر صفحتك ولا مشاريعك ولا بطاقة الاتصال. ما زال بإمكانك الدخول والتعديل.`, detail: 'التفاصيل', appeal: 'إن كنت تعتقد أنه خطأ، افتح Mycen Studio واضغط "طلب مراجعة"، أو ردّ على هذه الرسالة. سيراجعه شخص من الفريق. القواعد: mycen.id/terminos#reglas',
+    rules: { spam: 'رسائل مزعجة أو محتوى مضلل', scam: 'احتيال', impersonation: 'انتحال الهوية', hate: 'كراهية أو تحرش', violence: 'عنف أو تهديد', sexual: 'محتوى جنسي', illegal: 'محتوى غير قانوني', copyright: 'حقوق النشر', privacy: 'بيانات خاصة لشخص آخر', other: 'قاعدة محتوى أخرى' } },
+  ru: { subject: 'Мы заблокировали ваш профиль Mycen', body: (h, r) => `Сотрудник команды Mycen заблокировал ваш профиль mycen.id/${h}, потому что он нарушает правило контента: ${r}. Пока что ваша страница, проекты и карточка контакта не видны. Входить и редактировать по-прежнему можно.`, detail: 'Подробности', appeal: 'Если вы считаете это ошибкой, откройте Mycen Studio и нажмите «Запросить пересмотр» или ответьте на это письмо. Его рассмотрит человек. Правила: mycen.id/terminos#reglas',
+    rules: { spam: 'спам или вводящий в заблуждение контент', scam: 'мошенничество', impersonation: 'выдача себя за другого', hate: 'ненависть или травля', violence: 'насилие или угрозы', sexual: 'сексуальный контент', illegal: 'незаконный контент', copyright: 'авторские права', privacy: 'личные данные другого человека', other: 'другое правило контента' } },
+}
+
+export function buildSuspensionMail(input: { locale: unknown; handle: string; rule: unknown; detail?: string | null }) {
+  const lang = mailLocale(input.locale)
+  const c = S[lang]
+  const rule: Rule = (SUSPENSION_RULES as readonly string[]).includes(String(input.rule)) ? (input.rule as Rule) : 'other'
+  const handle = String(input.handle ?? '').replace(/[^\p{L}\p{N}/_.-]/gu, '').slice(0, 80)
+  const body = c.body(handle, c.rules[rule])
+  const detail = String(input.detail ?? '').replace(/\s+/g, ' ').trim().slice(0, 300)
+  const text = `${body}\n\n${detail ? `${c.detail}: ${detail}\n\n` : ''}${c.appeal}\n\n—\n${P[lang].footer}\n`
+  const dir = lang === 'ar' ? 'rtl' : 'ltr'
+  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><body style="margin:0;background:#FBF6EF;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2A2420">`
+    + `<div style="max-width:560px;margin:0 auto;padding:28px 20px">`
+    + `<p style="margin:0 0 18px;font-weight:700;font-size:18px">mycen.</p>`
+    + `<div style="background:#FFFFFF;border-radius:14px;padding:18px 20px;font-size:15.5px;line-height:1.6">`
+    + `<p style="margin:0 0 12px">${esc(body)}</p>`
+    + (detail ? `<p style="margin:0 0 12px"><strong>${esc(c.detail)}:</strong> ${esc(detail)}</p>` : '')
+    + `<p style="margin:0">${esc(c.appeal)}</p></div>`
+    + `<p style="margin:18px 0 0;color:#6B5F57;font-size:13px;line-height:1.5">${esc(P[lang].footer)}</p>`
+    + `</div></body></html>`
+  return { subject: c.subject, text, html }
+}

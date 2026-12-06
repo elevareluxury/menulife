@@ -52,6 +52,11 @@ Actividad con el número de la consulta):
 - Personas muestra el acceso de la cuenta (email confirmado, con qué entra, dos pasos, bloqueo, idioma, zona) y sus
   consultas. Mirar una ficha queda anotado.
 
+**Suspender con regla** (DSA art. 17): en Personas hay que elegir la regla que incumple (y opcionalmente un detalle);
+desde Denuncias, la regla es el motivo de la denuncia. Al suspender, a la persona le llega un mail en su idioma con la
+regla, el detalle y cómo pedir revisión (salvo abuso sexual infantil: no se avisa). En Studio ve la regla traducida y
+"Pedir revisión", que llega a Soporte como "Revisión de una suspensión".
+
 **Respuestas preparadas y notas** (parte 3): arriba de la respuesta, "Respuesta preparada" carga el texto en el idioma
 de la persona (pedir más datos, mail de confirmación, contraseña, comprobar identidad, dos pasos, copia de datos, cuenta
 borrada, revisión que sigue o se levanta, derechos de autor); revisalo antes de mandar. En Personas, cada cuenta tiene

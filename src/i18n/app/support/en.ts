@@ -104,5 +104,15 @@ const en: SupportDict = {
     confirmUnsuspend: name => `Lift the suspension of ${name}? Their page will be visible again.`,
     confirmVerify: 'Give this account the verified check mark?', confirmUnverify: 'Remove the verified check mark from this account?',
   },
+  rules: {
+    label: 'Rule broken', detail: 'Details', pick: 'Choose the rule',
+    names: {
+      spam: 'Spam or misleading content', scam: 'Scam or fraud', impersonation: 'Impersonation',
+      hate: 'Hate or harassment', violence: 'Violence or threats', sexual: 'Sexual content', illegal: 'Illegal content',
+      copyright: 'Copyright', privacy: 'Someone else’s private data', other: 'Another content rule',
+    },
+    noticeSent: 'We emailed them a notice.', noticeCsam: 'No notice is sent: there is a child sexual abuse legal hold.',
+    noticeFailed: 'The notice email couldn’t be sent.',
+  },
 }
 export default en
