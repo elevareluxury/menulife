@@ -1,14 +1,16 @@
 import { useRef, useState } from 'react'
-import { RefreshCw, Undo2 } from 'lucide-react'
+import { Check, RefreshCw, Undo2 } from 'lucide-react'
 import { Huella } from '@/design/components/Huella'
-import { ACCENT_COLORS, MYCEN_ACCENTS, MYCEN_THEMES, MYCEN_TONES, SECONDARY_COLORS, type MycenAccent, type MycenTheme } from '@/design/themes'
-import { HUELLA_VARIANTS, huellaSeed, type HuellaVariant } from '@/lib/huella'
-import { PROFILE_LAYOUTS, profileLook, type ProfileLayout } from '@/modules/profile/lib/profileLook'
+import { ACCENT_COLORS, MYCEN_ACCENTS, MYCEN_THEMES, MYCEN_TONES, SECONDARY_COLORS } from '@/design/themes'
+import { HUELLA_VARIANTS, huellaSeed } from '@/lib/huella'
+import { PROFILE_LAYOUTS, profileLook } from '@/modules/profile/lib/profileLook'
 import type { ProfileTheme } from '@/modules/profile/lib/profileTypes'
 import { useStudio } from '../StudioContext'
 import { Button, ImageField, PageHeader, TextField, Toggle } from '../components/ui'
 import { EditTabs, ProfileSaveIndicator } from '../components/shared'
 import { LivePreview } from '../components/PreviewPane'
+import { LayoutThumb } from '../components/LayoutThumb'
+import { recommendedLayout, thumbModules } from '../lib/layoutPicker'
 import { uploadMedia } from '../lib/studioApi'
 import { useStudioT } from '@/i18n/app/studio'
 import '../appearance.css'
@@ -20,21 +22,8 @@ function newSalt(): string {
   return Array.from(bytes, b => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[b % 62]).join('')
 }
 
-/** Miniatura de cada estructura con la huella, el tema y el acento reales de la persona */
-function LayoutThumb({ layout, seed, variant, mode, accent }: {
-  layout: ProfileLayout; seed: string; variant: HuellaVariant; mode: MycenTheme; accent: MycenAccent
-}) {
-  return (
-    <span className={`st-thumb st-thumb-${layout} my-sky`} data-mycen-theme={mode} data-mycen-accent={accent} aria-hidden="true">
-      <span className="st-thumb-huella"><Huella seed={seed} variant={variant} /></span>
-      <span className="st-thumb-card" />
-      <span className="st-thumb-name" />
-      <span className="st-thumb-action" />
-      <span className="st-thumb-row" /><span className="st-thumb-row" />
-      {layout === 'bento' && <span className="st-thumb-grid"><i /><i /><i /></span>}
-    </span>
-  )
-}
+/** El nombre que se ve si todavía no puso uno (su dirección) */
+const handleOf = (p: { username?: string | null; space_slug?: string | null }) => p.username ?? p.space_slug ?? ''
 
 /**
  * Apariencia (V1 · etapa 06): estructura, tema Universo / Amanecer, acento de la paleta, huella ("Generar otra"),
@@ -43,12 +32,15 @@ function LayoutThumb({ layout, seed, variant, mode, accent }: {
  * se ven en el perfil público al instante. `embedded`: dentro del inspector del editor de escritorio.
  */
 export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
-  const { profile, patchProfile, userId } = useStudio()
+  const { profile, patchProfile, userId, modules } = useStudio()
   const t = useStudioT().look
   const theme: ProfileTheme = profile.theme ?? {}
   const look = profileLook(theme)
   const seed = huellaSeed(profile)
   const coverChoice = theme.cover?.type === 'imagen' ? 'imagen' : 'huella'
+  // Miniaturas con lo real: los primeros módulos visibles y la estructura recomendada por el propósito
+  const thumbModulesOf = thumbModules(modules)
+  const recommended = recommendedLayout(profile.purpose)
   // "Generar otra": la anterior se puede recuperar mientras no se publique
   const previousSalt = useRef<string | null | undefined>(undefined)
   const [canUndoHuella, setCanUndoHuella] = useState(false)
@@ -80,15 +72,23 @@ export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
 
       <section className="st-card st-stack">
         <h2 className="st-card-title" style={{ margin: 0 }}>{t.structure}</h2>
+        {/* Las 5 en una fila en pantallas anchas; en el celular, una fila que se desliza de costado */}
+        <div className="st-layouts-box">
         <div className="st-layouts" role="radiogroup" aria-label={t.structure}>
           {PROFILE_LAYOUTS.map(l => (
             <button key={l} type="button" role="radio" aria-checked={look.layout === l} className="st-layout-option"
-              onClick={() => setLook({ layout: l })}>
-              <LayoutThumb layout={l} seed={seed} variant={look.huellaVariant} mode={look.mode} accent={look.accent} />
+              data-mycen-accent={look.accent} onClick={() => setLook({ layout: l })}>
+              <span className="st-layout-art">
+                <LayoutThumb layout={l} seed={seed} variant={look.huellaVariant} mode={look.mode} accent={look.accent}
+                  name={profile.display_name || handleOf(profile)} avatarUrl={profile.avatar_url} modules={thumbModulesOf} />
+                {look.layout === l && <span className="st-layout-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>}
+              </span>
+              {recommended === l && <span className="st-layout-badge">{t.recommended}</span>}
               <span className="st-layout-name">{t.layouts[l].name}</span>
               <span className="st-help">{t.layouts[l].forWho}</span>
             </button>
           ))}
+        </div>
         </div>
       </section>
 

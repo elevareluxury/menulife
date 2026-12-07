@@ -18,6 +18,7 @@ import { toPublicProfile, publicBaseUrl } from '../lib/preview'
 import { normalizeUsername, usernameFromName, usernameMessage, useUsernameCheck } from '../lib/useUsernameCheck'
 import type { StudioModule, StudioProfile } from '../lib/studioTypes'
 import { isTemplatePending, PURPOSE_TEMPLATE, TEMPLATES } from '../lib/templates'
+import { PURPOSE_LAYOUT } from '../lib/layoutPicker'
 import { addTemplateModules } from '../lib/applyTemplate'
 import { Button, ImageField, TextField } from './ui'
 import { useStudioT } from '@/i18n/app/studio'
@@ -38,16 +39,17 @@ const DRAFT_KEY = 'mycen_onboarding_draft'
 type Purpose = 'personal' | 'creator' | 'professional' | 'business' | 'model' | 'actor' | 'influencer' | 'musician' | 'creative'
 
 const PURPOSES: { value: Purpose; icon: typeof UserRound; layout: ProfileLayout; talent?: true }[] = [
-  { value: 'personal', icon: UserRound, layout: 'credencial' },
-  { value: 'creator', icon: Palette, layout: 'portada' },
-  { value: 'professional', icon: Briefcase, layout: 'editorial' },
-  { value: 'business', icon: Store, layout: 'bento' },
+  // La estructura de cada propósito es PURPOSE_LAYOUT (lib/layoutPicker.ts; Apariencia la marca como recomendada)
+  { value: 'personal', icon: UserRound, layout: PURPOSE_LAYOUT.personal },
+  { value: 'creator', icon: Palette, layout: PURPOSE_LAYOUT.creator },
+  { value: 'professional', icon: Briefcase, layout: PURPOSE_LAYOUT.professional },
+  { value: 'business', icon: Store, layout: PURPOSE_LAYOUT.business },
   // Talentos: el portfolio profesional (book, medidas, audiencia, marcas, prensa, créditos y representación)
-  { value: 'model', icon: Camera, layout: 'portada', talent: true },
-  { value: 'actor', icon: Clapperboard, layout: 'editorial', talent: true },
-  { value: 'influencer', icon: TrendingUp, layout: 'portada', talent: true },
-  { value: 'musician', icon: Mic2, layout: 'portada', talent: true },
-  { value: 'creative', icon: PenTool, layout: 'bento', talent: true },
+  { value: 'model', icon: Camera, layout: PURPOSE_LAYOUT.model, talent: true },
+  { value: 'actor', icon: Clapperboard, layout: PURPOSE_LAYOUT.actor, talent: true },
+  { value: 'influencer', icon: TrendingUp, layout: PURPOSE_LAYOUT.influencer, talent: true },
+  { value: 'musician', icon: Mic2, layout: PURPOSE_LAYOUT.musician, talent: true },
+  { value: 'creative', icon: PenTool, layout: PURPOSE_LAYOUT.creative, talent: true },
 ]
 
 /** Propósito del perfil que trajo a la persona (pie "Creá tu identidad") → la opción del onboarding */

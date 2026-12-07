@@ -469,6 +469,14 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   "Generar otra" → `huella_salt`, con "Volver a la anterior" hasta publicar), portada (sólo Portada) y perfil vivo
   (`status_text`, `available`). Guarda siempre los valores nuevos del tema; vista previa en vivo al costado (≥ 1280 px) o
   en la misma página. Las opciones viejas (esquinas, fondo, tarjetas, tipografía, contraste) ya no están en la interfaz.
+  Miniaturas de las estructuras (`components/LayoutThumb.tsx`, CSS en `appearance.css`, medidas en `cqi`): con la foto,
+  el nombre y los primeros módulos visibles (`thumbModules` en `lib/layoutPicker.ts`; sin módulos, un ejemplo) y la
+  huella a la manera de cada una — Credencial gafete inclinado con la huella como holograma (brillo al pasar), Portada
+  la huella gigante que respira y el nombre encima, Editorial nombre con serif y la huella como sello, Bento baldosas
+  con la huella en una, Clásica foto con la huella como aro y botones apilados. Elegida = borde y brillo del acento +
+  tilde; "Recomendada para vos" = `recommendedLayout(purpose)` (`PURPOSE_LAYOUT`, el mismo que usa el onboarding). La
+  fila se desliza de costado en lo angosto, 3 + 2 desde 440 px y las 5 desde 760 px de ancho (container query). Tests en
+  `layoutPicker.test.ts` y `layout-picker.spec.ts`.
 - Onboarding (etapa 07a): `OnboardingWizard` en 7 pantallas — nombre, username, para qué (personal→credencial,
   creador→portada, profesional→editorial, negocio→bento; crea el perfil con un `contact_form` y `onboarding_step` 3), foto
   (se puede saltar), WhatsApp/Instagram (red social + acción principal; paso 4), el momento de la huella (Universo) y vista
