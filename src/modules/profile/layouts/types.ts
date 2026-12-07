@@ -36,6 +36,8 @@ export interface LayoutParts {
   /** Reservar y "Guardar contacto" */
   secondary: ReactNode | null
   blocks: RenderedBlock[]
+  /** La fila de redes (el primer módulo de redes), para el encabezado debajo del nombre; null sin redes */
+  socials: ReactNode | null
   /** En el editor de escritorio, el encabezado se elige como un solo bloque */
   identity: (node: ReactNode) => ReactNode
   /** Dirección pública del perfil (para el QR de la credencial) */

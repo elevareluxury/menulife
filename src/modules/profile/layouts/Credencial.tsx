@@ -45,10 +45,11 @@ export default function Credencial(p: LayoutParts) {
             {p.descriptor && <p className="mp-descriptor mp-in" style={inAt(3)}>{p.descriptor}</p>}
             {p.chips}
             {p.tags}
-            <p className="mp-cred-handle mp-in" style={inAt(4)}>{p.profileUrl.replace(/^https?:\/\//, '')}</p>
+            {/* La bio va en la tarjeta, junto al nombre (antes quedaba suelta debajo); la dirección ya la da el QR */}
+            {p.bio && <p className="mp-bio mp-cred-bio mp-in" style={inAt(4)}>{p.bio}</p>}
+            {p.socials}
           </GlassPanel>
         </div>
-        {p.bio && <p className="mp-bio mp-cred-bio mp-in" style={inAt(5)}>{p.bio}</p>}
         <div className="mp-actions mp-in" style={inAt(6)}>
           {p.primary}
           {p.secondary}

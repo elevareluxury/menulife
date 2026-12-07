@@ -6,7 +6,7 @@ import { inAt } from './motion'
 
 /**
  * Editorial: nombre enorme en Instrument Serif sobre la huella, texto con aire. Menos vidrio, más tipografía. Con
- * portada, una foto ancha como de revista entre el encabezado y el texto.
+ * portada, una foto ancha como de revista después de la acción principal.
  */
 export default function Editorial(p: LayoutParts) {
   return (
@@ -19,17 +19,19 @@ export default function Editorial(p: LayoutParts) {
           {p.descriptor && <p className="mp-ed-descriptor mp-in" style={inAt(2)}>{p.descriptor}</p>}
           {p.chips}
           {p.tags}
+          {p.bio && <p className="mp-ed-bio mp-in" style={inAt(5)}>{p.bio}</p>}
+          {p.socials}
         </section>
-        {p.coverUrl && (
-          <div className="mp-ed-photo mp-in mp-in-fade" style={inAt(4)} aria-hidden="true">
-            <SafeImage sizing="column" src={p.coverUrl} alt="" />
-          </div>
-        )}
-        {p.bio && <p className="mp-ed-bio mp-in" style={inAt(5)}>{p.bio}</p>}
         <div className="mp-actions mp-in" style={inAt(6)}>
           {p.primary}
           {p.secondary}
         </div>
+        {/* La foto de revista va después de la acción principal: así la acción se ve sin bajar */}
+        {p.coverUrl && (
+          <div className="mp-ed-photo mp-in mp-in-fade" style={inAt(7)} aria-hidden="true">
+            <SafeImage sizing="column" src={p.coverUrl} alt="" />
+          </div>
+        )}
       </>)}
       <ModuleStack blocks={p.blocks} className="mp-ed-modules" preview={p.preview} />
     </div>

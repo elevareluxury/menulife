@@ -59,7 +59,11 @@
 .mp-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-inline-start: -8px; }
 .mp-brand-mark span { display: block; width: 30px; height: 30px; }
 /* Estado (texto del dueño): discreto, sin punto; el punto que late es sólo de "Disponible" */
-.my-profile .mp-chips .mp-chip-status { background: none; border-color: transparent; color: var(--my-muted); padding-inline: 4px; }
+/* Una sola pastilla: "● Disponible · estado" (el estado en el color secundario, puede ser largo y bajar de línea) */
+.my-profile .mp-chips .mp-chip-live { max-width: 100%; flex-wrap: wrap; row-gap: 2px; text-align: start; }
+.my-profile .mp-chip-live .mp-chip-sep { color: var(--my-subtle); }
+.my-profile .mp-chip-live.is-available .mp-chip-status { color: var(--my-muted); }
+.my-profile .mp-chip-live .mp-chip-status { overflow-wrap: anywhere; unicode-bidi: plaintext; }
 /* Etiquetas como texto separado por "·" (no otra fila de píldoras) */
 .my-profile .mp-tags { gap: 0 8px; }
 .my-profile .mp-tags li { border: 0; padding: 0; border-radius: 0; font-size: var(--my-fs-small); color: var(--my-muted); }
@@ -67,9 +71,9 @@
 .my-profile .mp-footer-claim-box { max-width: 420px; margin: 20px auto 8px; }
 
 /* ── Clásica: foto con la huella orbitando ───────────────────── */
-.mp-cl-orbit { position: relative; width: 176px; height: 176px; margin: 0 auto 12px; }
+.mp-cl-orbit { position: relative; width: 160px; height: 160px; margin: 0 auto 2px; }
 .mp-cl-huella { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mp-cl-orbit .mp-avatar { position: absolute; inset: 36px; width: auto; height: auto; margin: 0; }
+.mp-cl-orbit .mp-avatar { position: absolute; inset: 26px; width: auto; height: auto; margin: 0; }
 .mp-cl-header.has-cover { margin-top: -72px; }
 
 /* ── Credencial: tarjeta de identidad flotante ───────────────── */
@@ -81,15 +85,14 @@
 .mp-cred-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .mp-cred .mp-avatar.mp-cred-avatar { width: 76px; height: 76px; margin: 0; font-size: 28px; }
 .mp-cred-qr {
-  width: 88px; height: 88px; flex: none; padding: 6px; box-sizing: border-box;
-  border-radius: 14px; background: var(--my-qr-bg); color: var(--my-qr-fg);
+  width: 64px; height: 64px; flex: none; padding: 5px; box-sizing: border-box;
+  border-radius: 12px; background: var(--my-qr-bg); color: var(--my-qr-fg);
 }
 .mp-cred-qr svg { display: block; width: 100%; height: 100%; }
 .mp-cred-name { position: relative; margin-bottom: 6px; }
 .mp-cred .mp-chips { justify-content: flex-start; margin-bottom: 8px; }
 .mp-cred .mp-tags { justify-content: flex-start; }
-.mp-cred-handle { position: relative; margin: 6px 0 0; font-size: var(--my-fs-meta); color: var(--my-subtle); letter-spacing: 0.02em; }
-.mp-cred-bio { margin-top: 18px; margin-inline: 0; }
+.mp-cred-bio { position: relative; margin: 12px 0 0; text-align: start; }
 /* Con portada: la foto ocupa la parte de arriba de la tarjeta y se funde con el vidrio; la foto de perfil queda encima */
 .mp-cred-photo {
   position: absolute; inset: 0 0 auto; height: 150px; pointer-events: none;
@@ -98,7 +101,6 @@
 .mp-cred-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mp-cred.has-photo .mp-cred-huella { opacity: 0.5; }
 .mp-cred.has-photo .mp-cred-top { margin-top: 70px; }
-.mp-cred.has-photo .mp-avatar.mp-cred-avatar { box-shadow: 0 0 0 3px var(--my-bg); }
 
 /* ── Portada: la primera pantalla es la tapa ─────────────────── */
 .mp-layout-portada .mp-container { padding-top: 0; }
@@ -116,14 +118,17 @@
 .mp-cover-art:has(img) + .mp-cover-fade { background: linear-gradient(to top, var(--my-bg) 30%, transparent 80%); }
 .mp-cover-huella { width: min(118vw, 640px) !important; height: min(118vw, 640px) !important; margin-top: -18svh; }
 .mp-cover-fade { position: absolute; inset: 0; background: linear-gradient(to top, var(--my-bg) 22%, transparent 72%); pointer-events: none; }
-/* En la compu la tapa es más angosta que la pantalla: el degradé se funde a los costados (antes, un rectángulo
-   oscuro de bordes duros sobre el cielo) */
+/* En la compu la tapa va de borde a borde del perfil (antes quedaba en la columna de 640 px con franjas borrosas a
+   los costados); el nombre y la acción siguen en la columna. 100cqi = el ancho del perfil (container mp-page). */
 @container mp-page (min-width: 700px) {
   /* La barra de arriba no pinta una franja más angosta que la pantalla ni queda fija (en la compu sobra lugar) */
   .mp-topbar { position: static; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .mp-cover-fade, .mp-cover-art:has(img) {
-    -webkit-mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
+  .mp-cover-hero { margin-inline: calc(50% - 50cqi); }
+  .mp-cover-body { width: min(100%, 640px); margin-inline: auto; box-sizing: border-box; }
+  /* Sin foto, la huella sigue fundiéndose a los costados sobre el cielo */
+  .mp-cover-art:not(:has(img)) {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
   }
 }
 .mp-cover-body { position: relative; padding: 0 20px 22px; }
@@ -149,11 +154,11 @@
 .mp-editorial .mp-chips, .mp-editorial .mp-tags { justify-content: flex-start; }
 /* Con portada: foto ancha como de revista, con una línea fina debajo */
 .mp-ed-photo {
-  position: relative; margin: 24px 0 0; aspect-ratio: 16 / 10; overflow: hidden;
+  position: relative; margin: 28px 0 0; aspect-ratio: 16 / 10; overflow: hidden;
   border-radius: var(--my-r-field); background: var(--my-tile);
 }
 .mp-ed-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mp-ed-bio { margin: 24px 0; font-size: var(--my-fs-lead); line-height: 1.6; white-space: pre-line; }
+.mp-ed-bio { position: relative; margin: 8px 0 20px; font-size: var(--my-fs-lead); line-height: 1.6; white-space: pre-line; }
 .mp-ed-modules { gap: 20px; }
 .mp-editorial .mp-card, .mp-editorial .mp-link { background: transparent; }
 .mp-editorial :is(.mp-card-title, .mp-form-title, .mp-support-title) { font-size: var(--my-fs-section); letter-spacing: -0.01em; text-transform: none; font-family: var(--my-font-editorial); font-weight: 400; color: var(--my-text); }
@@ -240,7 +245,11 @@
 .mp-media-bar .mp-media-play { width: 44px; height: 44px; }
 
 /* La foto es un objeto sólido delante de la huella */
-.my-profile .mp-avatar { background: var(--my-tile); border-color: var(--my-bg); box-shadow: 0 0 0 1px var(--my-border); color: var(--my-muted); }
+/* Aro fino del acento separado por una línea del fondo (antes, un aro negro grueso que pesaba en Universo) */
+.my-profile .mp-avatar {
+  background: var(--my-tile); border: 0; color: var(--my-muted);
+  box-shadow: 0 0 0 2px var(--my-bg), 0 0 0 3.5px color-mix(in srgb, var(--my-accent) 70%, transparent);
+}
 
 /* ── Reproductores (Video y música, "Último video") ─────────────────────────────────────────────────────────
    Fachada liviana hasta tocar "Reproducir" (nada de terceros antes), dibujada como un reproductor de verdad:
@@ -362,23 +371,22 @@
   font: 700 var(--my-fs-lead) / 1 var(--my-font-display);
 }
 .my-profile .mp-link.is-highlight .mp-link-icon.is-initial { background: color-mix(in srgb, var(--my-on-accent) 16%, transparent); color: var(--my-on-accent); }
-/* Contacto: botones grandes con ícono */
-.mp-contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+/* Contacto: botones compactos en una fila (antes, cajas de 88 px con un círculo de ícono que repetían la acción
+   principal con mucho peso) */
+.mp-contact-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .mp-contact-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px;
-  padding: 12px 6px; border-radius: var(--my-r-field); border: 1px solid var(--my-border);
+  flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 10px 14px; border-radius: var(--my-r-pill); border: 1px solid var(--my-border);
   background: color-mix(in srgb, var(--my-text) 4%, transparent); color: var(--my-text); text-decoration: none;
   font: 600 var(--my-fs-small) / 1.2 var(--my-font-ui); text-align: center;
 }
-.mp-contact-ico {
-  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
-  background: color-mix(in srgb, var(--my-accent) 20%, transparent); color: var(--my-text);
-}
+.mp-contact-ico { display: inline-flex; color: var(--p-accent-text); }
+.mp-contact-ico svg { width: 18px; height: 18px; }
 /* Acción principal con su ícono */
 .mp-primary-icon { flex: none; }
 /* Galería: fotos más grandes, sin el marco ancho de la tarjeta */
-.my-profile .mp-card:has(> .mp-gallery) { padding: 14px 8px 8px; }
-.my-profile .mp-card:has(> .mp-gallery) > .mp-card-title { padding-inline: 10px; }
+/* Sin la caja de la tarjeta: las fotos llegan al ancho de la columna (antes, una caja con fotos adentro) */
+.my-profile .mp-card:has(> .mp-gallery) { padding: 0; border: 0; background: none; overflow: visible; }
 .my-profile .mp-gallery button { border-radius: var(--my-r-field); }
 /* Producto: la etiqueta sobre la foto y el precio con peso */
 .mp-product-media { position: relative; flex: none; display: block; }
@@ -454,6 +462,11 @@
 /* Botón destacado con subtítulo */
 .mp-featured-text { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .my-profile .mp-featured.has-sub { padding-block: 12px; }
+/* Destacado: texto del color del texto sobre un tinte del acento (en Universo, naranja sobre naranja oscuro parecía
+   deshabilitado); el ícono sigue con el acento */
+.my-profile .mp-featured { color: var(--my-text); background: color-mix(in srgb, var(--my-accent) 16%, var(--p-card-bg)); }
+.my-profile .mp-featured:hover { background: color-mix(in srgb, var(--my-accent) 24%, var(--p-card-bg)); }
+.my-profile .mp-featured svg { color: var(--p-accent-text); }
 .my-profile .mp-featured-sub { font: 500 var(--my-fs-small) / 1.3 var(--my-font-ui); color: var(--my-muted); }
 /* Texto con formato: listas y links */
 .my-profile .mp-text-body + .mp-text-body, .my-profile .mp-text-body + .mp-text-list, .my-profile .mp-text-list + .mp-text-body { margin-top: 10px; }
@@ -583,11 +596,9 @@
 
 /* Reseñas: el promedio grande y cada reseña como una cita (texto primero, autor con su inicial abajo) */
 .my-profile .mp-rating-value { font: 700 40px / 1 var(--my-font-display); letter-spacing: -0.02em; color: var(--my-text); }
-.my-profile figure.mp-review {
-  margin: 0; padding: 16px; border: 1px solid var(--p-border); border-radius: var(--my-r-field);
-  background: color-mix(in srgb, var(--my-text) 3%, transparent);
-}
-.my-profile figure.mp-review + figure.mp-review { margin-top: 10px; }
+/* Sin caja dentro de la caja: cada cita separada por una línea fina */
+.my-profile figure.mp-review { margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--p-border); background: none; }
+.my-profile figure.mp-review + figure.mp-review { margin-top: 16px; }
 .mp-review-text { margin: 0 0 12px; }
 .mp-review-text::before {
   content: '\201C'; content: '\201C' / ''; display: block; height: 20px; margin-bottom: 4px;
@@ -602,7 +613,7 @@
 }
 .mp-review-author { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .my-profile .mp-review-head .mp-stars { margin-inline-start: auto; }
-.mp-s-square figure.mp-review { padding: 12px; }
+.mp-s-square figure.mp-review { padding: 12px 0 0; }
 
 /* Formularios cortos: nombre y contacto (o email y nombre) lado a lado cuando el módulo es ancho */
 .my-profile .mp-form { container: mp-form / inline-size; }
@@ -627,3 +638,13 @@
   border-top: 2px dashed color-mix(in srgb, var(--my-text) 24%, transparent);
 }
 .my-profile .mp-coupon-text { margin-bottom: 14px; }
+
+/* Redes en el encabezado, debajo del nombre (antes, un círculo suelto entre los módulos) */
+.mp-header-socials { position: relative; margin: 4px 0 16px; }
+.my-profile .mp-header-socials .mp-socials { gap: 8px; }
+.my-profile .mp-header-socials .mp-social { width: 44px; height: 44px; }
+.my-profile .mp-header-socials .mp-socials.has-handles .mp-social { width: auto; height: auto; }
+.my-profile .mp-header-socials .mp-socials.has-handles .mp-social-ico { width: 44px; height: 44px; }
+:is(.mp-cred, .mp-ed-header, .mp-bento-hero) .mp-header-socials .mp-socials { justify-content: flex-start; }
+.mp-cred .mp-header-socials, .mp-bento-hero .mp-header-socials { margin: 14px 0 0; }
+.mp-cover-body .mp-header-socials { margin: 0 0 14px; }

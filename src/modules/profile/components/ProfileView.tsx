@@ -113,6 +113,9 @@ function Selectable({ id, select, pickedRef, children }: {
       onClickCapture={e => {
         // Los links y botones de la vista previa no navegan ni abren nada: el clic elige el bloque
         e.preventDefault()
+        // Un bloque adentro de otro (las redes en el encabezado) se elige a sí mismo
+        const inner = (e.target as Element).closest?.('[data-sel-id]')
+        if (inner && inner !== e.currentTarget) return
         if (pickedRef) { pickedRef.current = false; return }
         e.stopPropagation()
         select.onSelect(id)
@@ -196,9 +199,15 @@ export function ProfileView({ profile, lang, onLang, onToast, toast, preview = f
   const statusText = profile.status_text?.trim()
   const chips = (statusText || profile.available || open != null) ? (
     <ul className="mp-chips mp-in">
-      {/* Sólo "Disponible" lleva el punto que late; el estado va discreto (antes, dos puntos iguales competían) */}
-      {statusText && <li className="my-chip mp-chip-status">{statusText}</li>}
-      {profile.available && <li className="my-chip mp-chip-available"><span className="my-status-dot my-pulse" aria-hidden="true" />{t.available}</li>}
+      {/* Estado y "Disponible" en una sola pastilla ("● Disponible · Grabando el disco"); sólo "Disponible" lleva el
+          punto que late. Antes iban separados (texto suelto y una pastilla con borde) y no combinaban */}
+      {(statusText || profile.available) && (
+        <li className={`my-chip mp-chip-live${profile.available ? ' is-available' : ''}`}>
+          {profile.available && <><span className="my-status-dot my-pulse" aria-hidden="true" /><span>{t.available}</span></>}
+          {profile.available && statusText && <span className="mp-chip-sep" aria-hidden="true">·</span>}
+          {statusText && <span className="mp-chip-status">{statusText}</span>}
+        </li>
+      )}
       {open != null && (
         <li className={`my-chip mp-status${open ? ' is-open' : ''}`}>
           <span className="mp-status-dot" aria-hidden="true" />{open ? t.openNow : t.closedNow}
@@ -231,6 +240,9 @@ export function ProfileView({ profile, lang, onLang, onToast, toast, preview = f
     </div>
   ) : null
 
+  // Las redes van en el encabezado, debajo del nombre (antes, un círculo suelto entre los módulos): la primera fila de
+  // redes sale de la lista y cada estructura la pone en su identidad
+  const socialIndex = blocks.findIndex(b => b.kind === 'group' && b.modules[0]?.type === 'social')
   const rendered: RenderedBlock[] = blocks.map(b => {
     const key = b.kind === 'group' ? b.modules[0].id : b.module.id
     let node: React.ReactNode
@@ -249,6 +261,7 @@ export function ProfileView({ profile, lang, onLang, onToast, toast, preview = f
     }
     return { key, size: b.size, node }
   })
+  const socialsBlock = socialIndex >= 0 ? rendered.splice(socialIndex, 1)[0] : null
 
   const seed = huellaSeed(profile)
   const handle = profileHandle(profile)
@@ -273,6 +286,7 @@ export function ProfileView({ profile, lang, onLang, onToast, toast, preview = f
     primary: primaryNode,
     secondary: secondaryNode,
     blocks: rendered,
+    socials: socialsBlock ? <div className="mp-header-socials mp-in">{socialsBlock.node}</div> : null,
     identity: node => select ? <Selectable id={IDENTITY_TARGET} select={select}>{node}</Selectable> : node,
     profileUrl,
     t,
