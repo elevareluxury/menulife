@@ -466,8 +466,12 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   "Usar una plantilla" (`TemplatePicker`, estructura y acento opcionales) + aviso "Completá tus módulos"; el onboarding
   aplica la del propósito en el paso de contacto (sin repetir lo cargado). Tests en `templates.test.ts` y `templates.spec.ts`.
 - Apariencia (etapa 06): `AppearancePage` = estructura (miniaturas con la huella real), tema, acento, huella (estilos +
-  "Generar otra" → `huella_salt`, con "Volver a la anterior" hasta publicar), portada (sólo Portada) y perfil vivo
-  (`status_text`, `available`). Guarda siempre los valores nuevos del tema; vista previa en vivo al costado (≥ 1280 px) o
+  "Generar otra" → `huella_salt`, con "Volver a la anterior" hasta publicar), portada y perfil vivo
+  (`status_text`, `available`). Portada única (`theme.cover`, `coverPhoto` en `profileLook.ts`): una foto para las 5
+  estructuras, cada una a su manera — Credencial arriba de la tarjeta fundida con el vidrio, Portada la tapa, Editorial
+  foto de revista entre el nombre y el texto, Bento una baldosa grande arriba, Clásica la banda de arriba —; sin foto, la
+  huella. La de antes (`profiles.cover_url`, Mi identidad) vale hasta cambiarla (al cambiar o sacar, se borra) y Mi
+  identidad ya no la ofrece. Las miniaturas también la muestran. Guarda siempre los valores nuevos del tema; vista previa en vivo al costado (≥ 1280 px) o
   en la misma página. Las opciones viejas (esquinas, fondo, tarjetas, tipografía, contraste) ya no están en la interfaz.
   Miniaturas de las estructuras (`components/LayoutThumb.tsx`, CSS en `appearance.css`, medidas en `cqi`): con la foto,
   el nombre y los primeros módulos visibles (`thumbModules` en `lib/layoutPicker.ts`; sin módulos, un ejemplo) y la

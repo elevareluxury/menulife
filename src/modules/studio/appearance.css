@@ -163,3 +163,15 @@
 .st-appearance-preview .st-phone { margin: 0 auto; }
 @media (min-width: 1280px) { .st-appearance-preview { display: none; } }
 .st-swatch[aria-checked='true'] { border-color: var(--st-text); box-shadow: 0 0 0 3px var(--st-bg) inset; }
+
+/* Foto de portada en las miniaturas: donde va en cada estructura */
+.st-thumb .stt-photo { display: block; overflow: hidden; background: var(--my-tile); }
+.st-thumb .stt-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-thumb .stt-badge-photo { position: absolute; inset: 0 0 auto; height: 40%;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.st-thumb .stt-cover-photo { position: absolute; inset: 0; }
+.st-thumb .stt-ed-photo { flex: none; aspect-ratio: 16 / 10; border-radius: 3cqi; }
+.st-thumb .stt-bento.has-photo { grid-template-rows: 1fr 1fr 0.9fr; }
+.st-thumb .stt-classic.has-photo { inset: 0 12% 6%; }
+.st-thumb .stt-banner { flex: none; width: 134%; height: 22%; margin-bottom: -9%; border-radius: 0 0 8cqi 8cqi; }
+.st-thumb .stt-classic.has-photo .stt-ring { width: 38%; }

@@ -1,7 +1,7 @@
 // Lo que ya se pidió desde index.html (scripts/profilePrefetch.ts) para que el perfil llegue antes: los datos de
 // `get_public_profile` y, cuando llegan, las imágenes de la primera pantalla.
 import { safeHref } from './safeUrl'
-import { profileLook } from './profileLook'
+import { coverPhoto, profileLook } from './profileLook'
 import type { PublicProfile } from './profileTypes'
 import { responsiveImage, type ImageRole } from './responsiveImage'
 
@@ -32,9 +32,10 @@ function moduleImage(m: PublicProfile['modules'][number]): unknown {
  * llegar los datos (scripts/profilePrefetch.ts): si cambia una, cambiar la otra. `sizing` = el de su `SafeImage`.
  */
 export function firstScreenImages(profile: PublicProfile): ScreenImage[] {
+  const look = profileLook(profile.theme)
   const images: Array<{ url: string | null; sizing: ImageRole }> = [
     { url: safeHref(profile.avatar_url), sizing: 'avatar' },
-    { url: profileLook(profile.theme).layout === 'portada' ? safeHref(profile.cover_url) : null, sizing: 'cover' },
+    { url: look.layout === 'portada' ? coverPhoto(look, safeHref(profile.cover_url)) : null, sizing: 'cover' },
     ...profile.modules.slice(0, 3).map(m => ({ url: safeHref(moduleImage(m)), sizing: 'column' as const })),
   ]
   const seen = new Set<string>()

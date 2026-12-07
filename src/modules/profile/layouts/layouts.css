@@ -90,6 +90,15 @@
 .mp-cred .mp-tags { justify-content: flex-start; }
 .mp-cred-handle { position: relative; margin: 6px 0 0; font-size: var(--my-fs-meta); color: var(--my-subtle); letter-spacing: 0.02em; }
 .mp-cred-bio { margin-top: 18px; margin-inline: 0; }
+/* Con portada: la foto ocupa la parte de arriba de la tarjeta y se funde con el vidrio; la foto de perfil queda encima */
+.mp-cred-photo {
+  position: absolute; inset: 0 0 auto; height: 150px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
+}
+.mp-cred-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-cred.has-photo .mp-cred-huella { opacity: 0.5; }
+.mp-cred.has-photo .mp-cred-top { margin-top: 70px; }
+.mp-cred.has-photo .mp-avatar.mp-cred-avatar { box-shadow: 0 0 0 3px var(--my-bg); }
 
 /* ── Portada: la primera pantalla es la tapa ─────────────────── */
 .mp-layout-portada .mp-container { padding-top: 0; }
@@ -138,6 +147,12 @@
 }
 .mp-ed-descriptor { position: relative; margin: 0 0 16px; font-size: var(--my-fs-lead); color: var(--my-muted); }
 .mp-editorial .mp-chips, .mp-editorial .mp-tags { justify-content: flex-start; }
+/* Con portada: foto ancha como de revista, con una línea fina debajo */
+.mp-ed-photo {
+  position: relative; margin: 24px 0 0; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: var(--my-r-field); background: var(--my-tile);
+}
+.mp-ed-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mp-ed-bio { margin: 24px 0; font-size: var(--my-fs-lead); line-height: 1.6; white-space: pre-line; }
 .mp-ed-modules { gap: 20px; }
 .mp-editorial .mp-card, .mp-editorial .mp-link { background: transparent; }
@@ -145,6 +160,12 @@
 
 /* ── Bento: grilla de 2 columnas ──────────────────────────────── */
 .mp-bento-hero { position: relative; overflow: hidden; margin-top: 20px; padding: 20px; text-align: start; border-radius: var(--my-r-bento); }
+/* Con portada: una baldosa grande con la foto, arriba de la identidad */
+.mp-bento-photo {
+  margin-top: 20px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--my-r-bento); background: var(--my-tile);
+}
+.mp-bento-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-bento-hero.has-photo { margin-top: 12px; }
 .mp-bento-huella { position: absolute; width: 220px !important; height: 220px !important; inset-inline-end: -60px; bottom: -70px; opacity: 0.8; pointer-events: none; }
 .mp-bento-id { position: relative; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .mp-bento-avatar { width: 64px !important; height: 64px !important; margin: 0 !important; flex: none; font-size: 24px; }

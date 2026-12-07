@@ -26,7 +26,7 @@ export interface LayoutParts {
   /** Foto (o la inicial del nombre si no hay) */
   avatar: ReactNode
   hasAvatar: boolean
-  /** Portada vieja del perfil (cover_url): Clásica la sigue mostrando arriba */
+  /** Foto de portada (Apariencia; coverPhoto): cada estructura la usa a su manera, sin foto va la huella */
   coverUrl: string | null
   tags: ReactNode | null
   /** Estado actual, "Disponible" y abierto/cerrado */

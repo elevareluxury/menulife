@@ -12,7 +12,7 @@ import { isExternal, safeHref } from '../lib/safeUrl'
 import { avatarFor } from '../lib/avatarAlt'
 import { isOpenNow } from '../lib/schedule'
 import { downloadVCard, vcardPhoto } from '../lib/vcard'
-import { lookVars, profileLook } from '../lib/profileLook'
+import { coverPhoto, lookVars, profileLook } from '../lib/profileLook'
 import { profileHandle, signupLink, type ProfileLang, type ProfileModule, type PublicProfile, type WeekSchedule } from '../lib/profileTypes'
 import { LAYOUTS } from './profileLayouts'
 import { publicModuleDef, type GroupProps } from './moduleRegistry'
@@ -140,8 +140,8 @@ export function ProfileView({ profile, lang, onLang, onToast, toast, preview = f
   const name = tr(profile.display_name, profile.translations, 'display_name', lang)
   const descriptor = tr(profile.descriptor, profile.translations, 'descriptor', lang)
   const bio = tr(profile.bio, profile.translations, 'bio', lang)
-  const coverSrc = safeHref(profile.cover_url)
   const look = useMemo(() => profileLook(profile.theme), [profile.theme])
+  const coverSrc = coverPhoto(look, safeHref(profile.cover_url))
   const blocks = useMemo(() => toBlocks(profile.modules, look.layout === 'bento'), [profile.modules, look.layout])
   const Layout = LAYOUTS[look.layout]
 

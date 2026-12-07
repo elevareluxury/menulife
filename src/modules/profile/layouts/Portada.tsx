@@ -11,7 +11,7 @@ import { inAt, useTilt } from './motion'
  * vista, el nombre accesible es "Más sobre mí").
  */
 export default function Portada(p: LayoutParts) {
-  const image = p.look.cover.type === 'imagen' ? p.look.cover.url : undefined
+  const image = p.coverUrl ?? undefined
   const tilt = useTilt<HTMLElement>(!image && !p.preview)
   return (
     <div>

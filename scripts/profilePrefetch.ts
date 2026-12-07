@@ -106,7 +106,7 @@ export const PROFILE_PREFETCH_SCRIPT = `(function(){try{` +
     `(L||[]).forEach(add);mods.forEach(function(x){if(!seen[x.type]){seen[x.type]=1;(A.types[x.type]||[]).forEach(add)}});` +
     // Cada imagen con el `srcset`/`sizes` de su `SafeImage` (src/modules/profile/lib/imageCdn.ts, mismas funciones)
     `var Z=${JSON.stringify(IMAGE_SIZES)},S=(${String(imageCdnOn)})(location.protocol,location.hostname)?${String(imageSrcset)}:null;` +
-    `var img=[[p.avatar_url,'avatar'],[t.layout==='portada'?p.cover_url:null,'cover']];` +
+    `var img=[[p.avatar_url,'avatar'],[t.layout==='portada'?((t.cover&&t.cover.type==='imagen'&&t.cover.url)||p.cover_url):null,'cover']];` +
     `mods.slice(0,3).forEach(function(x){var c=x.content||{};img.push([x.type==='media'?c.cover_url:x.type==='image'?c.url:` +
     `x.type==='cards'&&c.items&&c.items[0]?c.items[0].image_url:null,'column'])});` +
     `img.forEach(function(i){var s=i[0];if(typeof s==='string'&&/^https:\\/\\//.test(s))` +
