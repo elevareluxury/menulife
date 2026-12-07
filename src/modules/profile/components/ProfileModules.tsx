@@ -78,10 +78,23 @@ export function LinkModule({ module, lang, onAction }: ModuleProps) {
   )
 }
 
-/** Link sin red reconocida (web suelta): la inicial del título sobre el acento, no la misma cadenita en todos */
+/** Link sin red reconocida (web suelta): una mini huella del perfil sobre el acento (antes, la inicial del título en
+ *  un cuadrado, que se veía improvisada); sin contexto (fuera del perfil), la inicial */
 const isGenericLink = (type?: string) => !type || type === 'website' || type === 'link' || type === 'custom'
+const miniHuellas = new Map<string, string>()
+function miniHuella(seed: string, variant: Parameters<typeof generateHuella>[1]): string {
+  const key = `${seed}|${variant}`
+  let svg = miniHuellas.get(key)
+  if (!svg) {
+    svg = huellaToSvg(generateHuella(seed, variant), { colorA: 'currentColor', colorB: 'currentColor', size: 40 })
+    miniHuellas.set(key, svg)
+  }
+  return svg
+}
 function LinkGlyph({ type, title }: { type?: string; title: string }) {
+  const ctx = useProfileModule()
   if (!isGenericLink(type)) return <SocialIcon network={type ?? ''} />
+  if (ctx) return <span className="mp-link-huella" aria-hidden="true" dangerouslySetInnerHTML={{ __html: miniHuella(ctx.seed, ctx.variant) }} />
   const initial = Array.from(title.replace(/^https?:\/\/(www\.)?/i, '').trim())[0]?.toLocaleUpperCase() ?? ''
   return initial ? <span aria-hidden="true">{initial}</span> : <SocialIcon network={type ?? ''} />
 }
@@ -289,7 +302,7 @@ export function TextModule({ module, lang }: ModuleProps) {
       </article>
     )
   }
-  return <article className="mp-card">{text}</article>
+  return <article className="mp-card mp-text-plain">{text}</article>
 }
 
 /** Proporción de una foto suelta: muy alta se recorta a 4:5 (como en las redes), chica no se agranda */

@@ -1121,6 +1121,11 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   editor de escritorio un `Selectable` adentro de otro se elige a sí mismo); Credencial con QR de 64 px, bio dentro de
   la tarjeta y sin la dirección; Editorial con la bio junto al nombre; contacto en botones compactos; reseñas y galería
   sin caja dentro de la caja; botón destacado con texto del color del texto sobre un tinte del acento.
+- Diseño del perfil, tanda 2: Credencial en la compu = tarjeta de carnet fija a la izquierda y módulos a la derecha
+  (`.mp-cred-layout`, container query ≥ 1000 px, como Bento); nombre más chico en Credencial y Bento; texto sin foto
+  sin caja salvo en Bento (`.mp-text-plain`); bordes de tarjetas más suaves en Universo (`--p-card-border`); link sin
+  red reconocida con una mini huella del perfil (`LinkGlyph`, `miniHuella` con caché; sin contexto, la inicial);
+  botones de la barra de arriba sin borde sobre un vidrio suave.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

@@ -648,3 +648,30 @@
 :is(.mp-cred, .mp-ed-header, .mp-bento-hero) .mp-header-socials .mp-socials { justify-content: flex-start; }
 .mp-cred .mp-header-socials, .mp-bento-hero .mp-header-socials { margin: 14px 0 0; }
 .mp-cover-body .mp-header-socials { margin: 0 0 14px; }
+
+/* ── Tanda 2 de diseño ────────────────────────────────────────── */
+/* Texto sin foto, sin caja (menos "lista de cajas iguales"); en Bento sigue siendo una baldosa */
+.mp-root:not(.mp-layout-bento) .mp-card.mp-text-plain { background: none; border: 0; padding: 4px 2px; }
+/* Link sin red reconocida: mini huella del perfil sobre el acento (antes, la inicial en un cuadrado) */
+.mp-link-huella { display: block; width: 30px; height: 30px; color: var(--p-accent-text); }
+.mp-link-huella svg { display: block; width: 100%; height: 100%; }
+/* Bordes de las tarjetas más suaves en Universo: el fondo ya separa (las líneas marcaban la "lista de cajas") */
+.mp-root[data-mycen-theme='universo'] { --p-card-border: color-mix(in srgb, var(--my-border) 55%, transparent); }
+/* El nombre ultra ancho en Credencial y Bento se veía como un bloque: más chico y un poco más junto */
+.my-profile .mp-cred .mp-name.mp-cred-name { font-size: clamp(24px, 7vw, 28px); letter-spacing: -0.02em; }
+.my-profile .mp-bento .mp-name.mp-bento-name { font-size: clamp(20px, 6vw, 24px); letter-spacing: -0.02em; }
+/* Barra de arriba más liviana: botones sin borde, sobre un vidrio suave (la persona es lo importante) */
+.my-profile .mp-topbar :is(.mp-lang-select, .mp-icon-btn) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--my-text) 7%, transparent);
+}
+.my-profile .mp-topbar :is(.mp-lang-select, .mp-icon-btn):hover { background: color-mix(in srgb, var(--my-text) 12%, transparent); }
+.my-profile .mp-topbar .mp-icon-btn svg { width: 17px; height: 17px; }
+/* Credencial en la compu: la tarjeta del tamaño de un carnet, fija a la izquierda, y los módulos a la derecha (antes,
+   una tarjeta de 940 px de ancho que no parecía un carnet) */
+@container mp-page (min-width: 1000px) {
+  .mp-layout-credencial .mp-container, .mp-layout-credencial .mp-topbar { max-width: 1080px; }
+  .mp-cred-layout { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .mp-cred-side { position: sticky; top: 24px; }
+  .mp-cred-modules { margin-top: 20px; }
+}

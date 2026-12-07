@@ -25,13 +25,14 @@ function CredentialQr({ url }: { url: string }) {
 }
 
 /**
- * Credencial: tarjeta de identidad flotante con huella, nombre, estado y QR. Con portada, la foto ocupa la parte de
+ * Credencial (en la compu, la tarjeta del tamaño de un carnet fija a la izquierda y los módulos a la derecha):
+ * tarjeta de identidad flotante con huella, nombre, estado y QR. Con portada, la foto ocupa la parte de
  * arriba de la tarjeta y se funde con el vidrio (la foto y el QR quedan encima). Debajo, la acción principal y los módulos.
  */
 export default function Credencial(p: LayoutParts) {
   return (
-    <div>
-      {p.identity(<>
+    <div className="mp-cred-layout">
+      <div className="mp-cred-side">{p.identity(<>
         {/* La tarjeta entra entera (envoltorio) y después flota: dos animaciones de transform no van en el mismo elemento */}
         <div className="mp-in mp-in-card" style={inAt(0)}>
           <GlassPanel as="section" variant="hero" className={`mp-header mp-cred my-float my-float-1${p.coverUrl ? ' has-photo' : ''}`}>
@@ -54,8 +55,8 @@ export default function Credencial(p: LayoutParts) {
           {p.primary}
           {p.secondary}
         </div>
-      </>)}
-      <ModuleStack blocks={p.blocks} preview={p.preview} />
+      </>)}</div>
+      <ModuleStack blocks={p.blocks} className="mp-cred-modules" preview={p.preview} />
     </div>
   )
 }
