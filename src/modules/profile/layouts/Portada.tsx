@@ -28,6 +28,7 @@ export default function Portada(p: LayoutParts) {
             <h1 className="mp-name mp-cover-name mp-in mp-in-name" style={inAt(1)}>{p.name}{p.verifiedBadge}</h1>
             {p.descriptor && <p className="mp-descriptor mp-in" style={inAt(2)}>{p.descriptor}</p>}
             {p.chips}
+            {p.socials}
             <div className="mp-actions mp-in" style={inAt(6)}>
               {p.primary}
               {p.secondary}

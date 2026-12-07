@@ -20,6 +20,7 @@ export default function Clasica(p: LayoutParts) {
           {p.chips}
           {p.tags}
           {p.bio && <p className="mp-bio mp-in" style={inAt(5)}>{p.bio}</p>}
+          {p.socials}
         </section>
         <div className="mp-actions mp-in" style={inAt(6)}>
           {p.primary}

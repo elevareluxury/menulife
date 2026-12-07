@@ -70,7 +70,8 @@ export function lookVars(look: ProfileLook): CSSProperties {
     '--p-bg-image': 'none',
     '--p-surface': 'var(--my-glass-strong)',
     '--p-surface-2': 'var(--my-glass)',
-    '--p-card-bg': 'var(--my-glass)',
+    // En Universo el vidrio (6 % de blanco) dejaba ver las estrellas encima del texto de las tarjetas: casi opaco
+    '--p-card-bg': look.mode === 'universo' ? 'color-mix(in srgb, var(--my-glass-solid) 94%, transparent)' : 'var(--my-glass)',
     '--p-card-border': 'var(--my-border)',
     '--p-text': 'var(--my-text)',
     '--p-muted': 'var(--my-muted)',
