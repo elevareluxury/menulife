@@ -1126,6 +1126,10 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   sin caja salvo en Bento (`.mp-text-plain`); bordes de tarjetas más suaves en Universo (`--p-card-border`); link sin
   red reconocida con una mini huella del perfil (`LinkGlyph`, `miniHuella` con caché; sin contexto, la inicial);
   botones de la barra de arriba sin borde sobre un vidrio suave.
+- Diseño del perfil, tanda 3: video sin portada = degradé del acento con la huella tenue, título y plataforma (sin la
+  barra de controles); en Bento, texto corto sin foto (≤ 160) y contacto con 1–2 botones van en cuadrado (`squareFits`
+  en `moduleSize.ts`, también se pueden elegir en las demás); Editorial y Clásica en la compu en dos columnas
+  (identidad a la izquierda sin fijar, módulos a la derecha; container query ≥ 1000 px).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

@@ -675,3 +675,33 @@
   .mp-cred-side { position: sticky; top: 24px; }
   .mp-cred-modules { margin-top: 20px; }
 }
+
+/* ── Tanda 3 de diseño ────────────────────────────────────────── */
+/* Video sin portada: un degradé del acento con la huella tenue, el título y la plataforma (antes, la huella punteada
+   sobre negro con una barra de controles que parecía un lugar vacío) */
+.mp-player-video:not(:has(.mp-media-cover)) {
+  background:
+    radial-gradient(120% 100% at 85% 0%, color-mix(in srgb, var(--my-accent) 38%, transparent), transparent 65%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--my-accent) 18%, transparent), transparent 70%),
+    var(--my-tile);
+}
+.mp-player-video:not(:has(.mp-media-cover)) .mp-media-art { opacity: 0.28; }
+.mp-player-video:not(:has(.mp-media-cover)) .mp-player-shade { background: none; }
+.mp-player-video:not(:has(.mp-media-cover)) .mp-player-controls > :not(.mp-player-brand) { display: none; }
+.mp-player-video:not(:has(.mp-media-cover)) .mp-player-brand {
+  padding: 4px 10px; border-radius: var(--my-r-pill); background: color-mix(in srgb, var(--my-bg) 55%, transparent);
+}
+.mp-player-video:not(:has(.mp-media-cover)) .mp-player-head .mp-media-title { font-size: var(--my-fs-section, var(--my-fs-lead)); }
+/* Bento: texto corto y contacto en cuadrado (baldosas de a dos) */
+.mp-s-square .mp-card.mp-text-plain, .mp-bento .mp-s-square .mp-card:has(.mp-text-heading) { display: flex; flex-direction: column; justify-content: flex-end; }
+.mp-s-square .mp-contact-grid { flex-direction: column; }
+.mp-s-square .mp-contact-btn { flex: 0 0 auto; }
+/* Editorial y Clásica en la compu: la identidad fija a la izquierda y los módulos a la derecha (como Bento y Credencial) */
+@container mp-page (min-width: 1000px) {
+  .mp-layout-editorial .mp-container, .mp-layout-editorial .mp-topbar,
+  .mp-layout-clasica .mp-container, .mp-layout-clasica .mp-topbar { max-width: 1080px; }
+  .mp-editorial, .mp-classic { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 56px; align-items: start; }
+  /* Sin fijar: la identidad de estas dos puede ser más alta que la pantalla y la acción principal quedaría tapada */
+  .mp-ed-modules, .mp-cl-modules { margin-top: 36px; }
+  .mp-classic .mp-cover { border-radius: var(--my-r-hero); }
+}
