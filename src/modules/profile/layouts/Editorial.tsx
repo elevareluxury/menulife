@@ -1,9 +1,13 @@
 import { Huella } from '@/design/components/Huella'
+import { SafeImage } from '../components/SafeImage'
 import type { LayoutParts } from './types'
 import { ModuleStack } from './ModuleStack'
 import { inAt } from './motion'
 
-/** Editorial: nombre enorme en Instrument Serif sobre la huella, texto con aire. Menos vidrio, más tipografía. */
+/**
+ * Editorial: nombre enorme en Instrument Serif sobre la huella, texto con aire. Menos vidrio, más tipografía. Con
+ * portada, una foto ancha como de revista entre el encabezado y el texto.
+ */
 export default function Editorial(p: LayoutParts) {
   return (
     <div className="mp-editorial">
@@ -16,6 +20,11 @@ export default function Editorial(p: LayoutParts) {
           {p.chips}
           {p.tags}
         </section>
+        {p.coverUrl && (
+          <div className="mp-ed-photo mp-in mp-in-fade" style={inAt(4)} aria-hidden="true">
+            <SafeImage sizing="column" src={p.coverUrl} alt="" />
+          </div>
+        )}
         {p.bio && <p className="mp-ed-bio mp-in" style={inAt(5)}>{p.bio}</p>}
         <div className="mp-actions mp-in" style={inAt(6)}>
           {p.primary}

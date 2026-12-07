@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import { GlassPanel } from '@/design/components/GlassPanel'
 import { Huella } from '@/design/components/Huella'
+import { SafeImage } from '../components/SafeImage'
 import type { LayoutParts } from './types'
 import { ModuleStack } from './ModuleStack'
 import { inAt } from './motion'
@@ -23,14 +24,18 @@ function CredentialQr({ url }: { url: string }) {
   )
 }
 
-/** Credencial: tarjeta de identidad flotante con huella, nombre, estado y QR. Debajo, la acción principal y los módulos. */
+/**
+ * Credencial: tarjeta de identidad flotante con huella, nombre, estado y QR. Con portada, la foto ocupa la parte de
+ * arriba de la tarjeta y se funde con el vidrio (la foto y el QR quedan encima). Debajo, la acción principal y los módulos.
+ */
 export default function Credencial(p: LayoutParts) {
   return (
     <div>
       {p.identity(<>
         {/* La tarjeta entra entera (envoltorio) y después flota: dos animaciones de transform no van en el mismo elemento */}
         <div className="mp-in mp-in-card" style={inAt(0)}>
-          <GlassPanel as="section" variant="hero" className="mp-header mp-cred my-float my-float-1">
+          <GlassPanel as="section" variant="hero" className={`mp-header mp-cred my-float my-float-1${p.coverUrl ? ' has-photo' : ''}`}>
+            {p.coverUrl && <div className="mp-cred-photo" aria-hidden="true"><SafeImage sizing="column" src={p.coverUrl} alt="" /></div>}
             <Huella seed={p.seed} variant={p.look.huellaVariant} spin draw className="mp-cred-huella" />
             <div className="mp-cred-top">
               <div className="mp-avatar mp-cred-avatar mp-in mp-in-pop" style={inAt(1)}>{p.avatar}</div>

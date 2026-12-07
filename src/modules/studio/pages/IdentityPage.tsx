@@ -58,9 +58,6 @@ export function IdentityPage({ embedded = false }: { embedded?: boolean }) {
             options={[{ value: 'amanecer', label: id.avatarAltMorning }, { value: 'noche', label: id.avatarAltNight }]}
             onChange={v => patchProfile({ theme: { ...profile.theme, avatar_alt: { url: profile.theme.avatar_alt!.url, when: v === 'amanecer' ? 'amanecer' : 'noche' } } })} />
         )}
-        <ImageField label={id.cover} shape="wide" size="1500 × 500" value={profile.cover_url}
-          onUpload={f => upload('cover_url', f)} onClear={() => patchProfile({ cover_url: null })}
-          help={id.coverHelp} />
       </section>
 
       <section className="st-card st-stack">

@@ -3,7 +3,7 @@ import { Check, RefreshCw, Undo2 } from 'lucide-react'
 import { Huella } from '@/design/components/Huella'
 import { ACCENT_COLORS, MYCEN_ACCENTS, MYCEN_THEMES, MYCEN_TONES, SECONDARY_COLORS } from '@/design/themes'
 import { HUELLA_VARIANTS, huellaSeed } from '@/lib/huella'
-import { PROFILE_LAYOUTS, profileLook } from '@/modules/profile/lib/profileLook'
+import { PROFILE_LAYOUTS, coverPhoto, profileLook } from '@/modules/profile/lib/profileLook'
 import type { ProfileTheme } from '@/modules/profile/lib/profileTypes'
 import { useStudio } from '../StudioContext'
 import { Button, ImageField, PageHeader, TextField, Toggle } from '../components/ui'
@@ -27,7 +27,7 @@ const handleOf = (p: { username?: string | null; space_slug?: string | null }) =
 
 /**
  * Apariencia (V1 · etapa 06): estructura, tema Universo / Amanecer, acento de la paleta, huella ("Generar otra"),
- * portada (sólo Portada) y perfil vivo (estado y "Disponible"). Cada cambio se ve al instante en la vista previa
+ * portada (una sola para todas las estructuras) y perfil vivo (estado y "Disponible"). Cada cambio se ve al instante en la vista previa
  * (al costado en pantallas anchas; abajo en las demás) y se publica con "Publicar cambios". El estado y "Disponible"
  * se ven en el perfil público al instante. `embedded`: dentro del inspector del editor de escritorio.
  */
@@ -37,7 +37,8 @@ export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
   const theme: ProfileTheme = profile.theme ?? {}
   const look = profileLook(theme)
   const seed = huellaSeed(profile)
-  const coverChoice = theme.cover?.type === 'imagen' ? 'imagen' : 'huella'
+  // La portada de antes (Mi identidad, cover_url) se ve acá hasta elegir otra; al cambiarla, queda sólo la de Apariencia
+  const photo = coverPhoto(look, profile.cover_url)
   // Miniaturas con lo real: los primeros módulos visibles y la estructura recomendada por el propósito
   const thumbModulesOf = thumbModules(modules)
   const recommended = recommendedLayout(profile.purpose)
@@ -51,6 +52,11 @@ export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
     // Métricas (etapa 14): qué estructura y tema eligen (sólo al cambiar de estructura o de tema)
     if (patch.layout || patch.mode) trackEvent('appearance_changed', { layout: patch.layout ?? look.layout, mode: patch.mode ?? look.mode })
   }
+
+  const setCover = (url: string | null) => patchProfile({
+    theme: { ...theme, layout: look.layout, mode: look.mode, accent: look.accent, cover: url ? { type: 'imagen', url } : { type: 'huella' } },
+    cover_url: null,
+  })
 
   function generateHuella() {
     if (previousSalt.current === undefined) previousSalt.current = profile.huella_salt ?? null
@@ -80,7 +86,7 @@ export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
               data-mycen-accent={look.accent} onClick={() => setLook({ layout: l })}>
               <span className="st-layout-art">
                 <LayoutThumb layout={l} seed={seed} variant={look.huellaVariant} mode={look.mode} accent={look.accent}
-                  name={profile.display_name || handleOf(profile)} avatarUrl={profile.avatar_url} modules={thumbModulesOf} />
+                  name={profile.display_name || handleOf(profile)} avatarUrl={profile.avatar_url} coverUrl={photo} modules={thumbModulesOf} />
                 {look.layout === l && <span className="st-layout-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>}
               </span>
               {recommended === l && <span className="st-layout-badge">{t.recommended}</span>}
@@ -149,24 +155,14 @@ export function AppearancePage({ embedded = false }: { embedded?: boolean }) {
         <p className="st-help" style={{ margin: 0 }}>{t.generateWarn}</p>
       </section>
 
-      {look.layout === 'portada' && (
-        <section className="st-card st-stack">
-          <h2 className="st-card-title" style={{ margin: 0 }}>{t.cover}</h2>
-          <div className="st-row" role="radiogroup" aria-label={t.cover} style={{ flexWrap: 'wrap' }}>
-            {(['huella', 'imagen'] as const).map(c => (
-              <button key={c} type="button" role="radio" aria-checked={coverChoice === c}
-                className="st-chip-option" onClick={() => setLook({ cover: c === 'huella' ? { type: 'huella' } : { type: 'imagen', url: theme.cover?.url } })}>
-                {c === 'huella' ? t.coverHuella : t.coverImage}
-              </button>
-            ))}
-          </div>
-          {theme.cover?.type === 'imagen' && (
-            <ImageField label={t.coverUpload} shape="story" value={theme.cover.url ?? null}
-              onUpload={async f => { const url = await uploadMedia(userId, f, 'image'); setLook({ cover: { type: 'imagen', url } }) }}
-              onClear={() => setLook({ cover: { type: 'imagen' } })} />
-          )}
-        </section>
-      )}
+      {/* Portada: una sola foto para las 5 estructuras (cada una la usa a su manera); sin foto, la huella */}
+      <section className="st-card st-stack" data-testid="cover-card">
+        <h2 className="st-card-title" style={{ margin: 0 }}>{t.cover}</h2>
+        <ImageField label={t.coverUpload} shape="wide" size="1600 × 1000" value={photo}
+          onUpload={async f => { const url = await uploadMedia(userId, f, 'image'); setCover(url) }}
+          onClear={() => setCover(null)}
+          help={`${t.layouts[look.layout].name}: ${t.coverIn[look.layout]} ${t.coverHelp}`} />
+      </section>
 
       <section className="st-card st-stack">
         <TextField label={t.status} value={profile.status_text ?? ''} maxLength={60} placeholder={t.statusPlaceholder}

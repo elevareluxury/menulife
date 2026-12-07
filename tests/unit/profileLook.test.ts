@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ACCENT_COLORS, MYCEN_ACCENTS, MYCEN_THEMES } from '@/design/themes'
-import { nearestAccent, profileLook } from '@/modules/profile/lib/profileLook'
+import { nearestAccent, profileLook, coverPhoto } from '@/modules/profile/lib/profileLook'
 import { PUBLIC_MODULES } from '@/modules/profile/components/moduleRegistry'
 import { MODULE_SIZES, moduleSize } from '@/modules/profile/lib/moduleSize'
 import type { ModuleType } from '@/modules/profile/lib/profileTypes'
@@ -45,6 +45,15 @@ describe('profileLook', () => {
     expect(profileLook({ cover: { type: 'imagen', url: 'https://x.co/a.webp' } }).cover).toEqual({ type: 'imagen', url: 'https://x.co/a.webp' })
     expect(profileLook({ cover: { type: 'imagen', url: 'javascript:alert(1)' } }).cover).toEqual({ type: 'huella' })
     expect(profileLook({ cover: { type: 'imagen' } }).cover).toEqual({ type: 'huella' })
+  })
+
+  it('portada única: la de Apariencia; si no hay, la de antes (cover_url); sólo https', () => {
+    const imagen = profileLook({ cover: { type: 'imagen', url: 'https://x.co/nueva.webp' } })
+    expect(coverPhoto(imagen, 'https://x.co/vieja.webp')).toBe('https://x.co/nueva.webp')
+    expect(coverPhoto(profileLook({}), 'https://x.co/vieja.webp')).toBe('https://x.co/vieja.webp')
+    expect(coverPhoto(profileLook({ cover: { type: 'huella' } }), null)).toBeNull()
+    expect(coverPhoto(profileLook({}), 'javascript:alert(1)')).toBeNull()
+    expect(coverPhoto(profileLook({}), 'http://x.co/a.jpg')).toBeNull()
   })
 
   it('los colores de los acentos coinciden con tokens.css', () => {

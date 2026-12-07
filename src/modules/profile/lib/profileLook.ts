@@ -89,3 +89,13 @@ export function lookVars(look: ProfileLook): CSSProperties {
 
 /** Color de fondo de la página (para el body, sin bordes blancos al hacer scroll) */
 export const LOOK_PAGE_BG: Record<MycenTheme, string> = { universo: '#04050D', amanecer: '#FBF4EE' }
+
+/**
+ * La foto de portada del perfil: una sola para las 5 estructuras (Studio → Apariencia), cada una la usa a su manera.
+ * Va en `theme.cover`; la de antes (`profiles.cover_url`, que se cargaba en Mi identidad y sólo usaba Clásica) sigue
+ * valiendo mientras no se elija otra. Sin foto, cada estructura usa la huella.
+ */
+export function coverPhoto(look: Pick<ProfileLook, 'cover'>, legacyCoverUrl?: string | null): string | null {
+  if (look.cover.type === 'imagen' && look.cover.url) return look.cover.url
+  return typeof legacyCoverUrl === 'string' && /^https:\/\//i.test(legacyCoverUrl) ? legacyCoverUrl : null
+}
