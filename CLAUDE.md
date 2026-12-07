@@ -469,7 +469,7 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   "Generar otra" → `huella_salt`, con "Volver a la anterior" hasta publicar), portada y perfil vivo
   (`status_text`, `available`). Portada única (`theme.cover`, `coverPhoto` en `profileLook.ts`): una foto para las 5
   estructuras, cada una a su manera — Credencial arriba de la tarjeta fundida con el vidrio, Portada la tapa, Editorial
-  foto de revista entre el nombre y el texto, Bento una baldosa grande arriba, Clásica la banda de arriba —; sin foto, la
+  foto de revista después de la acción principal, Bento una baldosa grande arriba, Clásica la banda de arriba —; sin foto, la
   huella. La de antes (`profiles.cover_url`, Mi identidad) vale hasta cambiarla (al cambiar o sacar, se borra) y Mi
   identidad ya no la ofrece. Las miniaturas también la muestran. Guarda siempre los valores nuevos del tema; vista previa en vivo al costado (≥ 1280 px) o
   en la misma página. Las opciones viejas (esquinas, fondo, tarjetas, tipografía, contraste) ya no están en la interfaz.
@@ -1114,6 +1114,13 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   vio en el chat"); si no, además le manda un push a sus dispositivos (`supportPush`, VAPID de life-reminders) que abre
   `/studio?ayuda=1` o `/life?ayuda=1`. Ojo: un `adminRpc(...)` sin `await`/`then` no se ejecuta (usar
   `void Promise.resolve(adminRpc(...))`). El mock acepta el WebSocket de Realtime sin contestar (`routeWebSocket`).
+- Diseño del perfil, tanda 1 (07/12/2026): en Universo las tarjetas son casi opacas (`--p-card-bg` en `lookVars`; las
+  estrellas se veían encima del texto); Portada en la compu va de borde a borde (`margin-inline: calc(50% - 50cqi)`);
+  foto de perfil con aro fino del acento; estado y "Disponible" en una sola pastilla (`.mp-chip-live`); la primera fila
+  de redes sale de los módulos y va en el encabezado debajo del nombre (`parts.socials`, `.mp-header-socials`; en el
+  editor de escritorio un `Selectable` adentro de otro se elige a sí mismo); Credencial con QR de 64 px, bio dentro de
+  la tarjeta y sin la dirección; Editorial con la bio junto al nombre; contacto en botones compactos; reseñas y galería
+  sin caja dentro de la caja; botón destacado con texto del color del texto sobre un tinte del acento.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea
