@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown, Clock, Mail, MapPin, MessageCircle, Navigati
 import type { ProfileLang, ProfileModule, WeekSchedule } from '../lib/profileTypes'
 import { tr, trLabel, ui } from '../lib/profileI18n'
 import { isExternal, safeHref, telHref, whatsappHref } from '../lib/safeUrl'
-import { hoursStatus, todayKey, WEEK_DAYS } from '../lib/schedule'
+import { dayBar, hoursStatus, todayKey, WEEK_DAYS } from '../lib/schedule'
 import { urlKey } from '../lib/clickKeys'
 import { formatPrice } from '../lib/price'
 import { SocialIcon } from './SocialIcon'
@@ -261,6 +261,7 @@ export function LocationModule({ module, lang, onAction }: ModuleProps) {
   return (
     <section className="mp-card" aria-label={t.location}>
       <h2 className="mp-card-title">{title}</h2>
+      <DrawnMap seed={full || own || module.id} />
       <div className="mp-row-list">
         {full && <div className="mp-row"><MapPin size={18} /><span>{full}</span></div>}
         <div className="mp-row mp-maps">
@@ -275,6 +276,34 @@ export function LocationModule({ module, lang, onAction }: ModuleProps) {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Mapa dibujado (decorativo): calles con el color del perfil y un pin del acento. No carga Google Maps ni se
+ *  conecta con nadie; la forma cambia con la dirección para que cada perfil tenga la suya. */
+function DrawnMap({ seed }: { seed: string }) {
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return (h % 1000) / 1000 }
+  const tilt = Math.round((rnd() - 0.5) * 30)
+  const cols = [40 + rnd() * 40, 120 + rnd() * 30, 200 + rnd() * 40, 280 + rnd() * 30].map(Math.round)
+  const rows = [20 + rnd() * 20, 70 + rnd() * 20, 115 + rnd() * 20].map(Math.round)
+  const avenue = Math.round(30 + rnd() * 80)
+  const park = { x: cols[Math.floor(rnd() * 3)] + 8, y: rows[0] + 8 }
+  return (
+    <div className="mp-map" aria-hidden="true">
+      <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g transform={`rotate(${tilt} 160 70)`}>
+          <rect className="mp-map-park" x={park.x} y={park.y} width={56} height={34} rx={6} />
+          {cols.map(x => <line key={'c' + x} className="mp-map-street" x1={x} y1={-80} x2={x} y2={220} />)}
+          {rows.map(y => <line key={'r' + y} className="mp-map-street" x1={-80} y1={y} x2={400} y2={y} />)}
+          <path className="mp-map-avenue" d={`M -80 ${avenue + 60} L 400 ${avenue - 40}`} />
+        </g>
+        <circle className="mp-map-halo" cx={160} cy={74} r={22} />
+        <path className="mp-map-pin" d="M160 82c-6-8-12-14-12-21a12 12 0 0 1 24 0c0 7-6 13-12 21z" />
+        <circle className="mp-map-pin-dot" cx={160} cy={61} r={4.5} />
+      </svg>
+    </div>
   )
 }
 
@@ -536,6 +565,7 @@ export function HoursModule({ module, lang }: ModuleProps) {
   if (!schedule) return null
   const today = todayKey(timezone)
   const now = hoursStatus(schedule, timezone)
+  const bar = now ? dayBar(schedule, timezone) : null
   const nowText = !now ? null
     : now.open ? t.closesAt.replace('{t}', now.at)
     : now.inDays === 0 ? t.opensAt.replace('{t}', now.at)
@@ -554,6 +584,13 @@ export function HoursModule({ module, lang }: ModuleProps) {
           <strong>{now.open ? t.openNow : t.closedNow}</strong>
           <span className="mp-hours-next">{nowText}</span>
         </p>
+      )}
+      {/* Barra del día: cuándo abre hoy y dónde está ahora (decorativa: el texto de arriba ya lo dice) */}
+      {bar && (
+        <div className="mp-hours-bar" aria-hidden="true">
+          {bar.spans.map(s => <span key={s.from} className="mp-hours-span" style={{ insetInlineStart: `${s.from}%`, width: `${s.to - s.from}%` }} />)}
+          <span className="mp-hours-mark" style={{ insetInlineStart: `${bar.now}%` }} />
+        </div>
       )}
       {/* Días seguidos con el mismo horario van juntos ("Mar – Dom · Cerrado"); el grupo de hoy, resaltado */}
       <dl className="mp-hours" style={{ margin: 0 }}>

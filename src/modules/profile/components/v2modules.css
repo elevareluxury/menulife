@@ -101,3 +101,10 @@
 }
 @keyframes mp-poll-grow { from { transform: scaleX(0); } }
 @keyframes mp-skel { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* Encuesta antes de votar: la barra del resultado, vacía, abajo de cada opción */
+.mp-poll-track {
+  position: absolute; inset-inline: 16px; bottom: 7px; height: 3px; border-radius: 999px; pointer-events: none;
+  background: color-mix(in srgb, var(--my-text) 10%, transparent);
+}
+.mp-poll-option:hover .mp-poll-track, .mp-poll-option:focus-visible .mp-poll-track { background: color-mix(in srgb, var(--my-accent) 40%, transparent); }

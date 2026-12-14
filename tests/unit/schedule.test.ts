@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hoursStatus, isOpenNow } from '../../src/modules/profile/lib/schedule'
+import { dayBar, hoursStatus, isOpenNow } from '../../src/modules/profile/lib/schedule'
 import type { WeekSchedule } from '../../src/modules/profile/lib/profileTypes'
 
 // Horario del módulo: "Abierto ahora · cierra a las…" / "Cerrado · abre…" con la hora del negocio, sin inventar nada.
@@ -42,5 +42,22 @@ describe('hoursStatus', () => {
     expect(hoursStatus({}, TZ)).toBeNull()
     const closed = Object.fromEntries(Object.keys(OFFICE).map(d => [d, { closed: true }])) as WeekSchedule
     expect(hoursStatus(closed, TZ)).toBeNull()
+  })
+})
+
+describe('dayBar', () => {
+  it('tramo de hoy y la hora actual, en % del día', () => {
+    expect(dayBar(OFFICE, TZ, at(0, '12:00'))).toEqual({ spans: [{ from: 37.5, to: 75 }], now: 50 })
+  })
+
+  it('un horario que pasa la medianoche llega al final del día y sigue a la mañana siguiente', () => {
+    const bar: WeekSchedule = { ...OFFICE, friday: { open: '20:00', close: '03:00' } }
+    expect(dayBar(bar, TZ, at(4, '21:00'))?.spans).toEqual([{ from: 83.3, to: 100 }])
+    expect(dayBar(bar, TZ, at(5, '01:00'))?.spans).toEqual([{ from: 0, to: 12.5 }])
+  })
+
+  it('hoy no abre o no hay datos: null', () => {
+    expect(dayBar(OFFICE, TZ, at(6, '12:00'))).toBeNull()
+    expect(dayBar(null, TZ)).toBeNull()
   })
 })

@@ -737,3 +737,41 @@
 .my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) { grid-template-columns: 2fr 1fr; }
 .my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) > :first-child { aspect-ratio: 4 / 3; }
 .my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) > :last-child { aspect-ratio: auto; }
+
+/* ── Módulos, tanda 2: link, barra del día, mapa dibujado ─────────────────── */
+/* Link con detalle: título y detalle con aire (el detalle en hasta 2 líneas) */
+.my-profile .mp-link-body { display: flex; flex-direction: column; gap: 3px; }
+.my-profile .mp-link-sub { margin-top: 0; line-height: 1.35; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Con mouse, la flecha aparece al pasar o al enfocar (en el celular queda siempre: no hay "pasar") */
+@media (hover: hover) and (pointer: fine) {
+  .my-profile .mp-link .mp-link-arrow { opacity: 0; transition: opacity 160ms; }
+  .my-profile .mp-link:is(:hover, :focus-visible) .mp-link-arrow, .my-profile .mp-link.is-highlight .mp-link-arrow { opacity: 1; }
+}
+
+/* Horarios: barra del día (00–24 h) con los tramos abiertos y la hora de ahora */
+.my-profile .mp-hours-bar {
+  position: relative; height: 8px; margin: -4px 2px 16px; border-radius: 999px;
+  background: color-mix(in srgb, var(--my-text) 9%, transparent);
+}
+.mp-hours-span { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: color-mix(in srgb, var(--my-accent) 55%, transparent); }
+.mp-hours-mark {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin-inline-start: -7px; transform: translateY(-50%);
+  border-radius: 999px; background: var(--my-text); box-shadow: 0 0 0 3px var(--p-card-bg, var(--my-bg));
+}
+
+/* Ubicación: mapa dibujado con los colores del perfil (no es un mapa real ni carga nada) */
+.my-profile .mp-map {
+  height: 132px; margin: 0 0 12px; overflow: hidden; border-radius: var(--my-r-field);
+  background: color-mix(in srgb, var(--my-text) 5%, transparent);
+}
+.mp-map svg { display: block; width: 100%; height: 100%; }
+.mp-map-street { stroke: color-mix(in srgb, var(--my-text) 14%, transparent); stroke-width: 6; }
+.mp-map-avenue { stroke: color-mix(in srgb, var(--my-accent) 30%, transparent); stroke-width: 11; fill: none; }
+.mp-map-park { fill: color-mix(in srgb, var(--my-ok) 18%, transparent); }
+.mp-map-halo { fill: color-mix(in srgb, var(--my-accent) 18%, transparent); }
+.mp-map-pin { fill: var(--my-accent); }
+.mp-map-pin-dot { fill: var(--p-card-bg, var(--my-bg)); }
+@media (prefers-reduced-motion: no-preference) {
+  .mp-root[data-motion='full'] .mp-map-halo { transform-origin: 160px 74px; animation: mp-map-halo 2.4s ease-out infinite; }
+}
+@keyframes mp-map-halo { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
