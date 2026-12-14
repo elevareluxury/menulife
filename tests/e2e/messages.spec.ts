@@ -16,6 +16,10 @@ test('un visitante sin cuenta envía un mensaje y la dueña lo ve en Studio con 
   await page.goto('/ana')
 
   const form = page.getByRole('region', { name: 'Contame tu proyecto' })
+
+  // El formulario arranca cerrado: se abre con su botón
+
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
   await expect(form.getByText('Respondo en el día.')).toBeVisible()
   await form.getByRole('textbox', { name: 'Tu nombre' }).fill('Juan Pérez')
   await form.getByRole('textbox', { name: 'Email o WhatsApp' }).fill('juan@mail.com')
@@ -59,6 +63,10 @@ test('validación de los campos y límite de links', async ({ page, context }) =
   await page.clock.install()
   await page.goto('/ana')
   const form = page.getByRole('region', { name: 'Contame tu proyecto' })
+  // El formulario arranca cerrado (sin campos a la vista): el botón lo abre y deja el cursor en el nombre
+  await expect(form.getByRole('textbox')).toHaveCount(0)
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
+  await expect(form.getByRole('textbox', { name: 'Tu nombre' })).toBeFocused()
 
   await form.getByRole('button', { name: 'Enviar mensaje' }).click()
   await expect(form.getByRole('alert')).toHaveText('Completá tu nombre, cómo contactarte y el mensaje.')
@@ -77,6 +85,8 @@ test('un bot que completa el formulario en menos de 3 segundos ve "enviado" pero
   await installSupabaseMock(context, state)
   await page.goto('/ana')
   const form = page.getByRole('region', { name: 'Contame tu proyecto' })
+  // El formulario arranca cerrado: se abre con su botón
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
   await form.getByRole('textbox', { name: 'Tu nombre' }).fill('Bot')
   await form.getByRole('textbox', { name: 'Email o WhatsApp' }).fill('bot@spam.com')
   await form.getByRole('textbox', { name: 'Mensaje' }).fill('compre ya')
@@ -128,6 +138,8 @@ test('bloquear a quien escribe: se van sus mensajes y lo que mande después no l
   await v.clock.install()
   await v.goto('/ana')
   const form = v.getByRole('region', { name: 'Contame tu proyecto' })
+  // El formulario arranca cerrado: se abre con su botón
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
   await form.getByRole('textbox', { name: 'Tu nombre' }).fill('Juan')
   await form.getByRole('textbox', { name: 'Email o WhatsApp' }).fill('JUAN@mail.com')
   await form.getByRole('textbox', { name: 'Mensaje' }).fill('¿Me leíste?')

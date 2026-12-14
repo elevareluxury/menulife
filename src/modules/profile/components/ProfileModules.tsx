@@ -129,8 +129,9 @@ export function LinkGroupModule({ module, lang, onAction }: ModuleProps) {
     .filter((i): i is LinkItem & { href: string } => !!i.href && !!str(i.title))
   if (!items.length) return null
   const heading = tr(module.title, module.translations, 'title', lang)
-  // Títulos cortos y sin detalle: de a dos por fila (una lista larga de "Etsy", "Behance"… se lee peor)
-  const grid = items.length >= 4 && items.every(i => Array.from(str(i.title)).length <= 14 && !str(i.subtitle))
+  // Títulos cortos (hasta 20 letras): tarjetas de a dos con el ícono grande de cada sitio, como baldosas (antes, una
+  // lista con líneas que parecía un menú de configuración). Con títulos largos, la lista de siempre.
+  const grid = items.length >= 2 && items.every(i => Array.from(str(i.title)).length <= 20)
   const rows = (
     <div className={`mp-link-group-rows${grid ? ' is-grid' : ''}`}>
       {items.map((i, n) => (

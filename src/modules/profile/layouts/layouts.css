@@ -419,13 +419,19 @@
 }
 /* Grupo de links: filas con su ícono; de a dos si los títulos son cortos; plegable */
 .mp-link-group-rows > .mp-link:first-child { box-shadow: none; }
-.mp-link-group-rows.is-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mp-link-group-rows.is-grid > .mp-link { min-height: 56px; padding: 10px 12px; gap: 10px; box-shadow: inset 0 1px 0 var(--p-border); }
-.mp-link-group-rows.is-grid > .mp-link:nth-child(odd) { border-inline-end: 1px solid var(--p-border); }
-.mp-link-group-rows.is-grid > .mp-link:nth-child(-n+2) { box-shadow: none; }
-.mp-link-group-rows.is-grid > .mp-link:last-child:nth-child(odd) { grid-column: 1 / -1; border-inline-end: 0; }
-.mp-link-group-rows.is-grid .mp-link-icon { width: 32px; height: 32px; font-size: var(--my-fs-body); }
-.mp-link-group-rows.is-grid .mp-link-arrow { display: none; }
+.mp-link-group-rows.is-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 12px 12px; }
+/* Grupo con títulos cortos: tarjetas chicas de a dos, ícono grande arriba y el nombre abajo */
+.mp-link-group-rows.is-grid > .mp-link {
+  position: relative; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px;
+  min-height: 104px; padding: 14px; box-shadow: none; border-radius: var(--my-r-field);
+  background: color-mix(in srgb, var(--my-text) 5%, transparent);
+}
+.mp-link-group-rows.is-grid > .mp-link:hover { background: color-mix(in srgb, var(--my-text) 9%, transparent); }
+.mp-link-group-rows.is-grid > .mp-link:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 72px; flex-direction: row; align-items: center; justify-content: flex-start; }
+.mp-link-group-rows.is-grid .mp-link-icon { width: 40px; height: 40px; font-size: var(--my-fs-lead); }
+.mp-link-group-rows.is-grid .mp-link-body { width: 100%; }
+.mp-link-group-rows.is-grid .mp-link-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-link-group-rows.is-grid .mp-link-arrow { position: absolute; top: 12px; inset-inline-end: 12px; width: 16px; height: 16px; }
 .mp-link-group.is-folding > summary {
   display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px 18px; cursor: pointer; list-style: none;
 }
@@ -705,3 +711,29 @@
   .mp-ed-modules, .mp-cl-modules { margin-top: 36px; }
   .mp-classic .mp-cover { border-radius: var(--my-r-hero); }
 }
+
+/* ── Módulos, tanda 1 ─────────────────────────────────────────── */
+/* Producto sin foto: la huella como imagen ancha arriba (antes, un cuadradito oscuro al costado) */
+.my-profile .mp-product.has-art { flex-direction: column; align-items: stretch; gap: 12px; }
+.my-profile .mp-product.has-art .mp-product-art { width: 100%; height: auto; aspect-ratio: 16 / 7; max-height: 200px; border-radius: var(--my-r-field); }
+.my-profile .mp-product.has-art .mp-product-art svg { width: auto; height: 82%; }
+/* Barra de compra más liviana: el precio a la izquierda y un botón del tamaño de su texto (antes ocupaba media tarjeta) */
+.my-profile .mp-product-foot { justify-content: space-between; }
+.my-profile .mp-product-foot .mp-product-cta { flex: 0 0 auto; width: auto; min-height: 46px; padding-inline: 26px; }
+.my-profile .mp-s-square .mp-product-foot .mp-product-cta { flex: none; width: 100%; padding-inline: 16px; }
+/* Reseñas: el promedio en una línea compacta y las citas como protagonistas */
+.my-profile .mp-rating { gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--p-border); }
+.my-profile .mp-rating.has-items { margin-bottom: 4px; }
+.my-profile .mp-rating .mp-rating-value { font-size: 28px; }
+.my-profile .mp-rating-meta { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.my-profile .mp-rating-link {
+  min-height: 44px; padding-inline: 4px; border: 0; background: none; color: var(--p-accent-text);
+  font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.my-profile .mp-rating + figure.mp-review { border-top: 0; }
+.my-profile .mp-review-text p { font-size: var(--my-fs-lead); line-height: 1.5; }
+/* Galería con 2 fotos: desparejas, una grande y una angosta (antes, dos cuadrados iguales); con 1, apaisada */
+.my-profile .mp-gallery:not(.is-book):has(> :only-child) > button { aspect-ratio: 4 / 3; }
+.my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) { grid-template-columns: 2fr 1fr; }
+.my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) > :first-child { aspect-ratio: 4 / 3; }
+.my-profile .mp-gallery:not(.is-book):has(> :nth-child(2):last-child) > :last-child { aspect-ratio: auto; }

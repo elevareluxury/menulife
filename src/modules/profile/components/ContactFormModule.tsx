@@ -26,6 +26,15 @@ export function ContactFormModule({ module, lang, onAction }: ModuleProps) {
   const [message, setMessage] = useState('')
   const [trap, setTrap] = useState('')
   const [status, setStatus] = useState<Status>('idle')
+  // Arranca cerrado (como Colaboraciones): un botón abre los campos y enfoca el primero. Antes ocupaba media pantalla
+  // aunque nadie escribiera. El tiempo contra bots cuenta desde que se abre.
+  const [open, setOpen] = useState(false)
+  const firstField = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    startedAt.current = Date.now()
+    firstField.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [open])
   const title = tr(module.title, module.translations, 'title', lang) || t.formTitle
   const intro = tr(typeof module.content.intro === 'string' ? module.content.intro : '', module.translations, 'intro', lang)
   const headingId = `cf-${module.id}`
@@ -74,9 +83,14 @@ export function ContactFormModule({ module, lang, onAction }: ModuleProps) {
     <section className="mp-card mp-form" aria-labelledby={headingId}>
       <h2 id={headingId} className="mp-form-title">{title}</h2>
       {intro && <p className="mp-form-intro">{intro}</p>}
+      {!open ? (
+        <button type="button" className="mp-primary" aria-expanded={false} onClick={() => setOpen(true)}>
+          {t.formOpen}
+        </button>
+      ) : (
       <form onSubmit={send} noValidate className="mp-form-fields">
         {/* Nombre y contacto lado a lado cuando hay lugar: el formulario se ve más corto */}
-        <div className="mp-form-pair">
+        <div ref={firstField} className="mp-form-pair">
           <Field label={t.formName} value={name} onChange={e => setName(e.target.value)} maxLength={80} autoComplete="name" required />
           <Field label={t.formContact} value={contact} onChange={e => setContact(e.target.value)} maxLength={120} autoComplete="email" required />
         </div>
@@ -93,6 +107,7 @@ export function ContactFormModule({ module, lang, onAction }: ModuleProps) {
           {ctx?.preview ? t.formPreview : <>{t.formPrivate}{' '}<a className="mp-sub-privacy" href="/privacidad#datos" target="_blank" rel="noopener noreferrer">{t.formPrivacy}</a></>}
         </p>
       </form>
+      )}
     </section>
   )
 }

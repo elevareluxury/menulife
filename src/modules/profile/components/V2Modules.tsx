@@ -1,3 +1,4 @@
+import { couponCountdown, couponDaysLeft } from '../lib/coupon'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CountUp } from './CountUp'
 import { haptic } from '../lib/haptics'
@@ -180,9 +181,11 @@ export function CouponModule({ module, lang, onAction }: ModuleProps) {
   const title = tr(module.title, module.translations, 'title', lang)
   const text = tr(str(module.content.text), module.translations, 'text', lang)
   const href = safeHref(module.content.url)
-  const until = /^\d{4}-\d{2}-\d{2}$/.test(expires)
+  // Falta menos de una semana: "Vence en 3 días" resaltado (antes sólo la fecha, que no apuraba a nadie)
+  const soon = couponCountdown(couponDaysLeft(expires, today()), t)
+  const until = soon ?? (/^\d{4}-\d{2}-\d{2}$/.test(expires)
     ? t.validUntil.replace('{date}', new Date(`${expires}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' }))
-    : ''
+    : '')
 
   async function copy() {
     try {
@@ -210,7 +213,7 @@ export function CouponModule({ module, lang, onAction }: ModuleProps) {
         </button>
       </div>
       <span className="mp-sr-only" role="status">{copied ? t.codeCopied : ''}</span>
-      {until && <p className="mp-coupon-until">{until}</p>}
+      {until && <p className={`mp-coupon-until${soon ? ' is-soon' : ''}`}>{until}</p>}
       {href && (
         <a className="mp-primary mp-coupon-use" href={href} {...linkProps(href)} onClick={() => onAction(module.id)}>{t.useCoupon}</a>
       )}

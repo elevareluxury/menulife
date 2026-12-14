@@ -1130,6 +1130,12 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   barra de controles); en Bento, texto corto sin foto (≤ 160) y contacto con 1–2 botones van en cuadrado (`squareFits`
   en `moduleSize.ts`, también se pueden elegir en las demás); Editorial y Clásica en la compu en dos columnas
   (identidad a la izquierda sin fijar, módulos a la derecha; container query ≥ 1000 px).
+- Módulos, tanda 1 (14/12/2026): producto sin foto con la huella como imagen ancha arriba y barra de compra liviana
+  (botón del tamaño de su texto); reseñas con el promedio en una línea y "Ver en Google" como link; grupo de links con
+  títulos de hasta 20 letras = tarjetas de a dos con el ícono grande (`is-grid`); galería de 2 fotos despareja (2fr 1fr)
+  y de 1, apaisada; formulario de contacto cerrado con "Escribir un mensaje" (`formOpen`, 12 idiomas; abre y enfoca el
+  nombre, el tiempo contra bots cuenta desde que se abre); cupón con "Vence hoy / mañana / en N días" en la última semana
+  (`profile/lib/coupon.ts`, textos `expires*` en `UiStrings`, tests en `coupon.test.ts`).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

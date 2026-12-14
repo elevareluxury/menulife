@@ -15,6 +15,8 @@ test('mensajes en pausa: el formulario lo explica y no guarda nada; tiene el lin
   await page.clock.install()
   await page.goto('/ana')
   const form = page.getByRole('region', { name: 'Contame tu proyecto' })
+  // El formulario arranca cerrado: se abre con su botón
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
   await expect(form.getByRole('link', { name: 'Cómo cuida Mycen tus datos' })).toHaveAttribute('href', '/privacidad#datos')
   await form.getByRole('textbox', { name: 'Tu nombre' }).fill('Juan')
   await form.getByRole('textbox', { name: 'Email o WhatsApp' }).fill('juan@mail.com')
