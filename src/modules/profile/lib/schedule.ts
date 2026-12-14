@@ -91,3 +91,35 @@ export function hoursStatus(schedule: WeekSchedule | null | undefined, timezone?
   }
   return null
 }
+
+export interface DayBar {
+  /** Tramos abiertos de hoy, en % del día (0 = 00:00, 100 = 24:00) */
+  spans: { from: number; to: number }[]
+  /** Dónde está ahora, en % del día */
+  now: number
+}
+
+/**
+ * Barra del día para el módulo Horarios: los tramos en que abre hoy (incluido lo que quedó del horario de ayer que
+ * pasó la medianoche) y la hora actual, con la hora del negocio. null si hoy no abre o no hay datos.
+ */
+export function dayBar(schedule: WeekSchedule | null | undefined, timezone?: string | null, date = new Date()): DayBar | null {
+  if (!schedule || typeof schedule !== 'object') return null
+  const { day, minutes } = nowInTimezone(timezone, date)
+  const idx = WEEK_DAYS.indexOf(day)
+  const pct = (m: number) => Math.round((m / 1440) * 1000) / 10
+  const spans: DayBar['spans'] = []
+  const prev = schedule[WEEK_DAYS[(idx + 6) % 7]]
+  if (validSlot(prev)) {
+    const open = toMinutes(prev.open)!
+    const close = toMinutes(prev.close)!
+    if (close <= open && close > 0) spans.push({ from: 0, to: pct(close) })
+  }
+  const today = schedule[day]
+  if (validSlot(today)) {
+    const open = toMinutes(today.open)!
+    const close = toMinutes(today.close)!
+    spans.push({ from: pct(open), to: close <= open ? 100 : pct(close) })
+  }
+  return spans.length ? { spans, now: pct(minutes) } : null
+}

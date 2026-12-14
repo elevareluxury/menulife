@@ -1136,6 +1136,11 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   y de 1, apaisada; formulario de contacto cerrado con "Escribir un mensaje" (`formOpen`, 12 idiomas; abre y enfoca el
   nombre, el tiempo contra bots cuenta desde que se abre); cupón con "Vence hoy / mañana / en N días" en la última semana
   (`profile/lib/coupon.ts`, textos `expires*` en `UiStrings`, tests en `coupon.test.ts`).
+- Módulos, tanda 2 (14/12/2026): link con detalle en hasta 2 líneas y, con mouse, la flecha aparece al pasar o
+  enfocar (en el celular queda siempre); Horarios con la barra del día (00–24 h, tramos abiertos de hoy y lo que quedó
+  de ayer pasada la medianoche, punto en la hora de ahora; `dayBar` en `profile/lib/schedule.ts`, decorativa); Ubicación
+  con un mapa dibujado (`DrawnMap`: calles y pin con los colores del perfil, la forma sale de la dirección; no carga
+  ningún mapa ni se conecta con nadie); encuesta con la barra del resultado vacía antes de votar (`.mp-poll-track`).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea
