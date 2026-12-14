@@ -4,10 +4,14 @@ import type { LayoutParts } from './types'
 import { ModuleStack } from './ModuleStack'
 import { inAt } from './motion'
 
-/** Clásica: foto centrada con la huella orbitando alrededor y botones apilados. */
+/**
+ * Clásica: foto centrada con la huella orbitando alrededor y botones apilados. En la compu, dos columnas: la identidad
+ * fija a la izquierda y los módulos a la derecha (antes, una columna angosta en el medio de una pantalla enorme).
+ */
 export default function Clasica(p: LayoutParts) {
   return (
-    <div>
+    <div className="mp-classic">
+      <div className="mp-cl-side">
       {p.coverUrl && <div className="mp-cover mp-in mp-in-fade" style={inAt(0)}><SafeImage sizing="column" src={p.coverUrl} alt="" /></div>}
       {p.identity(<>
         <section className={`mp-header mp-cl-header${p.coverUrl ? ' has-cover' : ''}`}>
@@ -27,7 +31,8 @@ export default function Clasica(p: LayoutParts) {
           {p.secondary}
         </div>
       </>)}
-      <ModuleStack blocks={p.blocks} preview={p.preview} />
+      </div>
+      <ModuleStack blocks={p.blocks} className="mp-cl-modules" preview={p.preview} />
     </div>
   )
 }

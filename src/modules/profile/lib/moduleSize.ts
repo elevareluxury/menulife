@@ -28,11 +28,22 @@ const BENTO_DEFAULT: Record<ModuleType, ModuleSize> = {
 /** Los tipos que se ven bien en un cuadrado (el resto parte sus textos o sus botones) */
 const SQUARE_TYPES = new Set<string>(['link', 'image', 'product', 'project', 'location', 'coupon'])
 
+/** Texto corto sin foto (≤ 160 caracteres) y contacto con 1 o 2 botones también entran en un cuadrado: en Bento son
+ *  baldosas de a dos por fila (antes, todo a lo ancho y Bento en el celular se veía como las demás) */
+const SHORT_TEXT = 160
+function squareFits(module: Pick<ProfileModule, 'type' | 'content'>): boolean {
+  if (SQUARE_TYPES.has(module.type)) return true
+  const c = module.content ?? {}
+  if (module.type === 'text') return !c.image_url && typeof c.body === 'string' && c.body.trim().length > 0 && c.body.length <= SHORT_TEXT
+  if (module.type === 'contact') return [c.whatsapp, c.phone, c.email].filter(v => typeof v === 'string' && v.trim()).length <= 2
+  return false
+}
+
 /** Tamaños que ofrece un módulo, en el orden del selector. `bento` suma "Destacado". */
 export function sizeOptions(module: Pick<ProfileModule, 'type' | 'content'>, bento: boolean): ModuleSize[] {
   const out: ModuleSize[] = []
   const media = module.type === 'media' ? parseMediaUrl(module.content?.url) : null
-  if (SQUARE_TYPES.has(module.type) || media) out.push('square')
+  if (squareFits(module) || media) out.push('square')
   if (media?.kind === 'music' && media.provider === 'spotify') out.push('bar')
   out.push('wide')
   if (media?.kind === 'video') out.push('vertical')
@@ -46,6 +57,7 @@ export function moduleSize(module: Pick<ProfileModule, 'type' | 'content' | 'con
   if (typeof chosen === 'string' && sizeOptions(module, bento).includes(chosen as ModuleSize)) return chosen as ModuleSize
   if (!bento) return 'wide'
   if (module.type === 'media') return parseMediaUrl(module.content?.url)?.kind === 'video' ? 'featured' : 'wide'
+  if ((module.type === 'text' || module.type === 'contact') && squareFits(module)) return 'square'
   return (BENTO_DEFAULT as Record<string, ModuleSize | undefined>)[module.type] ?? 'wide'
 }
 

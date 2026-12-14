@@ -6,12 +6,13 @@ import { inAt } from './motion'
 
 /**
  * Editorial: nombre enorme en Instrument Serif sobre la huella, texto con aire. Menos vidrio, más tipografía. Con
- * portada, una foto ancha como de revista después de la acción principal.
+ * portada, una foto ancha como de revista después de la acción principal. En la compu, dos columnas: la identidad fija
+ * a la izquierda y los módulos a la derecha.
  */
 export default function Editorial(p: LayoutParts) {
   return (
     <div className="mp-editorial">
-      {p.identity(<>
+      <div className="mp-ed-side">{p.identity(<>
         <section className="mp-header mp-ed-header">
           <Huella seed={p.seed} variant={p.look.huellaVariant} spin draw className="mp-ed-huella" />
           {p.hasAvatar && <div className="mp-avatar mp-ed-avatar mp-in mp-in-pop" style={inAt(0)}>{p.avatar}</div>}
@@ -32,7 +33,7 @@ export default function Editorial(p: LayoutParts) {
             <SafeImage sizing="column" src={p.coverUrl} alt="" />
           </div>
         )}
-      </>)}
+      </>)}</div>
       <ModuleStack blocks={p.blocks} className="mp-ed-modules" preview={p.preview} />
     </div>
   )
