@@ -21,6 +21,9 @@ import { BRANCHES_MAX, cleanBranches } from '@/modules/profile/lib/branches'
 import { BranchesEditor, FilesEditor, PollOptionsEditor, type BranchInput, VideoListEditor, type FileInput, type PollOptionInput, type VideoInput } from '../components/v2Editors'
 import { inspectFeedUrl } from '@/modules/profile/lib/podcast'
 import { readEvents, validEventId, type EventItem } from '@/modules/profile/lib/events'
+import { FAQ_MAX, readFaq, validFaqId, type FaqItem } from '@/modules/profile/lib/faq'
+import { COUNTDOWN_CTA_MAX, COUNTDOWN_TEXT_MAX, countdownLeft, countdownTarget } from '@/modules/profile/lib/countdown'
+import { FaqEditor } from '../components/FaqEditor'
 import { EventsEditor } from '../components/EventsEditor'
 import { AudienceEditor, BrandsEditor, CreditsEditor, MeasurementsEditor, PressEditor, RepresentationEditor, type AudienceValue, type Row } from '../components/portfolioEditors'
 import {
@@ -34,7 +37,7 @@ import { CURRENCIES, formatPrice } from '../../profile/lib/price'
 
 const deviceTimeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
 
-export type FieldKind = 'text' | 'textarea' | 'url' | 'email' | 'tel' | 'number' | 'select' | 'image' | 'date'
+export type FieldKind = 'text' | 'textarea' | 'url' | 'email' | 'tel' | 'number' | 'select' | 'image' | 'date' | 'time'
 
 export interface FieldDef {
   key: string
@@ -48,6 +51,8 @@ export interface FieldDef {
   maxLength?: number
   /** El campo vive en `title` del módulo en vez de `content` */
   isTitle?: boolean
+  /** Ayuda debajo del campo */
+  help?: string
 }
 
 type Content = Record<string, unknown>
@@ -162,7 +167,7 @@ export type ModuleGroup = 'basics' | 'content' | 'contact' | 'portfolio' | 'bio'
  */
 export const MODULE_GROUPS: readonly { id: ModuleGroup; types: readonly ModuleType[] }[] = [
   { id: 'basics', types: ['link', 'link_group', 'social', 'featured_action', 'text', 'image', 'gallery'] },
-  { id: 'content', types: ['media', 'video_gallery', 'cards', 'project', 'portfolio', 'events', 'product', 'testimonials', 'poll', 'coupon', 'downloads', 'podcast'] },
+  { id: 'content', types: ['media', 'video_gallery', 'cards', 'project', 'portfolio', 'events', 'countdown', 'product', 'testimonials', 'faq', 'poll', 'coupon', 'downloads', 'podcast'] },
   { id: 'contact', types: ['contact', 'contact_form', 'location', 'hours'] },
   { id: 'portfolio', types: ['measurements', 'audience', 'brands', 'press', 'credits', 'representation'] },
   { id: 'bio', types: ['latest_video', 'listen_on', 'support', 'subscribe', 'collab'] },
@@ -791,6 +796,51 @@ export function buildCatalog(t: StudioDict): ModuleDef[] {
         Editor: RepresentationEditor,
       }),
       summary: x => t.portfolio.summary(count(x.items)),
+    },
+    // V1.1 · Preguntas frecuentes: plegables con pregunta, respuesta (texto con formato seguro) y, si se quiere, inglés
+    faq: {
+      addable: featureOn('faqCountdown'),
+      fields: [
+        { key: 'title', label: f.sectionTitle, kind: 'text', isTitle: true, translatable: true, maxLength: 80, placeholder: t.faqCd.faqTitlePlaceholder },
+      ],
+      extra: extra<FaqItem[]>({
+        init: m => {
+          const saved = Array.isArray(m?.content.items) ? (m!.content.items as FaqItem[]) : []
+          return saved.length
+            ? saved.map(i => ({ ...i, id: validFaqId(i?.id) ? i.id : newOptionId(), q: text(i?.q), a: text(i?.a) }))
+            : [{ id: newOptionId(), q: '', a: '' }]
+        },
+        // Una pregunta sin respuesta (o al revés) no se guarda callada: se avisa
+        validate: items => (readFaq(items).length && !items.some(i => !!i.q.trim() !== !!i.a.trim()) ? null : t.faqCd.empty),
+        apply: (items, content) => { content.items = readFaq(items).slice(0, FAQ_MAX) },
+        Editor: FaqEditor,
+      }),
+      summary: x => t.faqCd.summary(readFaq(x.items).length),
+    },
+    // V1.1 · Contador: "Faltan N días" hasta una fecha y hora (en la zona de quien lo carga); al llegar, no se muestra
+    countdown: {
+      addable: featureOn('faqCountdown'),
+      fields: [
+        { key: 'title', label: f.title, kind: 'text', isTitle: true, translatable: true, maxLength: 80, placeholder: t.faqCd.titlePlaceholder },
+        { key: 'date', label: t.faqCd.date, kind: 'date', required: true, help: t.faqCd.help },
+        { key: 'time', label: t.faqCd.time, kind: 'time' },
+        { key: 'text', label: t.faqCd.text, kind: 'textarea', translatable: true, maxLength: COUNTDOWN_TEXT_MAX },
+        { key: 'url', label: t.faqCd.url, kind: 'url', placeholder: 'https://…' },
+        { key: 'cta', label: t.faqCd.cta, kind: 'text', translatable: true, maxLength: COUNTDOWN_CTA_MAX, placeholder: t.faqCd.ctaPlaceholder },
+      ],
+      validate: x => {
+        if (!countdownLeft(countdownTarget(x.date, x.time, deviceTimeZone()), Date.now())) return t.faqCd.badDate
+        if (!urlOk(x.url)) return v.badUrl
+        if (x.url?.trim() && !x.cta?.trim()) return t.faqCd.needsCta
+        return null
+      },
+      finalize: content => {
+        content.timezone = deviceTimeZone()
+        if (!text(content.time)) delete content.time
+      },
+      summary: x => (countdownLeft(countdownTarget(x.date, x.time, x.timezone), Date.now())
+        ? [text(x.date), text(x.time)].filter(Boolean).join(' ')
+        : t.faqCd.done),
     },
     // V1.1 · Apoyame: links de pago y alias/Pix para copiar (Mycen no cobra ni procesa pagos)
     support: {

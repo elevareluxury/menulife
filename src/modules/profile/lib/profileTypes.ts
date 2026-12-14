@@ -19,6 +19,7 @@ export const MODULE_TYPES = [
   'poll', 'downloads', 'coupon', 'video_gallery', 'podcast',
   'events',
   'measurements', 'audience', 'brands', 'press', 'credits', 'representation',
+  'faq', 'countdown',
 ] as const
 
 export type ModuleType = typeof MODULE_TYPES[number]

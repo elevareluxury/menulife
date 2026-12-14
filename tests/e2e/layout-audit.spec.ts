@@ -52,6 +52,10 @@ const BIO = [
   moduleRow({ id: 'm-press', type: 'press', title: 'Prensa', position: 280, content: { items: [{ quote: 'Una de las diseñadoras más interesantes de la nueva generación latinoamericana.', outlet: 'Revista de Diseño Contemporáneo', url: 'https://revista.example.com/nota', date: '2026-03-10' }] } }),
   moduleRow({ id: 'm-credits', type: 'credits', title: 'Créditos', position: 290, content: { items: [{ title: 'Identidad visual para el festival internacional de cine independiente', role: 'Dirección de arte', company: 'Productora del Sur', year: '2025' }] } }),
   moduleRow({ id: 'm-rep', type: 'representation', title: 'Representación', position: 300, content: { items: [{ role: 'mother_agency', name: 'Agencia Internacional de Talentos del Sur', city: 'Buenos Aires', email: 'booking@agenciasur.example.com', phone: '+54 11 5555-5555', url: 'https://agenciasur.example.com' }] } }),
+  // Preguntas frecuentes y Contador (pregunta larga y un contador con muchos días)
+  moduleRow({ id: 'm-faq', type: 'faq', title: 'Preguntas frecuentes', position: 310, content: { items: [
+    { id: 'envios1', q: '¿Hacen envíos internacionales a países fuera de Latinoamérica con seguimiento?', a: 'Sí, con **seguimiento** a todo el mundo.' }] } }),
+  moduleRow({ id: 'm-countdown', type: 'countdown', title: 'Sale el disco nuevo', position: 320, content: { date: '2099-03-01', time: '20:00', timezone: 'UTC', text: 'Escuchalo primero en todas las plataformas.', url: 'https://example.com/presave', cta: 'Pre-guardar el disco en tu plataforma' } }),
 ]
 const ALL = [...MODULE_FIXTURES, ...API_MODULE_FIXTURES].map(f => ({ label: f.label, row: f.row })).concat(BIO.map(r => ({ label: r.title as string, row: r })))
 function identityState() {

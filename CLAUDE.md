@@ -1141,6 +1141,15 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   de ayer pasada la medianoche, punto en la hora de ahora; `dayBar` en `profile/lib/schedule.ts`, decorativa); Ubicación
   con un mapa dibujado (`DrawnMap`: calles y pin con los colores del perfil, la forma sale de la dirección; no carga
   ningún mapa ni se conecta con nadie); encuesta con la barra del resultado vacía antes de votar (`.mp-poll-track`).
+- Preguntas frecuentes y Contador (V1.1, `FEATURES.faqCountdown`, prendidos; `20261219000001_identity_faq_countdown.sql`,
+  sólo los tipos; tests en `faq_countdown.test.sql`, `faqCountdown.test.ts` y `faq-countdown.spec.ts`): `faq` =
+  `content.items` (hasta 20: `id` `[a-z0-9]{4,16}`, `q` ≤ 160, `a` ≤ 1000 con formato seguro, `en` opcional; `readFaq`
+  en `profile/lib/faq.ts` vuelve a validar), plegables con `<details>` y "Lo que más tocan" cuenta cuál abren
+  (`f:<id>`, nombrada en `clickItemLabel`); `countdown` = `content.date`/`time`/`timezone` (la del dispositivo de quien
+  lo guarda) + texto y botón opcionales; `countdownTarget`/`countdownLeft` en `profile/lib/countdown.ts` (el mismo
+  instante para todos los visitantes); cuando llega, no se muestra. Las unidades ("días", "hours"…) las da `Intl`
+  (sin diccionario propio) y el número se achica con muchas cifras (`--mp-cd-len`). Chunk `FaqCountdownModules` +
+  `faqCountdown.css`; editor `FaqEditor`; campo `time` y `help` en los campos de Studio.
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea
