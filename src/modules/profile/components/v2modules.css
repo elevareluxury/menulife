@@ -57,6 +57,8 @@
   font: 600 var(--my-fs-small) / 1 var(--my-font-ui); cursor: pointer;
 }
 .mp-coupon-until { margin: 10px 0 0; font-size: var(--my-fs-meta); color: var(--my-muted); }
+/* Falta menos de una semana: el aviso con el color del acento (legible: --p-accent-text) */
+.mp-coupon-until.is-soon { color: var(--p-accent-text); font-weight: 600; }
 .my-profile .mp-coupon-use { margin-top: 12px; }
 
 /* ── Galería de videos: carrusel con scroll-snap ── */

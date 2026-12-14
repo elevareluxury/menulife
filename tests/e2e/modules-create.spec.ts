@@ -297,6 +297,8 @@ const CASES: Case[] = [
     fill: async () => {},
     saved: { type: 'contact_form' },
     check: async main => {
+      // Arranca cerrado: el botón lo abre y aparece "Enviar mensaje"
+      await main.getByRole('button', { name: 'Escribir un mensaje' }).click()
       await expect(main.getByRole('button', { name: /Enviar/ })).toBeVisible()
     },
   },

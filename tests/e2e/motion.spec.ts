@@ -73,6 +73,7 @@ test('copiar el cupón lo sella y enviar el formulario dibuja el tilde', async (
   expect(await page.locator('.mp-coupon-code').evaluate(el => getComputedStyle(el).animationName)).toBe('mp-stamp')
 
   const form = page.locator('.mp-form')
+  await form.getByRole('button', { name: 'Escribir un mensaje' }).click()
   await form.getByLabel(/nombre/i).fill('Juan')
   await form.getByLabel(/WhatsApp/).fill('juan@example.com')
   await form.getByLabel(/Mensaje/).fill('Hola, ¿hacés logos?')

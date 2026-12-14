@@ -8,6 +8,8 @@ export interface ContactFormStrings {
   formContact: string
   formMessage: string
   formSend: string
+  /** Botón que abre el formulario (arranca cerrado) */
+  formOpen: string
   formSending: string
   formSent: string
   formSendAnother: string
@@ -30,6 +32,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'Email o WhatsApp',
     formMessage: 'Mensaje',
     formSend: 'Enviar mensaje',
+    formOpen: "Escribir un mensaje",
     formSending: 'Enviando…',
     formSent: 'Mensaje enviado. Te van a responder pronto.',
     formSendAnother: 'Enviar otro mensaje',
@@ -48,6 +51,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'Email or WhatsApp',
     formMessage: 'Message',
     formSend: 'Send message',
+    formOpen: "Write a message",
     formSending: 'Sending…',
     formSent: 'Message sent. You will get a reply soon.',
     formSendAnother: 'Send another message',
@@ -66,6 +70,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'E-mail ou WhatsApp',
     formMessage: 'Mensagem',
     formSend: 'Enviar mensagem',
+    formOpen: "Escrever uma mensagem",
     formSending: 'Enviando…',
     formSent: 'Mensagem enviada. Você vai receber uma resposta em breve.',
     formSendAnother: 'Enviar outra mensagem',
@@ -84,6 +89,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'E-mail ou WhatsApp',
     formMessage: 'Message',
     formSend: 'Envoyer le message',
+    formOpen: "Écrire un message",
     formSending: 'Envoi…',
     formSent: 'Message envoyé. Vous recevrez bientôt une réponse.',
     formSendAnother: 'Envoyer un autre message',
@@ -102,6 +108,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'E-Mail oder WhatsApp',
     formMessage: 'Nachricht',
     formSend: 'Nachricht senden',
+    formOpen: "Nachricht schreiben",
     formSending: 'Wird gesendet…',
     formSent: 'Nachricht gesendet. Du bekommst bald eine Antwort.',
     formSendAnother: 'Weitere Nachricht senden',
@@ -120,6 +127,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'Email o WhatsApp',
     formMessage: 'Messaggio',
     formSend: 'Invia messaggio',
+    formOpen: "Scrivi un messaggio",
     formSending: 'Invio…',
     formSent: 'Messaggio inviato. Riceverai presto una risposta.',
     formSendAnother: 'Invia un altro messaggio',
@@ -138,6 +146,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: '邮箱或 WhatsApp',
     formMessage: '留言内容',
     formSend: '发送留言',
+    formOpen: "写留言",
     formSending: '发送中…',
     formSent: '留言已发送。你很快会收到回复。',
     formSendAnother: '再发一条',
@@ -156,6 +165,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'メールまたは WhatsApp',
     formMessage: 'メッセージ',
     formSend: 'メッセージを送信',
+    formOpen: "メッセージを書く",
     formSending: '送信中…',
     formSent: 'メッセージを送信しました。まもなく返信があります。',
     formSendAnother: '別のメッセージを送る',
@@ -174,6 +184,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: '이메일 또는 WhatsApp',
     formMessage: '메시지',
     formSend: '메시지 보내기',
+    formOpen: "메시지 쓰기",
     formSending: '보내는 중…',
     formSent: '메시지를 보냈습니다. 곧 답장을 받을 거예요.',
     formSendAnother: '다른 메시지 보내기',
@@ -192,6 +203,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'ईमेल या WhatsApp',
     formMessage: 'संदेश',
     formSend: 'संदेश भेजें',
+    formOpen: "संदेश लिखें",
     formSending: 'भेजा जा रहा है…',
     formSent: 'संदेश भेज दिया गया। जल्द ही जवाब मिलेगा।',
     formSendAnother: 'एक और संदेश भेजें',
@@ -210,6 +222,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'البريد الإلكتروني أو WhatsApp',
     formMessage: 'الرسالة',
     formSend: 'إرسال الرسالة',
+    formOpen: "اكتب رسالة",
     formSending: 'جارٍ الإرسال…',
     formSent: 'تم إرسال الرسالة. سيصلك رد قريبًا.',
     formSendAnother: 'إرسال رسالة أخرى',
@@ -228,6 +241,7 @@ const STRINGS: Record<ProfileLang, ContactFormStrings> = {
     formContact: 'Email или WhatsApp',
     formMessage: 'Сообщение',
     formSend: 'Отправить сообщение',
+    formOpen: "Написать сообщение",
     formSending: 'Отправка…',
     formSent: 'Сообщение отправлено. Скоро вам ответят.',
     formSendAnother: 'Отправить ещё одно',
