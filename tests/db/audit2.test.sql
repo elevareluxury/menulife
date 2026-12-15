@@ -235,7 +235,9 @@ do $$ declare r record; begin
                                    -- tareas programadas (20261125000001): sin la llave de mycen_cron_keys no devuelven nada
                                    'cron_alert_digest', 'cron_recent_links', 'cron_flag_link',
                                    -- revisión de links sin huecos (20261201000001): también pide la llave
-                                   'cron_mark_links_scanned') loop
+                                   'cron_mark_links_scanned',
+                                   -- "Posponer" desde el aviso con la app cerrada (20261220000001): pide el token del aviso
+                                   'life_reminder_snooze') loop
     assert false, 'anon puede ejecutar: ' || r.proname;
   end loop;
 end $$;

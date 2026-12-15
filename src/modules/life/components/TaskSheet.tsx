@@ -58,7 +58,8 @@ export function TaskSheet({ open, onClose, onSave, initial, defaultDate, default
     setNotes(initial?.notes ?? '')
     setDate(initial?.due_date ?? defaultDate ?? '')
     setTime(initial?.due_time?.slice(0, 5) ?? '')
-    setRemind(initial?.remind_minutes != null ? String(initial.remind_minutes) : '')
+    // Una tarea nueva avisa por defecto (a la hora; sin hora, a las 9); una existente muestra lo que tiene
+    setRemind(initial ? (initial.remind_minutes != null ? String(initial.remind_minutes) : '') : '0')
     setGoalId(initial?.goal_id ?? defaultGoalId ?? '')
     setFocus(initial?.is_focus ?? false)
     setRepeat(repeatChoiceOf(initial?.recurrence ?? null, initial?.due_date ?? null))
@@ -70,7 +71,8 @@ export function TaskSheet({ open, onClose, onSave, initial, defaultDate, default
 
   async function save() {
     if (!title.trim()) { setError(s.titleRequired); return }
-    if (remind && !date) { setError(s.needDate); return }
+    // "A la hora" viene marcado de entrada: sin fecha no avisa y no es un error; otra anticipación sí pide la fecha
+    if (remind && remind !== '0' && !date) { setError(s.needDate); return }
     setSaving(true); setError('')
     try {
       await onSave({

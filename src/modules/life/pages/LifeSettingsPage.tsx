@@ -198,6 +198,26 @@ export function LifeSettingsPage() {
           </div>
         </LifeCard>
 
+        <LifeCard>
+          <h2 style={label}>{t.reminderNag.title}</h2>
+          <p style={{ ...help, margin: '0 0 12px' }}>{t.reminderNag.help}</p>
+          <div role="radiogroup" aria-label={t.reminderNag.title} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {(['off', 'soft', 'strong'] as const).map(v => {
+              const on = prefs.reminder_nag === v
+              return (
+                <button key={v} type="button" role="radio" aria-checked={on} onClick={() => save({ reminder_nag: v })}
+                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minHeight: 52, padding: '10px 14px', borderRadius: radius.md, cursor: 'pointer', fontFamily: font, textAlign: 'start',
+                    background: on ? colors.accent.soft : colors.surface.high,
+                    border: `1px solid ${on ? colors.accent.default : colors.border.subtle}` }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: on ? colors.accent.ink : colors.text.primary }}>{t.reminderNag[v]}</span>
+                  <span style={{ fontSize: 12.5, color: colors.text.secondary, lineHeight: 1.45 }}>{t.reminderNag[`${v}Help`]}</span>
+                </button>
+              )
+            })}
+          </div>
+          <p style={help}>{t.reminderNag.night}</p>
+        </LifeCard>
+
         {showCalendar && <CalendarFeedCard />}
 
         {featureOn('journal') && <JournalLockCard />}

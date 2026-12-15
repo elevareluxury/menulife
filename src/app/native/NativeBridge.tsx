@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { pathFromAppUrl } from '@/lib/appLinks'
 import { nativePlatform } from '@/lib/platform'
 import { textZoomFor } from '@/lib/textZoom'
+import { reminderActionPath } from '@/modules/life/lib/reminderActions'
 
 // Sólo en la app de iOS/Android (App.tsx lo carga aparte, la web no lo baja):
 // - un link de mycen.id que abre la app (vuelta de Google, confirmar email, recuperar contraseña, un perfil) navega a
@@ -43,11 +44,14 @@ export default function NativeBridge() {
         if (canGoBack) window.history.back()
         else void App.minimizeApp()
       })
-      // Tocar un recordatorio (lib/nativeReminders) abre su pantalla
+      // Tocar un recordatorio (lib/nativeReminders) abre su pantalla; "Hecho" la tilda y "Posponer" lo corre 1 h
+      // (lib/reminderActions.ts: ?hecho= / ?posponer=)
       const { LocalNotifications } = await import('@capacitor/local-notifications')
-      const tap = await LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
-        const path = (notification.extra as { path?: string } | undefined)?.path
-        if (path?.startsWith('/')) navigate(path)
+      const tap = await LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
+        const extra = notification.extra as { path?: string; kind?: string; id?: string } | undefined
+        const path = extra?.path
+        if (!path?.startsWith('/')) return
+        navigate(reminderActionPath(path, actionId, extra?.kind, extra?.id))
       })
       removers.push(() => void open.remove(), () => void back.remove(), () => void tap.remove())
 

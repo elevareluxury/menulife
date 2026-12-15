@@ -3,6 +3,8 @@ import { isModuleLive } from '../../../src/modules/profile/lib/moduleSchedule'
 import { PUBLIC_RESTAURANT_COLUMNS } from '../../../src/modules/public/lib/publicRestaurant'
 import { isReservedUsername } from '../../../src/lib/reservedUsernames'
 import { testPng } from './testImages'
+import { habitReminderDue, isReminderNag, taskReminderDue } from '../../../src/modules/life/lib/reminderPlan'
+import { todayKey, zonedTimeToDate } from '../../../src/modules/life/lib/zonedTime'
 
 // Supabase simulado para los E2E: PostgREST en memoria (filtros básicos) + las RPC públicas de
 // Identity con la misma lógica que la base (supabase/migrations/20261001000001… a 20261012000001…).
@@ -958,6 +960,69 @@ function rpc(state: MockState, fn: string, args: Row, isOwner: boolean): unknown
       }
       return row.id
     }
+    case 'life_claim_my_reminders': {
+      // = 20261220000001 (life_claim_reminders_core): lo que toca ahora de la cuenta, marcado en el mismo paso
+      if (!isOwner) return []
+      const settings = (state.tables.user_settings ?? []).find(r => r.user_id === OWNER_ID)
+      const tz = String(settings?.timezone || args.p_tz || 'UTC')
+      const nag = isReminderNag(settings?.reminder_nag) ? settings.reminder_nag : 'soft'
+      const lang = String(settings?.language ?? 'es')
+      const now = Date.now()
+      const token = () => crypto.randomUUID()
+      const out: Row[] = []
+      for (const t of state.tables.life_brain_items ?? []) {
+        if (t.user_id !== OWNER_ID || t.type !== 'task' || t.is_completed || t.is_archived || t.remind_minutes == null || !t.due_date) continue
+        const first = zonedTimeToDate(String(t.due_date), t.due_time ? String(t.due_time).slice(0, 5) : '09:00', tz).getTime() - Number(t.remind_minutes) * 60_000
+        const due = taskReminderDue(first, t.reminded_at ? Date.parse(String(t.reminded_at)) : null,
+          t.reminder_snooze_until ? Date.parse(String(t.reminder_snooze_until)) : null, nag, tz, now)
+        if (due == null) continue
+        t.reminded_at = new Date(now).toISOString()
+        t.reminder_token = token()
+        out.push({ user_id: OWNER_ID, kind: 'task', item_id: t.id, title: t.title, body: t.due_time ? String(t.due_time).slice(0, 5) : null,
+          url: '/life/brain?vista=tareas', tag: `life-task-${t.id}`, lang, token: t.reminder_token, repeat: due > first })
+      }
+      const day = todayKey(tz, new Date(now))
+      const dow = new Date(`${day}T12:00:00Z`).getUTCDay()
+      state.tables.life_habit_push_sent ??= []
+      for (const h of state.tables.life_habits ?? []) {
+        if (h.user_id !== OWNER_ID || !h.is_active || !h.reminder_enabled || !h.reminder_time) continue
+        const f = (h.frequency ?? {}) as { type?: string; days?: number[] }
+        if (f.type !== 'times_per_week' && Array.isArray(f.days) && f.days.length && !f.days.includes(dow)) continue
+        const log = (state.tables.life_habit_logs ?? []).find(l => l.habit_id === h.id && l.completed_date === day)
+        const target = Number(h.target_value) || 0
+        if (log && (target > 0 ? Number(log.value ?? 1) >= target : Number(log.value ?? 1) > 0)) continue
+        let sent = state.tables.life_habit_push_sent.find(r => r.habit_id === h.id && r.day === day)
+        const time = String(h.reminder_time).slice(0, 5)
+        const due = habitReminderDue(day, time, sent?.last_at ? Date.parse(String(sent.last_at)) : null,
+          sent?.snooze_until ? Date.parse(String(sent.snooze_until)) : null, nag, tz, now)
+        if (due == null) continue
+        if (!sent) { sent = { habit_id: h.id, day }; state.tables.life_habit_push_sent.push(sent) }
+        sent.last_at = new Date(now).toISOString()
+        sent.token = token()
+        out.push({ user_id: OWNER_ID, kind: 'habit', item_id: h.id, title: h.name, body: h.anchor ?? null, url: '/life/habits',
+          tag: `life-habit-${h.id}-${day}`, lang, token: sent.token, repeat: due > zonedTimeToDate(day, time, tz).getTime() })
+      }
+      return out
+    }
+    case 'life_snooze_my_reminder': {
+      if (!isOwner) return false
+      const until = new Date(Date.now() + Math.min(Math.max(Number(args.p_minutes) || 60, 10), 1440) * 60_000).toISOString()
+      if (args.p_kind === 'task') {
+        const t = (state.tables.life_brain_items ?? []).find(r => r.id === args.p_id && r.user_id === OWNER_ID)
+        if (!t) return false
+        t.reminder_snooze_until = until
+        return true
+      }
+      const h = (state.tables.life_habits ?? []).find(r => r.id === args.p_id && r.user_id === OWNER_ID)
+      if (!h) return false
+      state.tables.life_habit_push_sent ??= []
+      const day = todayKey('UTC')
+      const row = state.tables.life_habit_push_sent.find(r => r.habit_id === h.id && r.day === day)
+      if (row) row.snooze_until = until
+      else state.tables.life_habit_push_sent.push({ habit_id: h.id, day, last_at: new Date().toISOString(), snooze_until: until })
+      return true
+    }
+    case 'life_my_habit_reminder_state': return []
     case 'life_materialize_recurring': {
       // = supabase/migrations/20261027000001: carga lo vencido de cada fijo activo, sin duplicar ni volver atrás
       if (!isOwner) return 0

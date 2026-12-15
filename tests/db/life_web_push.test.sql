@@ -6,7 +6,8 @@ insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'ana@x'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'beto@x'),
   ('cccccccc-0000-0000-0000-000000000003', 'carla@x');
-insert into user_settings (user_id, timezone) values ('aaaaaaaa-0000-0000-0000-000000000001', 'America/Argentina/Buenos_Aires');
+-- Avisos de una sola vez (reminder_nag 'off'): las repeticiones se prueban en life_reminders_insist.test.sql
+insert into user_settings (user_id, timezone, reminder_nag) values ('aaaaaaaa-0000-0000-0000-000000000001', 'America/Argentina/Buenos_Aires', 'off');
 
 -- Ana: suscripción desde la app
 set local role authenticated;

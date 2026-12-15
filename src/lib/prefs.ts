@@ -6,6 +6,7 @@ import { isAppLang, type AppLang } from '@/i18n/app/languages'
 import { syncBusinessLocale } from '@/i18n/businessLocale'
 import { guessCurrency } from './currencies'
 import { deviceTimeZone, isValidTimeZone, setAccountTimeZone } from '@/modules/life/lib/zonedTime'
+import { isReminderNag, type ReminderNag } from '@/modules/life/lib/reminderNag'
 
 // user_settings todavía no está en database.types.ts
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,6 +18,8 @@ export interface Prefs {
   extra_currencies: string[]
   timezone: string
   week_start: 0 | 1
+  /** Cuánto insisten los recordatorios de tareas y hábitos (20261220000001) */
+  reminder_nag: ReminderNag
 }
 
 interface PrefsState extends Prefs {
@@ -34,6 +37,7 @@ export const usePrefs = create<PrefsState>((set) => ({
   extra_currencies: [],
   timezone: browserTimezone(),
   week_start: 1,
+  reminder_nag: 'soft',
   loadedFor: null,
   timezoneSaved: null,
   apply: (p) => set(p),
@@ -68,8 +72,9 @@ export async function loadPrefs(userId: string): Promise<void> {
         extra_currencies: data.extra_currencies ?? [],
         timezone: saved ?? browserTimezone(),
         week_start: data.week_start === 0 ? 0 : 1,
+        reminder_nag: isReminderNag(data.reminder_nag) ? data.reminder_nag : 'soft',
       }
-    : { language: state.language, currency: state.currency, extra_currencies: [], timezone: state.timezone, week_start: state.week_start }
+    : { language: state.language, currency: state.currency, extra_currencies: [], timezone: state.timezone, week_start: state.week_start, reminder_nag: state.reminder_nag }
   usePrefs.setState({ ...next, timezoneSaved: saved, loadedFor: userId })
   propagate(next)
 }
@@ -83,6 +88,7 @@ export async function savePrefs(userId: string, patch: Partial<Prefs>): Promise<
     extra_currencies: (patch.extra_currencies ?? prev.extra_currencies).filter(c => c !== (patch.currency ?? prev.currency)),
     timezone: patch.timezone ?? prev.timezone,
     week_start: patch.week_start ?? prev.week_start,
+    reminder_nag: patch.reminder_nag ?? prev.reminder_nag,
   }
   // La zona sólo se guarda si la persona la eligió: sin elegir, Life OS sigue al dispositivo (aunque viaje)
   const timezoneSaved = patch.timezone && isValidTimeZone(patch.timezone) ? patch.timezone : prev.timezoneSaved
@@ -94,7 +100,7 @@ export async function savePrefs(userId: string, patch: Partial<Prefs>): Promise<
   if (error) {
     const back: Prefs = {
       language: prev.language, currency: prev.currency, extra_currencies: prev.extra_currencies,
-      timezone: prev.timezone, week_start: prev.week_start,
+      timezone: prev.timezone, week_start: prev.week_start, reminder_nag: prev.reminder_nag,
     }
     usePrefs.setState({ ...back, timezoneSaved: prev.timezoneSaved })
     propagate(back)
