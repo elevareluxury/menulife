@@ -59,6 +59,11 @@ export function clickItemLabel(m: ClickModule, key: string, labels: ClickLabels,
       const hit = items(c.items).find(i => urlKey(i.url) === key)
       return hit ? str(hit.title) || str(hit.url) : null
     }
+    case 'faq': {
+      // Preguntas frecuentes: la clave es "f:<id>" (qué pregunta abren más)
+      const hit = items(c.items).find(i => `f:${str(i.id)}` === key)
+      return hit ? str(hit.q) : null
+    }
     case 'support': {
       const hit = readSupportMethods(c.methods).find(x => supportKey(x) === key)
       if (!hit) return null

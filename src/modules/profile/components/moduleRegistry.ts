@@ -25,6 +25,9 @@ const BrandsModule = pf('BrandsModule')
 const PressModule = pf('PressModule')
 const CreditsModule = pf('CreditsModule')
 const RepresentationModule = pf('RepresentationModule')
+// Preguntas frecuentes y Contador (V1.1): un chunk para los dos
+const FaqModule = preloadable<ModuleProps>(() => import('./FaqCountdownModules').then(m => ({ default: m.FaqModule })))
+const CountdownModule = preloadable<ModuleProps>(() => import('./FaqCountdownModules').then(m => ({ default: m.CountdownModule })))
 // Video y música en su propio chunk: sólo lo baja un perfil que lo usa (la huella de la fachada pesa)
 const ContactFormModule = preloadable<ModuleProps>(() => import('./ContactFormModule').then(m => ({ default: m.ContactFormModule })))
 const CollabModule = preloadable<ModuleProps>(() => import('./CollabModule').then(m => ({ default: m.CollabModule })))
@@ -91,6 +94,8 @@ export const PUBLIC_MODULES: Record<ModuleType, PublicModuleDef> = {
   press:           { View: PressModule },
   credits:         { View: CreditsModule },
   representation:  { View: RepresentationModule },
+  faq:             { View: FaqModule },
+  countdown:       { View: CountdownModule },
 }
 
 /** Definición pública de un tipo; undefined si la base trae un tipo que esta versión de la app no conoce. */

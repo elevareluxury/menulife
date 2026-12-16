@@ -31,6 +31,8 @@ export const FEATURES = {
   // Chat de soporte en la app (V1.1, pedido directo; prendido): botón con contador en Mi día e Inicio de Studio, la
   // conversación en vivo (support_signals por Realtime) y el panel de Soporte en vivo. Apagado, queda Ajustes → Ayuda.
   supportChat:    true,
+  // Preguntas frecuentes y Contador (V1.1, pedido directo; prendidos). Apagado, Studio no los ofrece al agregar un módulo.
+  faqCountdown:   true,
 } as const
 
 export type FeatureName = keyof typeof FEATURES
