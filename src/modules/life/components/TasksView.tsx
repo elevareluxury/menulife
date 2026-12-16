@@ -18,6 +18,7 @@ import { useLifeT } from '@/i18n/app/life'
 import { useAppLang } from '@/i18n/app/store'
 import { langLocale } from '@/i18n/app/languages'
 import { syncPushSubscription } from '@/lib/webPush'
+import { useReminderDone } from '../hooks/useReminderActions'
 import { usePrefs } from '@/lib/prefs'
 
 function monthMatrix(year: number, month: number, weekStart: 0 | 1): (Date | null)[] {
@@ -51,6 +52,11 @@ type Mode = 'list' | 'calendar'
 /** Tareas de Brain: lista por vencimiento (foco, vencidas, hoy, próximas, sin fecha) o calendario. */
 export function TasksView() {
   const { tasks, loading, error, reload, createTask, updateTask, toggleTask, setFocus, deleteTask, hideLocally } = useTasks()
+  // "Hecho" de un recordatorio (?hecho=task.<id>): se tilda como siempre (con su repetición y festejo)
+  useReminderDone('task', !loading, id => {
+    const task = tasks.find(x => x.id === id)
+    if (task && !task.completed_at) toggleTask(task).catch(() => undefined)
+  })
   const goals = useGoalOptions()
   const t = useLifeT()
   const a = t.agenda

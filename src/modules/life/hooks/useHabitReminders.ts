@@ -1,30 +1,19 @@
 import { useEffect } from 'react'
-import { scheduleNativeReminders } from '../lib/nativeReminders'
-import { isNativeApp } from '@/lib/platform'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import toast from 'react-hot-toast'
 import { supabase } from '@/lib/supabase'
-import { localDateKey } from './useTasks'
-import { lifeTimeZone, todayKey, zonedTimeToDate } from '../lib/zonedTime'
-import { frequencyOf, isDone, isScheduledOn } from '../lib/habitStreak'
+import { isNativeApp } from '@/lib/platform'
+import { usePrefs } from '@/lib/prefs'
+import { useAppLang } from '@/i18n/app/store'
 import { lifeT, lifeTReady } from '@/i18n/app/life'
+import { scheduleNativeReminders, type NativeReminder } from '../lib/nativeReminders'
+import { electLeader, reminderLoop } from '../lib/reminderLeader'
+import { habitReminderTimes, upcomingHabitReminders } from '../lib/reminderPlan'
+import { lifeTimeZone, todayKey } from '../lib/zonedTime'
+import { frequencyOf, isDone, isScheduledOn } from '../lib/habitStreak'
 import { anchorHasPrefix, anchorLabel } from '../lib/habitAnchor'
-import { claimMark, cleanOldMarks, electLeader, reminderLoop } from '../lib/reminderLeader'
-import { showSystemNotification } from '@/lib/notifications'
-import { trackEvent } from '@/lib/productEvents'
-import { reminderUrl } from '../lib/reminderOpen'
+import { reminderLabels } from '../../../../supabase/functions/life-reminders/payload'
 
 const db = supabase as unknown as SupabaseClient
-/** Si la app se abre tarde, avisa igual hasta 2 h después de la hora elegida */
-const LATE_MS = 2 * 3_600_000
-/** Las marcas "ya avisé" se guardan 7 días */
-const KEEP_DAYS = 7
-
-const MARK_PREFIX = 'life-habit-reminded:'
-const remindedKey = (id: string, day: string) => `${MARK_PREFIX}${id}:${day}`
-function wasReminded(id: string, day: string): boolean {
-  try { return localStorage.getItem(remindedKey(id, day)) === '1' } catch { return false }
-}
 
 interface HabitRow {
   id: string; name: string; anchor: string | null; frequency: unknown
@@ -32,16 +21,15 @@ interface HabitRow {
 }
 
 /**
- * Recordatorio por hábito (V1 · etapa 10), con el mismo mecanismo que las tareas: con Life OS abierto, a la hora
- * elegida, si le toca hoy y todavía no se hizo. Texto: "Después de {ancla}: {hábito}" o sólo el hábito. Una vez por
- * día y hábito (se anota en este dispositivo, antes de avisar). Con varias pestañas avisa una sola (la líder,
- * `lib/reminderLeader.ts`); los hábitos se leen al abrir, al volver a la pestaña, al cambiarlos y cada 5 min, y las
- * horas se comparan en el dispositivo. Con la app nativa (Capacitor) llegan aunque esté cerrada.
+ * Recordatorio por hábito en la app de iOS/Android (V1 · etapa 10): se programan en el teléfono los próximos 7 días,
+ * a la hora elegida, los días que le toca y, si sigue sin hacerse, con sus repeticiones (lib/reminderPlan.ts: +2 h y a
+ * las 20, según Ajustes → Avisos). Texto: "Después de {ancla}: {hábito}" o sólo el hábito. El de hoy no se programa
+ * si ya se cumplió, y respeta lo ya avisado o pospuesto (life_my_habit_reminder_state). En la web los avisa
+ * `useReminderClaims` (app abierta) y el push (app cerrada).
  */
 export function useHabitReminders(userId: string | undefined) {
   useEffect(() => {
-    if (!userId) return
-    cleanOldMarks(MARK_PREFIX, localDateKey(new Date(Date.now() - KEEP_DAYS * 86_400_000)))
+    if (!userId || !isNativeApp()) return
 
     const load = async () => {
       const { data, error } = await db.from('life_habits')
@@ -51,37 +39,8 @@ export function useHabitReminders(userId: string | undefined) {
     }
 
     const check = async (habits: HabitRow[]) => {
-      await lifeTReady()   // los textos del aviso, en el idioma de la cuenta (nunca en español por llegar antes)
-      const now = new Date()
-      const tz = lifeTimeZone()
-      const today = todayKey(tz, now)   // día y hora de la zona de la cuenta
-      // En la app de iOS/Android se programan en el teléfono los próximos 7 días (llegan con la app cerrada); el de hoy
-      // no se programa si ya se cumplió
-      if (isNativeApp()) {
-        await scheduleNativeHabits(userId, habits, now, tz).catch(() => undefined)
-        return
-      }
-      const due = habits.filter(h => {
-        if (!h.reminder_time || wasReminded(h.id, today) || !isScheduledOn(frequencyOf(h.frequency), today)) return false
-        const at = zonedTimeToDate(today, h.reminder_time.slice(0, 5), tz).getTime()
-        return now.getTime() >= at && now.getTime() - at <= LATE_MS
-      })
-      if (!due.length) return
-      const { data: logs, error } = await db.from('life_habit_logs').select('habit_id,value')
-        .eq('user_id', userId).eq('completed_date', today).in('habit_id', due.map(h => h.id))
-      if (error) return
-      const todayValue = new Map((logs ?? []).map(l => [l.habit_id as string, Number(l.value ?? 1)]))
-      for (const h of due) {
-        // Se anota antes de avisar: si ya estaba anotada (otra pestaña o un tick anterior), no se repite
-        if (!claimMark(remindedKey(h.id, today))) continue
-        if (isDone(todayValue.get(h.id), h.target_value)) continue
-        const text = reminderText(h)
-        // Ya quedó anotado: si el aviso del sistema no sale (sin permiso o el teléfono no lo deja), va en pantalla
-        const shown = await showSystemNotification(text, { tag: `life-habit-${h.id}-${today}`, url: reminderUrl('/life/habits', 'habit', 'app') })
-        // Sólo cuenta el aviso del sistema (el que se puede tocar); el de pantalla no tiene "abrir"
-        if (shown) trackEvent('reminder_shown', { kind: 'habit', channel: 'app' })
-        else toast(`⏰ ${text}`, { duration: 8000 })
-      }
+      await lifeTReady()   // los textos del aviso, en el idioma de la cuenta
+      await scheduleNativeHabits(userId, habits).catch(() => undefined)
     }
 
     return electLeader('mycen-life-habit-reminders', () => reminderLoop(load, check))
@@ -95,19 +54,35 @@ function reminderText(h: HabitRow): string {
     : h.name
 }
 
-async function scheduleNativeHabits(userId: string, habits: HabitRow[], now: Date, tz: string) {
-  const today = todayKey(tz, now)
+async function scheduleNativeHabits(userId: string, habits: HabitRow[]) {
+  const now = Date.now()
+  const tz = lifeTimeZone()
+  const nag = usePrefs.getState().reminder_nag
+  const labels = reminderLabels(useAppLang.getState().lang)
+  const today = todayKey(tz, new Date(now))
   const withTime = habits.filter(h => h.reminder_time)
-  const { data: logs } = await db.from('life_habit_logs').select('habit_id,value')
-    .eq('user_id', userId).eq('completed_date', today).in('habit_id', withTime.map(h => h.id))
+  const [{ data: logs }, { data: state }] = await Promise.all([
+    db.from('life_habit_logs').select('habit_id,value').eq('user_id', userId).eq('completed_date', today).in('habit_id', withTime.map(h => h.id)),
+    db.rpc('life_my_habit_reminder_state'),
+  ])
   const doneToday = new Set((logs ?? []).filter(l => isDone(Number(l.value ?? 1), withTime.find(h => h.id === l.habit_id)?.target_value ?? null)).map(l => l.habit_id as string))
-  const items = []
+  const todayState = new Map(((state ?? []) as { habit_id: string; day: string; last_at: string | null; snooze_until: string | null }[])
+    .filter(s => s.day === today).map(s => [s.habit_id, s]))
+  const items: NativeReminder[] = []
   for (let i = 0; i < 7; i++) {
-    const day = todayKey(tz, new Date(now.getTime() + i * 86_400_000))
+    const day = todayKey(tz, new Date(now + i * 86_400_000))
     for (const h of withTime) {
       if (!isScheduledOn(frequencyOf(h.frequency), day) || (i === 0 && doneToday.has(h.id))) continue
-      items.push({ key: `${h.id}:${day}`, title: reminderText(h), at: zonedTimeToDate(day, h.reminder_time!.slice(0, 5), tz) })
+      const time = h.reminder_time!.slice(0, 5)
+      const st = i === 0 ? todayState.get(h.id) : undefined
+      const times = i === 0
+        ? upcomingHabitReminders(day, time, st?.last_at ? Date.parse(st.last_at) : null, st?.snooze_until ? Date.parse(st.snooze_until) : null, nag, tz, now)
+        : habitReminderTimes(day, time, nag, tz)
+      const first = habitReminderTimes(day, time, 'off', tz)[0]
+      for (const at of times) {
+        items.push({ key: `${h.id}:${day}:${at}`, id: h.id, title: reminderText(h), body: at > first ? labels.pending : undefined, at: new Date(at) })
+      }
     }
   }
-  await scheduleNativeReminders('habit', items)
+  await scheduleNativeReminders('habit', items, labels)
 }

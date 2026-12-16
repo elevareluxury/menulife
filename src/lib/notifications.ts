@@ -104,7 +104,15 @@ const APP_ICON = '/web-app-manifest-192x192.png'
  * `new Notification()` tira error ahí. Devuelve si se mostró, para que quien llama avise en pantalla si no.
  * `url`: adónde lleva al tocarlo (sw.ts → notificationclick).
  */
-export async function showSystemNotification(title: string, opts: { body?: string; tag?: string; url?: string } = {}): Promise<boolean> {
+export async function showSystemNotification(title: string, opts: {
+  body?: string; tag?: string; url?: string
+  /** Botones (sólo los muestra el service worker; sw.ts → notificationclick los atiende) */
+  actions?: { action: string; title: string }[]
+  /** Datos para los botones: recordatorio de Life OS */
+  reminder?: { kind: 'task' | 'habit'; id: string; token?: string | null }
+  /** Volver a sonar aunque reemplace un aviso con el mismo tag (una repetición) */
+  renotify?: boolean
+} = {}): Promise<boolean> {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false
   try {
     const reg = await appServiceWorker()
@@ -115,7 +123,12 @@ export async function showSystemNotification(title: string, opts: { body?: strin
         new Promise<null>(resolve => setTimeout(() => resolve(null), 3000)),
       ])
       if (ready) {
-        await ready.showNotification(title, { body: opts.body, tag: opts.tag, icon: APP_ICON, badge: APP_ICON, data: { url: opts.url } })
+        await ready.showNotification(title, {
+          body: opts.body, tag: opts.tag, icon: APP_ICON, badge: APP_ICON,
+          data: { url: opts.url, kind: opts.reminder?.kind, id: opts.reminder?.id, token: opts.reminder?.token ?? undefined },
+          ...(opts.actions?.length ? { actions: opts.actions } : {}),
+          ...(opts.renotify && opts.tag ? { renotify: true } : {}),
+        } as NotificationOptions)
         return true
       }
     }

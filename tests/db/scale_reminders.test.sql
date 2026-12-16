@@ -1,7 +1,11 @@
 -- Escala de los recordatorios con la app cerrada (20261203000001): de a tandas, con tope por cuenta y por llamada, sin
 -- perder nada (lo que no entra sale en la llamada siguiente), y hasta 10 dispositivos por cuenta.
 -- Hora fija: 2026-10-20 15:00 UTC.
+-- 20261220000001 cambió lo que devuelve life_claim_due_reminders: se borra para volver a aplicar la de 20261203 y
+-- después se aplica la nueva (la que corre en producción), así el resto de las pruebas sigue con la actual
+drop function if exists public.life_claim_due_reminders(timestamptz);
 \ir ../../supabase/migrations/20261203000001_scale_reminders.sql
+\ir ../../supabase/migrations/20261220000001_life_reminders_insist.sql
 begin;
 
 insert into auth.users (id, email)

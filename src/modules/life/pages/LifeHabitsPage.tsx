@@ -14,6 +14,7 @@ import { ActionMenu } from '../components/ActionMenu'
 import { HabitMeta, HabitValueSheet, QuantityButton } from '../components/HabitControls'
 import { useStreakText } from '../hooks/useStreakText'
 import { LetGoDialog, WhyQuote } from '../components/Why'
+import { useReminderDone } from '../hooks/useReminderActions'
 
 // ── Skeleton ─────────────────────────────────────────────────────────────────
 function HabitSkeleton() {
@@ -174,6 +175,11 @@ export function LifeHabitsPage() {
     loading, toggleToday, toggleDay, addToday, setDayValue, today, createHabit, updateHabit, deleteHabit, toggleActive, doneDates,
   } = useHabits()
   const month = useMemo(() => monthHabitDays(doneDates, today), [doneDates, today])
+  // "Hecho" de un recordatorio (?hecho=habit.<id>): se marca hoy como cumplido (con cantidad, hasta la meta)
+  useReminderDone('habit', !loading, id => {
+    const habit = activeHabits.find(h => h.id === id)
+    if (habit && !habit.completedToday) toggleToday(id, true).catch(() => undefined)
+  })
 
   const [sheetOpen, setSheetOpen]       = useState(false)
   const [editHabit, setEditHabit]       = useState<Habit | null>(null)

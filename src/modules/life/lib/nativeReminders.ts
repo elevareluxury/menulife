@@ -6,8 +6,10 @@
 export type ReminderKind = 'task' | 'habit'
 
 export interface NativeReminder {
-  /** Clave estable (tarea o hábito + día): de ahí sale el id de la notificación */
+  /** Clave estable (tarea o hábito + día + hora): de ahí sale el id de la notificación */
   key: string
+  /** La tarea o el hábito (para "Hecho" y "Posponer") */
+  id?: string
   title: string
   body?: string
   at: Date
@@ -22,8 +24,11 @@ export function reminderId(kind: ReminderKind, key: string): number {
 
 /** iOS guarda hasta 64 programadas por app: se reparten entre tareas y hábitos */
 const MAX_PER_KIND = 30
+/** Tipo de aviso con los botones "Hecho" y "Posponer 1 h" (NativeBridge los atiende abriendo la app) */
+export const REMINDER_ACTION_TYPE = 'mycen-reminder'
 
-export async function scheduleNativeReminders(kind: ReminderKind, items: NativeReminder[]): Promise<void> {
+export async function scheduleNativeReminders(kind: ReminderKind, items: NativeReminder[],
+  labels?: { done: string; snooze: string }): Promise<void> {
   const { LocalNotifications } = await import('@capacitor/local-notifications')
   const now = Date.now()
   const next = items.filter(r => r.at.getTime() > now + 5_000)
@@ -38,13 +43,20 @@ export async function scheduleNativeReminders(kind: ReminderKind, items: NativeR
   const ours = pending.notifications.filter(n => (n.extra as { kind?: string } | undefined)?.kind === kind)
   if (ours.length) await LocalNotifications.cancel({ notifications: ours.map(n => ({ id: n.id })) })
   if (!next.length) return
+  if (labels) {
+    await LocalNotifications.registerActionTypes({ types: [{
+      id: REMINDER_ACTION_TYPE,
+      actions: [{ id: 'done', title: labels.done, foreground: true }, { id: 'snooze', title: labels.snooze, foreground: true }],
+    }] }).catch(() => undefined)
+  }
   await LocalNotifications.schedule({
     notifications: next.map(r => ({
       id: reminderId(kind, r.key),
       title: r.title,
       body: r.body ?? '',
       schedule: { at: r.at, allowWhileIdle: true },
-      extra: { kind, path: kind === 'task' ? '/life/brain?vista=tareas' : '/life/habits' },
+      ...(labels && r.id ? { actionTypeId: REMINDER_ACTION_TYPE } : {}),
+      extra: { kind, id: r.id, path: kind === 'task' ? '/life/brain?vista=tareas' : '/life/habits' },
     })),
   })
 }

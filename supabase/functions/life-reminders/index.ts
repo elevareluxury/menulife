@@ -1,6 +1,7 @@
-// Life OS · avisos con la app cerrada (Web Push). La llama cada minuto el cron de Supabase (pg_cron + pg_net, ver
+// Life OS · avisos con la app cerrada (Web Push). Si la tarea o el hábito sigue sin hacerse, la base lo vuelve a entregar
+// según user_settings.reminder_nag (20261220000001). La llama cada minuto el cron de Supabase (pg_cron + pg_net, ver
 // docs/lanzamiento/web-push.md) con la cabecera x-cron-secret. Pide a life_claim_due_reminders() los recordatorios
-// que tocan (ya quedan marcados: salen una sola vez) y los manda a cada dispositivo suscrito de la cuenta.
+// que tocan (cada aviso queda marcado: no sale dos veces) y los manda a cada dispositivo suscrito de la cuenta.
 // Secretos: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, REMINDERS_CRON_SECRET (SUPABASE_URL y la service role los pone Supabase).
 import webpush from 'npm:web-push@3.6.7'
 import { createClient } from 'npm:@supabase/supabase-js@2'

@@ -111,7 +111,8 @@ export function taskColumns(data: TaskFormData) {
     content: data.notes?.trim() || null,
     due_date: data.due_date || null,
     due_time: data.due_date && data.due_time ? data.due_time : null,
-    remind_minutes: data.due_date && data.remind_minutes != null ? data.remind_minutes : null,
+    // Toda tarea con fecha avisa (a la hora, o a las 9 si no tiene hora) salvo que se elija "Sin recordatorio" (null)
+    remind_minutes: !data.due_date ? null : data.remind_minutes === undefined ? 0 : data.remind_minutes,
     goal_id: data.goal_id || null,
     is_focus: !!data.is_focus,
     // Sin fecha no hay "próxima": la base también lo exige
@@ -229,7 +230,7 @@ export function useTasks() {
   const updateTask = useCallback(async (id: string, data: TaskFormData) => {
     // Si cambia la fecha/hora/aviso, el recordatorio vuelve a quedar pendiente
     const { data: row, error: err } = await db.from('life_brain_items')
-      .update({ ...taskColumns(data), reminded_at: null, updated_at: new Date().toISOString() })
+      .update({ ...taskColumns(data), reminded_at: null, reminder_snooze_until: null, updated_at: new Date().toISOString() })
       .eq('id', id).select(COLUMNS).single()
     if (err) throw err
     setTasks(prev => prev.map(t => (t.id === id ? fromRow(row as BrainTaskRow) : t)))

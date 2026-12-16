@@ -16,6 +16,11 @@ repo. En esta guía no hay ninguna clave real, sólo sus nombres.
 2. Cada minuto, una tarea de la base (pg_cron) llama a la función `life-reminders` con una clave (la "clave del cron").
 3. La función busca los recordatorios que tocan y los manda a cada celular anotado, firmados con las claves VAPID.
    Los celulares que ya no existen se borran solos. Cada pasada queda anotada para el panel.
+4. Si la tarea o el hábito sigue sin hacerse, la base lo vuelve a entregar según lo que eligió la persona en Life OS →
+   Ajustes → Avisos (una vez, un poco o mucho; nunca de 22 a 8). Cada aviso trae **"Hecho"** (abre Mycen y la tilda) y
+   **"Posponer 1 h"** (en Android y la computadora pospone sin abrir nada, por `/api/reminder-snooze`; iPhone no
+   muestra botones). Después de mergear un cambio en `supabase/functions/life-reminders/`, volvé a publicar la función
+   (GitHub → Actions → "Publicar funciones de Supabase" → `life-reminders`).
 
 Vas a usar **3 claves**, que generás en el panel de Mycen:
 

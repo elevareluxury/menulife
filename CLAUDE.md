@@ -28,8 +28,9 @@ Rumbo de Identity: `docs/identity/` (auditoría Fase 0, 13 decisiones aprobadas 
 - El visitante anónimo **nunca** lee tablas: usa las RPC `get_public_profile`, `get_public_project`, `get_profile_contact_card`,
   `track_profile_event`, `check_username`, `report_profile`, `public_sitemap`, `report_client_error`, `submit_profile_message`,
   `track_product_event` (sin sesión, sólo `signup_started`), `subscribe_profile`, `get_site_flags`, `get_poll_results`,
-  `vote_profile_poll`, `submit_support_request` (formulario de `/soporte`) y `support_confirm_identity` (link del mail de
-  soporte, `/soporte/confirmar`).
+  `vote_profile_poll`, `submit_support_request` (formulario de `/soporte`), `support_confirm_identity` (link del mail de
+  soporte, `/soporte/confirmar`) y `life_reminder_snooze` ("Posponer" de un recordatorio con la app cerrada, con el
+  token de ese aviso, vía `/api/reminder-snooze`).
 - Proyectos (Fase 5): `content_objects` (type='project') + `content_blocks`. Son de la identidad y se publican por su cuenta
   (`publish_project` → `published_snapshot`; Studio no puede escribir el snapshot ni pasar a "publicado" directo).
   Los módulos `project`/`portfolio` guardan sólo ids en `content`; `get_public_profile` les agrega `projects` (tarjetas de lo
@@ -1150,6 +1151,24 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   instante para todos los visitantes); cuando llega, no se muestra. Las unidades ("días", "hours"…) las da `Intl`
   (sin diccionario propio) y el número se achica con muchas cifras (`--mp-cd-len`). Chunk `FaqCountdownModules` +
   `faqCountdown.css`; editor `FaqEditor`; campo `time` y `help` en los campos de Studio.
+- Avisos que insisten (15/12/2026, `20261220000001_life_reminders_insist.sql`, tests en
+  `life_reminders_insist.test.sql`, `reminderPlan.test.ts`, `reminderActions.test.ts` y `reminders-insist.spec.ts`): si una
+  tarea o un hábito sigue sin hacerse, vuelve a avisar según `user_settings.reminder_nag` (Life OS → Ajustes → Avisos):
+  `off` una vez; `soft` (por defecto) tareas a los 15 min, 1 h, 3 h y a las 9 del día siguiente, hábitos +2 h y a las
+  20; `strong` tareas cada 30 min (y a las 8) hasta 7 días. Las repeticiones nunca entre las 22 y las 8 (el primero
+  sí). El plan está en la base (`life_task_reminder_due`/`life_habit_reminder_due`) y en `life/lib/reminderPlan.ts`
+  (los mismos casos en los dos tests). Un solo reparto: `life_claim_reminders_core` (marca `reminded_at` /
+  `life_habit_push_sent.last_at` y un `token` por aviso) para el push (`life_claim_due_reminders`, devuelve además
+  `lang`, `token`, `repeat`) y la app abierta en la web (`useReminderClaims`: la pestaña líder llama a
+  `life_claim_my_reminders` cada minuto; si la cuenta tiene push que anduvo hace < 5 min, no reparte). La app nativa
+  programa las repeticiones en el teléfono (`useTaskReminders`/`useHabitReminders`, sólo nativa; hábitos con
+  `life_my_habit_reminder_state`). Botones "Hecho" y "Posponer 1 h" (`REMINDER_LABELS` en `life-reminders/payload.ts`,
+  12 idiomas; una repetición dice "Sigue pendiente" y vuelve a sonar): en la web `sw.ts` pospone con el token por
+  `/api/reminder-snooze` sin abrir nada y "Hecho" abre `?hecho=<tipo>.<id>`; en la app nativa los dos abren la app
+  (`reminderActionPath`). La pantalla de tareas o de hábitos tilda con `useReminderDone` y LifeShell pospone
+  `?posponer=` con `life_snooze_my_reminder` (`hooks/useReminderActions.ts`). Toda tarea nueva con fecha avisa sola
+  ("En el momento"; sin hora, a las 9); "Sin recordatorio" la apaga. En iPhone (web) los avisos no muestran botones.
+  El mock de E2E reparte con las mismas reglas (`reminderPlan.ts`).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

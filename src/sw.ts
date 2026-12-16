@@ -125,33 +125,69 @@ async function cacheFirst(request: Request, cacheName: string): Promise<Response
 }
 
 // ── Avisos ────────────────────────────────────────────────────────────────────
-// Push (Web Push): { title, body, tag, url }. Sin datos, un aviso genérico de Mycen.
+// Push (Web Push): { title, body, tag, url } y, en los recordatorios de Life OS, { kind, id, token, actions, renotify }
+// para los botones "Hecho" y "Posponer" (iPhone no muestra botones: tocar el aviso abre la pantalla). Sin datos, un
+// aviso genérico de Mycen.
+interface PushData {
+  title: string; body?: string; tag?: string; url?: string
+  kind?: 'task' | 'habit'; id?: string; token?: string
+  actions?: { action: string; title: string }[]; renotify?: boolean
+}
 self.addEventListener('push', (event) => {
-  let data: { title: string; body?: string; tag?: string; url?: string } = { title: 'Mycen' }
+  let data: PushData = { title: 'Mycen' }
   if (event.data) {
     try {
-      data = { ...data, ...(event.data.json() as typeof data) }
+      data = { ...data, ...(event.data.json() as PushData) }
     } catch {
       data.body = event.data.text()
     }
   }
+  const actions = (data.actions ?? []).filter(a => a.action === 'done' || a.action === 'snooze').slice(0, 2)
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
       tag: data.tag ?? 'mycen',
       icon: '/web-app-manifest-192x192.png',
       badge: '/web-app-manifest-192x192.png',
-      data: { url: data.url },
-    })
+      data: { url: data.url, kind: data.kind, id: data.id, token: data.token },
+      ...(actions.length ? { actions } : {}),
+      ...(data.renotify && data.tag ? { renotify: true } : {}),
+    } as NotificationOptions)
   )
 })
+
+/** "Hecho" abre su pantalla con ?hecho=<id> (la app la tilda, con "Deshacer") */
+function withParam(url: string, key: string, value: string): string {
+  const u = new URL(url, self.location.origin)
+  u.searchParams.set(key, value)
+  return u.pathname + u.search + u.hash
+}
 
 // Al tocar un aviso: su pantalla (data.url, siempre de Mycen) en la ventana abierta, o una nueva. Sin url, los mozos
 // vuelven a su pantalla y el resto a Life OS.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const raw = (event.notification.data as { url?: string } | null)?.url
-  const target = raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null
+  const data = (event.notification.data ?? null) as { url?: string; kind?: string; id?: string; token?: string } | null
+  const raw = data?.url
+  let target = raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null
+  const kind = data?.kind === 'task' || data?.kind === 'habit' ? data.kind : null
+  const id = typeof data?.id === 'string' && /^[0-9a-f-]{36}$/i.test(data.id) ? data.id : null
+  // "Posponer": con el token del aviso se pospone sin abrir nada; si no se puede, abre la app y lo hace ella
+  if (event.action === 'snooze' && kind && id) {
+    const token = typeof data?.token === 'string' ? data.token : ''
+    event.waitUntil(
+      fetch('/api/reminder-snooze', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, id, token }),
+      }).then(r => (r.ok ? r.json() : { ok: false })).catch(() => ({ ok: false })).then((res: { ok?: boolean }) => {
+        if (res.ok) return undefined
+        const url = new URL(withParam(target ?? '/life', 'posponer', `${kind}.${id}`), self.location.origin).href
+        return self.clients.openWindow(url).then(() => undefined)
+      })
+    )
+    return
+  }
+  if (event.action === 'done' && kind && id) target = withParam(target ?? '/life', 'hecho', `${kind}.${id}`)
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })

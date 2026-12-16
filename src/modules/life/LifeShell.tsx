@@ -25,6 +25,8 @@ import { useH1Title } from '@/lib/useH1Title'
 import { appServiceWorker, isInstalledApp } from '@/lib/notifications'
 import { syncPushSubscription } from '@/lib/webPush'
 import { useReminderOpened } from './lib/reminderOpen'
+import { useReminderClaims } from './hooks/useReminderClaims'
+import { useReminderSnooze } from './hooks/useReminderActions'
 import './life.css'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,6 +42,9 @@ export function LifeShell() {
   useTaskReminders(user?.id)
   useHabitReminders(user?.id)
   useReminderOpened(user?.id)
+  // Web: avisos (y sus repeticiones) con la app abierta; "Posponer" de un aviso que abrió la app
+  useReminderClaims(user?.id)
+  useReminderSnooze(user?.id)
   // "Usé Mycen hoy" para el panel → Crecimiento (una vez por día; sin contenido)
   useMarkActive(user?.id, 'life')
   // Service worker para los avisos (en el celular sólo salen desde ahí): instalada en el inicio o con avisos permitidos.
