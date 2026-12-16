@@ -7,13 +7,28 @@ import { createState, installSupabaseMock, OWNER_ID } from './support/mockSupaba
 const pad = (n: number) => String(n).padStart(2, '0')
 const ID = '40000000-0000-4000-8000-000000000001'
 
+/** Una zona donde ahora es de día (10 a 19 h): las repeticiones no salen de noche, y la prueba corre a cualquier hora */
+const ZONES = ['Pacific/Honolulu', 'America/Los_Angeles', 'America/New_York', 'America/Sao_Paulo', 'UTC', 'Europe/Madrid',
+  'Asia/Dubai', 'Asia/Kolkata', 'Asia/Bangkok', 'Asia/Tokyo', 'Pacific/Auckland']
+const hourIn = (tz: string, d: Date) => Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(d))
+const DAY_TZ = ZONES.find(tz => { const h = hourIn(tz, new Date()); return h >= 10 && h <= 19 }) ?? 'UTC'
+/** Fecha y hora de pared de un instante en esa zona */
+function wall(d: Date, tz: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]))
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:00` }
+}
+const settings = (extra: Record<string, unknown> = {}) => [{
+  user_id: OWNER_ID, language: 'es', currency: 'ARS', extra_currencies: [], timezone: DAY_TZ, week_start: 1, reminder_nag: 'soft', ...extra,
+}]
+
 function task(dueAgoMin: number, extra: Record<string, unknown> = {}) {
   const now = new Date()
-  const due = new Date(now.getTime() - dueAgoMin * 60_000)
+  const due = wall(new Date(now.getTime() - dueAgoMin * 60_000), DAY_TZ)
   return {
     id: ID, user_id: OWNER_ID, type: 'task', title: 'Pagar la luz', content: null,
-    due_date: `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}`,
-    due_time: `${pad(due.getHours())}:${pad(due.getMinutes())}:00`,
+    due_date: due.date,
+    due_time: due.time,
     remind_minutes: 0, reminded_at: null, reminder_snooze_until: null, completed_at: null, is_completed: false, is_archived: false,
     goal_id: null, is_focus: false, created_at: now.toISOString(), updated_at: now.toISOString(),
     recurrence: null, subtasks: [], next_occurrence_id: null, occurrence_of: null, ...extra,
@@ -38,6 +53,7 @@ test('una tarea que sigue sin hacerse vuelve a avisar a los 15 minutos, y dice q
   const state = createState()
   // Venció hace 16 min y ya avisó a la hora: toca el de +15 min
   const firstAt = new Date(Date.now() - 16 * 60_000).toISOString()
+  state.tables.user_settings = settings()
   state.tables.life_brain_items = [task(16, { reminded_at: firstAt })]
   await installSupabaseMock(context, state, { signedIn: true })
   await noSystemNotifications(context)
@@ -48,7 +64,7 @@ test('una tarea que sigue sin hacerse vuelve a avisar a los 15 minutos, y dice q
 
 test('con "Una sola vez" no se repite', async ({ page, context }) => {
   const state = createState()
-  state.tables.user_settings = [{ user_id: OWNER_ID, language: 'es', currency: 'ARS', extra_currencies: [], timezone: null, week_start: 1, reminder_nag: 'off' }]
+  state.tables.user_settings = settings({ reminder_nag: 'off' })
   const firstAt = new Date(Date.now() - 16 * 60_000).toISOString()
   state.tables.life_brain_items = [task(16, { reminded_at: firstAt })]
   await installSupabaseMock(context, state, { signedIn: true })

@@ -13,6 +13,8 @@ async function noSerious(page: Page, where: string) {
 }
 
 test('la dueña agrega "Suscribirse", publica, un visitante se suscribe y ella lo ve y exporta', async ({ page, context, browser }) => {
+  // Recorrido largo (Studio, publicar, otra ventana de visitante, Suscriptores, exportar y borrar): en CI pasaba los 30 s
+  test.slow()
   const state = createState({ profiles: [profileRow({ theme: { layout: 'credencial' } })] })
   await installSupabaseMock(context, state, { signedIn: true })
 
