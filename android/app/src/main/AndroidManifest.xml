@@ -63,5 +63,7 @@
     <!-- Recordatorios de hábitos y tareas (Android 13+ pide permiso para avisar) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <!-- Recordatorios a la hora justa (sin esto Android los puede atrasar unos minutos). En Android 14+ la persona lo
+         prende desde Life OS → Ajustes → "Avisos en este celular" (changeExactNotificationSetting). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

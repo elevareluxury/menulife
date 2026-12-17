@@ -17,6 +17,7 @@ import { useAuthStore } from '@/store/authStore'
 import { featureOn } from '@/lib/features'
 import { CalendarFeedCard } from '../components/CalendarFeedCard'
 import { CategoriesCard } from '../components/CategoriesCard'
+import { DeviceRemindersCard } from '../components/DeviceRemindersCard'
 import { useHomePrefs } from '../lib/homePrefs'
 import { JournalLockCard, PinUnlock } from '../components/JournalLock'
 import { readLock, writeLock, type JournalLock } from '../lib/journalLock'
@@ -217,6 +218,9 @@ export function LifeSettingsPage() {
           </div>
           <p style={help}>{t.reminderNag.night}</p>
         </LifeCard>
+
+        {/* Sólo en la app: permiso de avisos del celular y, en Android, la hora justa */}
+        <DeviceRemindersCard />
 
         {showCalendar && <CalendarFeedCard />}
 

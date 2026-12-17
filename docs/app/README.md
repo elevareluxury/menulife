@@ -80,8 +80,28 @@ npm run app:android              # build + copia a android/ + abre Android Studi
   Product → Archive → Distribute App → App Store Connect.
 - **Android Studio:** Build → Generate Signed App Bundle (`.aab`) con una llave nueva (guardala bien: sin ella no
   podés actualizar la app) y subilo a Play Console. Prendé "Firma de apps de Google Play".
-- Cada versión nueva: subí `versionCode`/`versionName` en `android/app/build.gradle` y la versión en Xcode
-  (`MARKETING_VERSION` y `CURRENT_PROJECT_VERSION`).
+- Cada versión nueva: `npm run app:version -- patch` (o `minor`, `major`, `1.2.0`) sube a la vez `versionName`/
+  `versionCode` de Android y `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` de iPhone (la compilación siempre +1, como
+  piden las tiendas). Sin argumento muestra la actual. Test en `tests/unit/appVersion.test.ts`.
+
+#### Sin Mac ni Android Studio: armado en GitHub
+`.github/workflows/app-build.yml` compila en GitHub (en cada PR que toca `android/`, `ios/` o Capacitor arma el APK
+de prueba para comprobar que compila). A mano: Actions → **"App (Android e iPhone)"** → Run workflow.
+1. Variables del repositorio (Settings → Secrets and variables → Actions → **Variables**, no son secretas):
+   `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (las mismas de Vercel). Sin ellas la app abre pero no entra a
+   ninguna cuenta.
+2. **APK de prueba** (siempre): queda en "Artifacts" de la ejecución (`mycen-debug-apk`); se instala en un Android
+   con "Instalar apps desconocidas".
+3. **AAB firmado para Google Play**: creá la llave de subida una sola vez en tu compu
+   (`keytool -genkeypair -v -keystore mycen-upload.jks -alias mycen -keyalg RSA -keysize 2048 -validity 10000`),
+   guardala en un lugar seguro y cargá en **Secrets** (se pegan en el panel de GitHub, nunca en el chat ni en el
+   repo): `ANDROID_KEYSTORE_BASE64` (el archivo en base64: `base64 -w0 mycen-upload.jks`; en Mac `base64 -i`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Con eso cada ejecución a mano deja
+   `mycen-release-aab` para subir a Play Console (con "Firma de apps de Google Play" prendida, Google guarda la llave
+   final; si perdés la de subida, se pide otra). `android/app/build.gradle` sólo firma con esas variables de entorno.
+4. **iPhone**: tildá "También compilar para iPhone" → compila para el simulador sin firmar (comprueba que el proyecto
+   está sano). Para la App Store hace falta firmar con tu cuenta de Apple: desde una Mac (arriba) o un servicio como
+   Codemagic con los certificados de tu cuenta.
 
 ### 5. Fichas de las tiendas
 Textos en 12 idiomas, categorías y respuestas de privacidad: `docs/app/STORE.md`. Capturas: 6,7" (iPhone) y
@@ -97,7 +117,10 @@ teléfono Android; se pueden sacar del simulador o con `visual.spec.ts` como bas
 ### Probar la app en el teléfono
 1. Registrarte y entrar con email (el mail de confirmación tiene que abrir la app).
 2. Entrar con Google (se abre el navegador y vuelve a la app).
-3. Crear una tarea con recordatorio para dentro de 2 minutos, cerrar la app y esperar el aviso; tocarlo abre Tareas.
+3. Life OS → Ajustes → "Avisos en este celular": permitir los avisos y, en Android 12 o más, "Alarmas y
+   recordatorios" (si no, el aviso puede llegar unos minutos tarde). Crear una tarea para dentro de 2 minutos, cerrar
+   la app y esperar el aviso; "Hecho" la tilda, "Posponer 1 h" la corre y si no hacés nada vuelve a sonar según
+   Ajustes → Avisos.
 4. Compartir tu perfil, bajar el QR y la tarjeta (se abre el menú de compartir).
 5. Subir una foto de perfil con la cámara y desde la galería.
 6. Recuperar la contraseña desde el mail.
