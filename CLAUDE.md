@@ -921,6 +921,12 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   borde para volver en iPhone (`MycenBridgeViewController` en `SceneDelegate.swift`); vibración nativa con `haptic()`
   (`src/lib/haptics.ts`, `@capacitor/haptics` sólo en la app; `celebrate()` de Life OS, el perfil y "Publicar" lo usan);
   `<html data-native>` apaga la selección y el menú de copiar en botones e imágenes (`index.css`).
+  Armado sin Mac (`.github/workflows/app-build.yml`): APK de prueba en cada PR que toca la app nativa; a mano, AAB
+  firmado (secretos `ANDROID_KEYSTORE_BASE64`/`_PASSWORD`, `ANDROID_KEY_ALIAS`/`_PASSWORD`; `build.gradle` firma sólo
+  con `MYCEN_KEYSTORE_*` del entorno) y compilación de iPhone para el simulador. Versión de las dos con
+  `npm run app:version -- patch|minor|major|x.y.z` (`scripts/app-version.mjs`, `appVersion.test.ts`). Avisos en el
+  teléfono: Life OS → Ajustes → "Avisos en este celular" (`DeviceRemindersCard`, sólo nativa: permiso de avisos y, en
+  Android 12+, alarmas exactas; `SCHEDULE_EXACT_ALARM` sin tope de versión).
   Páginas públicas para las tiendas: `/soporte` y `/eliminar-cuenta` (el link de Google Play), con `LegalPage` en 12
   idiomas (`support` / `deletion` en `src/i18n/app/legal/*`). En Studio → Mensajes, "Reportar" (copia al equipo en
   `profile_message_reports`, panel → Denuncias) y "Bloquear" (`profile_blocked_senders`; un trigger descarta lo que

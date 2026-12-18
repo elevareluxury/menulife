@@ -1,0 +1,124 @@
+name: App (Android e iPhone)
+
+# Compila la app de Capacitor sin necesitar una compu con Android Studio o Xcode.
+# - En cada PR que toca la app nativa: APK de prueba de Android (comprueba que compila).
+# - A mano (Actions → "App (Android e iPhone)" → Run workflow):
+#     APK de prueba siempre; AAB firmado para Google Play si están los secretos de la llave;
+#     y, si se elige, una compilación de iPhone para el simulador (sin firmar: comprueba que compila).
+# La web de la app sale de las variables del repositorio VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+# (Settings → Secrets and variables → Actions → Variables). Sin ellas usa una base de prueba:
+# la app abre, pero no puede entrar a ninguna cuenta. Pasos en docs/app/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: 'También compilar para iPhone (simulador)'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/app-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://mock.supabase.co' }}
+  VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'test-anon-key' }}
+  VITE_APP_URL: https://mycen.id
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Web de la app
+        run: npm run build
+      - name: Copiar la web a Android
+        run: npx cap sync android
+      - name: APK de prueba
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mycen-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+      # Google Play: sólo a mano y con los 4 secretos de la llave de subida.
+      - name: Llave de firma
+        id: keystore
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::notice::Sin ANDROID_KEYSTORE_BASE64: no se arma el AAB para Google Play (ver docs/app/README.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/mycen-upload.jks"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: AAB firmado para Google Play
+        if: steps.keystore.outputs.ok == 'true'
+        working-directory: android
+        env:
+          MYCEN_KEYSTORE_PATH: ${{ runner.temp }}/mycen-upload.jks
+          MYCEN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MYCEN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MYCEN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        if: steps.keystore.outputs.ok == 'true'
+        with:
+          name: mycen-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      - name: Borrar la llave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mycen-upload.jks"
+
+  ios:
+    name: iPhone (simulador)
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Web de la app
+        run: npm run build
+      - name: Copiar la web a iOS
+        run: npx cap sync ios
+      - name: Compilar para el simulador (sin firmar)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -n 80
+          exit "${PIPESTATUS[0]}"

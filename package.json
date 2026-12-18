@@ -16,6 +16,7 @@
     "app:sync": "npm run build && cap sync",
     "app:ios": "npm run app:sync && cap open ios",
     "app:android": "npm run app:sync && cap open android",
+    "app:version": "node scripts/app-version.mjs",
     "test:e2e:prod": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
