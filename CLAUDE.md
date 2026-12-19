@@ -1175,6 +1175,9 @@ Documentos: `docs/design/DESIGN_SYSTEM.md` (sistema visual Universo / Amanecer y
   `?posponer=` con `life_snooze_my_reminder` (`hooks/useReminderActions.ts`). Toda tarea nueva con fecha avisa sola
   ("En el momento"; sin hora, a las 9); "Sin recordatorio" la apaga. En iPhone (web) los avisos no muestran botones.
   El mock de E2E reparte con las mismas reglas (`reminderPlan.ts`).
+  Zonas horarias en la base: `life_valid_tz(text)` (forma IANA + que PostgreSQL la conozca; null si no), nunca
+  `pg_timezone_names` en algo que corre seguido (lee todas las zonas del disco: era la consulta más lenta, ~1,5 s por
+  minuto; `20261221000001_life_reminders_tz_fast.sql`, tests en `life_reminders_tz_fast.test.sql`).
 - Muestra sólo en desarrollo: `/dev/design`. Contraste medido sobre `tokens.css` en `tests/unit/designTokens.test.ts`.
 
 ### Antes de cada tarea

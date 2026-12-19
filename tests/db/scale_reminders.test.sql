@@ -6,6 +6,7 @@
 drop function if exists public.life_claim_due_reminders(timestamptz);
 \ir ../../supabase/migrations/20261203000001_scale_reminders.sql
 \ir ../../supabase/migrations/20261220000001_life_reminders_insist.sql
+\ir ../../supabase/migrations/20261221000001_life_reminders_tz_fast.sql
 begin;
 
 insert into auth.users (id, email)

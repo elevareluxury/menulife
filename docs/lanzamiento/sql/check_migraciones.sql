@@ -107,7 +107,8 @@ with checks(migracion, aplicada) as (values
   ('20261219000001_identity_faq_countdown',          exists (select 1 from pg_constraint where conname = 'profile_modules_type_check'
                                                       and pg_get_constraintdef(oid) like '%countdown%')),
   ('20261220000001_life_reminders_insist',           to_regprocedure('public.life_claim_reminders_core(timestamptz, uuid, text)') is not null
-                                                      and to_regprocedure('public.life_reminder_snooze(text, uuid, uuid, integer)') is not null)
+                                                      and to_regprocedure('public.life_reminder_snooze(text, uuid, uuid, integer)') is not null),
+  ('20261221000001_life_reminders_tz_fast',          to_regprocedure('public.life_valid_tz(text)') is not null)
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks
