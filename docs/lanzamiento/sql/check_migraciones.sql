@@ -76,7 +76,9 @@ with checks(migracion, aplicada) as (values
   ('20261130000001_security_audit_fixes_2',           exists (select 1 from pg_proc where proname = 'mycen_prune_versions')),
   ('20261201000001_security_audit_fixes_3',           to_regclass('public.mycen_link_scans') is not null),
   ('20261202000001_security_audit_fixes_4',           exists (select 1 from pg_proc where proname = 'mycen_restaurant_org_locked')),
-  ('20261203000001_scale_reminders',                  exists (select 1 from pg_proc where proname = 'life_claim_due_reminders' and prosrc like '%limit 300%')),
+  -- 20261220000001 rehízo life_claim_due_reminders (el "limit 300" pasó a life_claim_reminders_core): se mira el tope
+  -- de 10 dispositivos de life_push_subscribe, que sólo cambia esta migración.
+  ('20261203000001_scale_reminders',                  exists (select 1 from pg_proc where proname = 'life_push_subscribe' and prosrc like '%limit 10%')),
   ('20261204000001_storage_quota',                    exists (select 1 from pg_proc where proname = 'mycen_storage_usage')),
   ('20261205000001_account_rate_limits',              exists (select 1 from pg_proc where proname = 'mycen_account_hit')),
   ('20261206000001_sitemap_index',                    exists (select 1 from pg_proc where proname = 'public_sitemap_index')),
@@ -101,7 +103,12 @@ with checks(migracion, aplicada) as (values
   ('20261217000001_notice_legal_export_rename',      to_regclass('public.legal_requests') is not null
                                                       and to_regprocedure('public.admin_rename_username(uuid, text, boolean)') is not null),
   ('20261218000001_support_chat',                    to_regclass('public.support_signals') is not null
-                                                      and to_regprocedure('public.support_chat_send(text, jsonb)') is not null)
+                                                      and to_regprocedure('public.support_chat_send(text, jsonb)') is not null),
+  ('20261219000001_identity_faq_countdown',          exists (select 1 from pg_constraint where conname = 'profile_modules_type_check'
+                                                      and pg_get_constraintdef(oid) like '%countdown%')),
+  ('20261220000001_life_reminders_insist',           to_regprocedure('public.life_claim_reminders_core(timestamptz, uuid, text)') is not null
+                                                      and to_regprocedure('public.life_reminder_snooze(text, uuid, uuid, integer)') is not null),
+  ('20261221000001_life_reminders_tz_fast',          to_regprocedure('public.life_valid_tz(text)') is not null)
 )
 select migracion, case when aplicada then 'OK' else 'FALTA' end as estado
 from checks

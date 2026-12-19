@@ -100,7 +100,8 @@ for m in \
   20261217000001_notice_legal_export_rename \
   20261218000001_support_chat \
   20261219000001_identity_faq_countdown \
-  20261220000001_life_reminders_insist; do
+  20261220000001_life_reminders_insist \
+  20261221000001_life_reminders_tz_fast; do
   "${PSQL[@]}" -f "supabase/migrations/$m.sql" >/dev/null
 done
 
